@@ -771,6 +771,7 @@ CheckBrickHit:
 	move.l	(sp)+,a3
 
 .removeFromGamearea                 ; Safe clear for 68000 when odd address
+	; m68k-lint-disable-next-line optimization/combine-adjacent-clr-bytes
 	clr.b	(a3)					; Remove primary collision brick byte from game area
 	clr.b	1(a3)					; Clear last brick byte from game area
 

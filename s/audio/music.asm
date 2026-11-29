@@ -94,7 +94,7 @@ StopAudio:
 
 ; In:	a0 = pointer to sample struct.
 ; In:	a6 = address to CUSTOM $dff000
-PlaySample:
+PlaySample:	; TODO: Consider macro and tail-call for callers
 	IFNE	ENABLE_SFX
 	tst.b	EnableSfx(a5)
 	bmi		.fastExit

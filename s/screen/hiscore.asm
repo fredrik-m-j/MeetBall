@@ -380,7 +380,7 @@ CheckPlayerRank:
 	movem.l	d2-d3/a4,-(sp)
 
 	lea		HighScores,a4
-	add.l	#(8*10),a4				; +1 for looping reasons
+	lea		8*10(a4),a4				; +1 for looping reasons
 	
 	cmp.l	-8(a4),d0				; Higher score than the bottom ranked?
 	bmi.s	.no
@@ -639,7 +639,12 @@ ToggleCursor:
 	tst.b	d0
 	beq.s	.done
 
-	move.l	#RL_SIZE*4,d1
+	; was:
+	; move.l	#RL_SIZE*4,d1
+	;------------------------------
+	moveq	#(RL_SIZE*4)/2,d1
+	add.b	d1,d1
+	;------------------------------
 	
 	addq.w	#7,d0
 	mulu	d1,d0

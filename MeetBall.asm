@@ -406,7 +406,7 @@ NextChillscreen:
 
 	cmpa.l	#ChillSequenceEnd,a0
 	bne		.setPtr
-	move.l	#ChillSequence,a0
+	lea		ChillSequence,a0
 
 .setPtr
 	move.l	a0,ChillSequencePtr(a5)

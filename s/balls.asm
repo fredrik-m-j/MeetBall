@@ -990,7 +990,6 @@ ClearProtectiveTiles:
 
 	lea		GAMEAREA,a1
 
-	moveq	#1,d0
 	move.w	#1*41+1+4,d1			; Start from 1st row + 4 right
 	moveq	#32-1,d7
 .removeTopHorizLoop

@@ -54,7 +54,12 @@ DrawLinescroller:
 
 	move.w	(a0),BLTBDAT(a6)		; Set line texture
 
-	move.l	#RL_SIZE*4,d4
+	; was:
+	; move.l	#RL_SIZE*4,d4
+	;------------------------------
+	moveq	#(RL_SIZE*4)/2,d4
+	add.b	d4,d4
+	;------------------------------
 	move.l	TitleBackbufferPtr(a5),a3
 	lea		3*RL_SIZE(a3),a3
 

@@ -55,7 +55,6 @@ ShowPowerupscreen:
 	bra		.exit
 .quit
 	move.b	#USERINTENT_QUIT,UserIntentState(a5)
-	bra		.exit
 .exit
 	bsr		FadeoutCollectiblesScreen
 

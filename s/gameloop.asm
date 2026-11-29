@@ -605,19 +605,19 @@ InitDemoGame:
 	; to be able to check for fire using keyboard or joystick.
 	tst.b	Player0Enabled(a5)
 	bpl		.player1
-	move.b	#CONTROL_JOYSTICK,Player0Enabled(a5)
+	clr.b	Player0Enabled(a5)		; Set CONTROL_JOYSTICK
 .player1
 	tst.b	Player1Enabled(a5)
 	bpl		.player2
-	move.b	#CONTROL_JOYSTICK,Player1Enabled(a5)
+	clr.b	Player1Enabled(a5)		; Set CONTROL_JOYSTICK
 .player2
 	tst.b	Player2Enabled(a5)
 	bpl		.player3
-	move.b	#CONTROL_JOYSTICK,Player2Enabled(a5)
+	clr.b	Player2Enabled(a5)		; Set CONTROL_JOYSTICK
 .player3
 	tst.b	Player3Enabled(a5)
 	bpl		.forceBatDraw
-	move.b	#CONTROL_JOYSTICK,Player3Enabled(a5)
+	clr.b	Player3Enabled(a5)		; Set CONTROL_JOYSTICK
 
 .forceBatDraw
 	lea		Bat0,a0

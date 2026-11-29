@@ -65,10 +65,10 @@ agdGetBitmapDimensions:
 .body:
 	move.l	a1,hBitmapBody(a0)		; Save 
 	move.l	a0,d0					; Return pointer to handle	
-	bra.s	.exit
+	; bra.s	.exit
 	
-.error_handle_fail:
-	moveq	#-1,d0
+; .error_handle_fail:
+; 	moveq	#-1,d0
 .exit:
 	movem.l	(sp)+,d5-d6/a1
 	rts

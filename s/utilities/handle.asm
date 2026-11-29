@@ -23,7 +23,7 @@ agdCreateNewHandle:
 	tst.w	(a0)					; Is the handle free?
 	bmi		.allocate
 	add.l	d0,a0					; Next handle
-	add.w	#1,d6
+	addq.w	#1,d6
 	dbf		d7,.loop
 	moveq	#-1,d0					; Error code in d0
 	sub.l	a0,a0					; Null a0

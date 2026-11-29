@@ -57,9 +57,7 @@ ResetPlayers:
 	move.w	d0,hSprBobBottomRightYPos(a0)
 	clr.w	hSprBobXCurrentSpeed(a0)
 	move.w	#BAT_DEFAULTSPEED,hSprBobXSpeed(a0)
-	; move.w	#32+1,hBobLeftXOffset(a0) ; +1 to get cleaner extended bat
-	move.w	#32,hBobLeftXOffset(a0)
-	move.w	#20-1,hBobRightXOffset(a0); -1 to get cleaner extended bat
+	move.l	#(32<<16)|(20-1),hBobLeftXOffset(a0)	; Also sets YOffset
 	move.l	#HorizBatZones,hFunctionlistAddress(a0)
 	clr.w	hBatEffects(a0)
 	clr.w	hBatGunCooldown(a0)
@@ -77,8 +75,7 @@ ResetPlayers:
 	move.w	d0,hSprBobBottomRightYPos(a0)
 	clr.w	hSprBobXCurrentSpeed(a0)
 	move.w	#BAT_DEFAULTSPEED,hSprBobXSpeed(a0)
-	move.w	#32+1,hBobLeftXOffset(a0) ; +1 to get cleaner extended bat
-	move.w	#20-1,hBobRightXOffset(a0); -1 to get cleaner extended bat
+	move.l	#((32+1)<<16)|(20-1),hBobLeftXOffset(a0) ; Sets YOffset too, +1 to get cleaner extended bat
 	move.l	#HorizBatZones,hFunctionlistAddress(a0)
 	clr.w	hBatEffects(a0)
 	clr.w	hBatGunCooldown(a0)
@@ -1006,8 +1003,13 @@ CheckAllPossibleFirebuttons:
 
 	tst.b	KeyArray+KEY_RIGHTSHIFT	; Player 0
 	bne		.fire
-	btst	#7,CIAA					; Joy1 button0 pressed?
-	beq		.fire
+	; was:
+	; btst	#7,CIAA					; Joy1 button0 pressed?
+	; beq		.fire
+	;------------------------------
+	tst.b	CIAA					; Joy1 button0 pressed?
+	bpl		.fire
+	;------------------------------
 
 	tst.b	KeyArray+PLAYER1_KEYFIRE	; Player 1
 	bne		.fire
@@ -1061,8 +1063,13 @@ CheckPlayer0Fire:
 
 	tst.b	Player0Enabled(a5)
 	bmi.s	.exit
-	btst	#7,CIAA					; Joy1 button0 pressed?
-	bne.s	.exit
+	; was:
+	; btst	#7,CIAA					; Joy1 button0 pressed?
+	; bne.s	.exit
+	;------------------------------
+	tst.b	CIAA					; Joy1 button0 pressed?
+	bmi.s	.exit
+	;------------------------------
 
 	moveq	#0,d0
 .exit
@@ -1385,7 +1392,12 @@ SpinlineXOr:
 
 	move.l	GAMESCREEN_Ptr(a5),a0
 	lea		RL_SIZE(a0),a0
-	move.l	#RL_SIZE*4,d4			; Bitplane width
+	; was:
+	; move.l	#RL_SIZE*4,d4
+	;------------------------------
+	moveq	#(RL_SIZE*4)/2,d4		; Bitplane width
+	add.b	d4,d4
+	;------------------------------
 	bsr		SimplelineXor
 
 	move.l	(sp)+,a0
