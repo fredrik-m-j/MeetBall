@@ -10,7 +10,7 @@ InitBulletBob:
 	move.l		d0,hAddress(a0)
 	move.l		d1,hSprBobMaskAddress(a0)
 
-	add.l		#BULLET_STRUCTSIZE,a0
+	lea			BULLET_STRUCTSIZE(a0),a0
 	dbf			d7,.bulletLoop
 	
 	rts
@@ -33,9 +33,9 @@ AddBullet:
 	
 .emptySlot
 	lea			BulletStructs,a1
-	sub.l		#BULLET_STRUCTSIZE,a1
+	lea			-BULLET_STRUCTSIZE(a1),a1
 .freeStructLoop
-	add.l		#BULLET_STRUCTSIZE,a1
+	lea			BULLET_STRUCTSIZE(a1),a1
 	tst.l		hSprBobXCurrentSpeed(a1)
 	bne.s		.freeStructLoop		; This *should* not loop forever
 

@@ -52,7 +52,7 @@ ShowTitlescreen:
 	move.w	#$7FFF,CUSTOM+INTENA
 	move.w	#INTF_SETCLR|INTF_INTEN|INTF_EXTER|INTF_PORTS,CUSTOM+INTENA
 
-	move.b	#-1,StayOnTitle(a5)
+	st		StayOnTitle(a5)
 
 	move.l	#ShowTitlescreen,d0
 	sub.l	CurrentVisibleScreenPtr(a5),d0
@@ -84,7 +84,7 @@ UpdateTitleFrame:
 	move.l	d1,TitleBackbufferPtr(a5)
 
 	move.l	CopperMiscEndPtr(a5),a0
-	sub.l	#2*4*4,a0				; 2*4 longword instructions * 4 bitplanes
+	lea		-(2*4*4)(a0),a0			; 2*4 longword instructions * 4 bitplanes
 
 	move.l	d7,-(sp)
 	BUFRSWAP	a0,d1,d0,d7
@@ -195,7 +195,7 @@ TitleRunningFrame:
 TitleRestoreBitplanePtrs:
 	move.l	GAMESCREEN_BackPtr(a5),d1	; Restore bitplane pointers
 	move.l	CopperMiscEndPtr(a5),a0
-	sub.l	#2*4*4,a0				; 2*4 longword instructions * 4 bitplanes
+	lea		-(2*4*4)(a0),a0			; 2*4 longword instructions * 4 bitplanes
 
 	BUFRSWAP	a0,d1,d0,d7
 
@@ -267,6 +267,7 @@ UpdateMenuCopper:
 	tst.b	FadePhase(a5)
 	bmi		.noFade
 
+	moveq	#0,d1
 	moveq	#$f,d7
 	sub.b	FadePhase(a5),d7
 	bra		.fade
@@ -288,7 +289,7 @@ UpdateMenuCopper:
 	moveq	#0,d2
 
 	lsr.b	#2,d3
-	add.b	#3,d3
+	addq.b	#3,d3
 	sub.b	d7,d3					; Apply fade
 	bpl		.okFade
 	moveq	#0,d3
@@ -380,7 +381,7 @@ DrawTitlescreenButtons:
 	bsr		DrawEscButton
 
 	lea		BTN_F8_SM,a0			; F8 small
-	add.l 	#(RL_SIZE*(3+BTN_HEIGHT_SMALL)*4),a1
+	lea		RL_SIZE*(3+BTN_HEIGHT_SMALL)*4(a1),a1
 
 	WAITBLIT
 
@@ -399,7 +400,7 @@ DrawTitlescreenButtons:
 DrawTitlescreenCredits:
 	movem.l	d5-d6/a2,-(sp)
 
-	add.l 	#(RL_SIZE*4*(7+BTN_HEIGHT_SMALL))+2,a0
+	lea		(RL_SIZE*4*(7+BTN_HEIGHT_SMALL))+2(a0),a0
 	moveq	#RL_SIZE-10,d0
 	move.w	#(64*8*4)+5,d1
 
@@ -431,7 +432,7 @@ DrawTitlescreenVersion:
 ; In:	a1 = Destination. Pointer to bitmap in CHIP memory.
 DrawTitlescreenLogo:
 	move.l	LogoBitmapbasePtr(a5),a0
-	add.l	#(RL_SIZE*58*4)+8,a1
+	lea		(RL_SIZE*58*4)+8(a1),a1
 
 	WAITBLIT
 
@@ -451,7 +452,7 @@ DrawTitleConfirmExit:
 	lea		StringBuffer,a1
 	COPYSTR	a0,a1
 
-	add.l	#(RL_SIZE*164*4)+16,a2
+	lea		(RL_SIZE*164*4)+16(a2),a2
 	moveq	#RL_SIZE-10,d5
 	move.w	#(64*8*4)+5,d6
 	bsr		DrawStringBuffer
@@ -460,7 +461,7 @@ DrawTitleConfirmExit:
 ; In:	a0 = Destination. Pointer to bitmap in CHIP memory.
 ; In:	a6 = address to CUSTOM $dff000
 ClearTitlecreenControlsText:
-	add.l	#(RL_SIZE*164*4)+14,a0
+	lea		(RL_SIZE*164*4)+14(a0),a0
 	moveq	#RL_SIZE-14,d0
 	move.w	#(64*16*4)+7,d1
 

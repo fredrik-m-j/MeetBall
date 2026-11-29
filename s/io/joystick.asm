@@ -21,8 +21,13 @@ Joy0DetectFire:
 ; See Constants for fire codes
 Joy1DetectFire:
 	move.w	#JOY_NOTHING,d3			; Assume there is no fire
-	btst	#7,CIAA					; Joy1 button0 pressed?
-	bne.s	.exit
+	; was:
+	; btst	#7,CIAA					; Joy1 button0 pressed?
+	; bne.s	.exit
+	;------------------------------
+	tst.b	CIAA					; Joy1 button0 pressed?
+	bmi.s	.exit
+	;------------------------------
 	move.w	#JOY1_FIRE0,d3
 .exit
 	rts
@@ -31,14 +36,12 @@ Joy1DetectFire:
 ; See Constants for fire codes
 Joy2DetectFire:
 	move.b	CIAB+ciapra,d3
-.exit
 	rts
 
 ; Out:	d3.w = #JOY_NOTHING or #JOY3_FIRE0 if fire was pressed
 ; See Constants for fire codes
 Joy3DetectFire:
 	move.b	CIAB+ciapra,d3
-.exit
 	rts
 
 ; This routine reads the joystick.

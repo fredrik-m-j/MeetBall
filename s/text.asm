@@ -2,7 +2,7 @@ GameareaDrawGameOver:
 	move.l	a2,-(sp)
 	
 	move.l	GAMESCREEN_Ptr(a5),a0
-	add.l	#GAMEOVER_DEST,a0
+	lea		GAMEOVER_DEST(a0),a0
 	moveq	#GAMEOVER_MODULO,d0
 	move.w	#GAMEOVER_BLITSIZE,d1
 
@@ -13,7 +13,7 @@ GameareaDrawGameOver:
 	COPYSTR	a0,a1
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l	#GAMEOVER_TEXTDEST,a2
+	lea		GAMEOVER_TEXTDEST(a2),a2
 	WAITBLIT
 	bsr		DrawStringBufferSimple
 
@@ -36,10 +36,10 @@ GameareaDrawDemo:
 
 ; In:	a6 = address to CUSTOM $dff000
 GameareaDrawNextLevel:
-	movem.l	a2,-(sp)
+	move.l	a2,-(sp)
 
 	move.l	GAMESCREEN_Ptr(a5),a0
-	add.l	#GAMEOVER_DEST,a0
+	lea		GAMEOVER_DEST(a0),a0
 	moveq	#GAMEOVER_MODULO,d0
 	move.w	#GAMEOVER_BLITSIZE,d1
 
@@ -57,23 +57,24 @@ GameareaDrawNextLevel:
 	COPYSTR	a0,a1
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l	#LEVEL_TEXTDEST,a2
+	lea		LEVEL_TEXTDEST(a2),a2
 	WAITBLIT
 	bsr		DrawStringBufferSimple
 
-	movem.l	(sp)+,a2
+	move.l	(sp)+,a2
 	rts
 
 GameareaRestoreGameOver:
 	move.l  GAMESCREEN_BackPtr(a5),a0
-	add.l	#GAMEOVER_DEST,a0
+	lea		GAMEOVER_DEST(a0),a0
 	move.l	GAMESCREEN_Ptr(a5),a1
-	add.l	#GAMEOVER_DEST,a1
+	lea		GAMEOVER_DEST(a1),a1
 	moveq	#GAMEOVER_MODULO,d1
 	move.w	#GAMEOVER_BLITSIZE,d2
 
 	bsr		CopyRestoreGamearea
 	rts
+	
 GameareaRestoreDemo:
 	move.l  GAMESCREEN_BackPtr(a5),a0
 	add.l	#DEMO_DEST,a0
@@ -212,7 +213,7 @@ BlitShiftRight:
 ; In:   d6.w = Blitsize
 BlitShiftLeft:
 	ror.l	#4,d0					; Put remainder in most significant nibble for BLTCONx to do SHIFT
-	bset	#1,d0					; Use descending mode
+	or.w	#1<<1,d0				; Use descending mode bit 1
 	addi.l	#$09f00000,d0			; Copy with X shift
 
 	WAITBLIT

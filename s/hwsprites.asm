@@ -161,7 +161,8 @@ DoSpriteAnim:
 	cmp.b	hLastIndex(a2),d0		; Reset anim?
 	bne.s	.incAnim
 
-	move.b	#-1,d0					; Reset to 0
+	st		d0						; Reset to 0
+
 .incAnim
 	addq.b	#1,d0
 	move.b	d0,hIndex(a2)
@@ -313,8 +314,7 @@ DisarmAllSprites:
 
 SetMultiballPowerupSprite:
 	lea		CUSTOM+COLOR29,a0 
-	move.w	#$0e90,(a0)+
-	move.w	#$0a70,(a0)+
+	move.l	#$0e900a70,(a0)+
 	move.w	#$0fec,(a0)
 
 	lea		Spr_Powerup_Multiball,a0
@@ -357,8 +357,7 @@ SetMultiballPowerupSprite:
 
 SetGlueBatPowerupSprite:
 	lea		CUSTOM+COLOR29,a0 
-	move.w	#$0171,(a0)+
-	move.w	#$03b3,(a0)+
+	move.l	#$017103b3,(a0)+
 	move.w	#$0bfb,(a0)
 
 	lea		Spr_Powerup_Glue,a0
@@ -402,8 +401,7 @@ SetGlueBatPowerupSprite:
 
 SetWideBatPowerupSprite:
 	lea		CUSTOM+COLOR29,a0 
-	move.w	#$0117,(a0)+
-	move.w	#$033b,(a0)+
+	move.l	#$0117033b,(a0)+
 	move.w	#$088f,(a0)
 
 	lea		Spr_Powerup_WideBat,a0
@@ -447,8 +445,7 @@ SetWideBatPowerupSprite:
 
 SetBreachballPowerupSprite:
 	lea		CUSTOM+COLOR29,a0 
-	move.w	#$0820,(a0)+
-	move.w	#$0e30,(a0)+
+	move.l	#$08200e30,(a0)+
 	move.w	#$0fa5,(a0)
 
 	lea		Spr_Powerup_Breachball,a0
@@ -491,8 +488,7 @@ SetBreachballPowerupSprite:
 	rts
 SetPointsPowerupSprite:
 	lea		CUSTOM+COLOR29,a0 
-	move.w	#$0334,(a0)+
-	move.w	#$0668,(a0)+
+	move.l	#$03340668,(a0)+
 	move.w	#$0bbe,(a0)
 
 	lea		Spr_Powerup_Score,a0
@@ -535,8 +531,7 @@ SetPointsPowerupSprite:
 	rts
 SetBatspeedPowerupSprite:
 	lea		CUSTOM+COLOR29,a0 
-	move.w	#$033b,(a0)+
-	move.w	#$066e,(a0)+
+	move.l	#$033b066e,(a0)+
 	move.w	#$0bbf,(a0)
 
 	lea		Spr_Powerup_Batspeed,a0
@@ -579,8 +574,7 @@ SetBatspeedPowerupSprite:
 
 SetBatGunPowerupSprite:
 	lea		CUSTOM+COLOR29,a0 
-	move.w	#$0a2a,(a0)+
-	move.w	#$0e3e,(a0)+
+	move.l	#$0a2a0e3e,(a0)+
 	move.w	#$0fbf,(a0)
 
 	lea		Spr_Powerup_Gun,a0
@@ -623,8 +617,7 @@ SetBatGunPowerupSprite:
 
 SetInsanoballzPowerupSprite:
 	lea		CUSTOM+COLOR29,a0 
-	move.w	#$0060,(a0)+
-	move.w	#$04a4,(a0)+
+	move.l	#$006004a4,(a0)+
 	move.w	#$0efe,(a0)
 
 	lea		Spr_Powerup_Insanoballs,a0

@@ -5,7 +5,8 @@
 InitBalls:
 	; Generic ball bob
 	move.l	BobsBitmapbasePtr(a5),d0
-	addi.l	#28,d0
+	moveq	#28,d1
+	add.l	d1,d0
 	move.l	d0,d1
 	addi.l	#RL_SIZE*(7+5)*4,d1
 
@@ -44,14 +45,14 @@ BallUpdates:
 
 	move.l	d7,d6
 	moveq	#0,d3
-	move.b	#-1,BallsMovingFlag(a5)
+	st		BallsMovingFlag(a5)
 
 .ballLoop
 	move.l	(a1)+,a0
 	tst.l	hSprBobXCurrentSpeed(a0)	; Stationary or glued?
 	beq.w	.doneBall
 
-	move.b	#0,BallsMovingFlag(a5)	; Ball(s) moving flag
+	clr.b	BallsMovingFlag(a5)		; Ball(s) moving flag
 
 	tst.b	GameTick(a5)
 	bne.s	.update
@@ -135,8 +136,8 @@ BallUpdates:
 	beq.s	.exit
 
 	moveq	#8-1,d7					; TODO: Dynamic number of extra balls?
-	move.l  #AllBalls+hAllBallsBall0,a0
-	move.l  #AllBalls+hAllBallsBall1,a1
+	lea		AllBalls+hAllBallsBall0,a0
+	lea		AllBalls+hAllBallsBall1,a1
 .compactLoop	    ; Compact the extra ball list
 	move.l	(a1)+,d0
 
@@ -202,7 +203,7 @@ ReassignAndEndInsanoBallz:
 	sub.l	a0,a0
 
 .checkAvailableBall
-	cmpa.l	#0,a0					; None available?
+	cmpa.w	#0,a0					; None available? Word operand is sign-extended.
 	beq		.insanoOff				; Should not happen
 
 	move.l	a0,-4(a3)				; Set ballstruct address in AllBalls
@@ -222,7 +223,7 @@ ReassignAndEndInsanoBallz:
 	dbf		d1,.l
 
 .insanoOff
-	move.b  #INSANOSTATE_INACTIVE,InsanoState(a5)
+	st		InsanoState(a5)			; INSANOSTATE_INACTIVE
 
 	movem.l	(sp)+,a2/a3
 	rts      
@@ -325,7 +326,7 @@ ResetBalls:
 	lea		Ball7,a0
 	bsr		ResetBallStruct
 
-.resetBallList
+; Reset BallList
 	lea		AllBalls,a0
 	clr.l	(a0)+
 	move.l	#Ball0,(a0)+
@@ -341,7 +342,7 @@ ResetBalls:
 	tst.l	hPlayerBat(a0)
 	bne.s	.setBallColor
 
-.findBallOwner
+; Find BallOwner
 	lea		Ball1,a1
 	move.l	hPlayerBat(a1),d0
 	beq.s	.ball2
@@ -401,10 +402,9 @@ ResetBallStruct:
 	move.l	#Spr_Ball7,Ball7
 
 .continue
-	move.b	#-1,hIndex(a0)			; Animation OFF
+	st		hIndex(a0)				; Animation OFF
 	clr.l	hSprBobXCurrentSpeed(a0)	; Clear both X & Y speeds
-	clr.w	hBallSpeedLevel(a0)
-	clr.w	hBallEffects(a0)
+	clr.l	hBallSpeedLevel(a0)		; Also clears hBallEffects
 
 	move.l	hSpritePtr(a0),a2
 
@@ -436,8 +436,7 @@ SetBallColor:
 	lea		CUSTOM+COLOR25,a6
 
 .setColor
-	move.w  hSprBobAccentCol1(a1),(a6)+
-	move.w  hSprBobAccentCol2(a1),(a6)+
+	move.l  hSprBobAccentCol1(a1),(a6)+ ; also sets Col2 
 	move.w	#$eee,(a6)
 
 	move.l	(sp)+,a6
@@ -447,16 +446,13 @@ SetBallColor:
 ; In:	a1 = adress to bat
 Set3BallColor:
 	lea		CUSTOM+COLOR17,a6
-	move.w  hSprBobAccentCol1(a1),(a6)+
-	move.w  hSprBobAccentCol2(a1),(a6)+
+	move.l  hSprBobAccentCol1(a1),(a6)+	; also sets Col2 
 	move.w	#$eee,(a6)
 	lea		CUSTOM+COLOR21,a6
-	move.w  hSprBobAccentCol1(a1),(a6)+
-	move.w  hSprBobAccentCol2(a1),(a6)+
+	move.l  hSprBobAccentCol1(a1),(a6)+ ; also sets Col2 
 	move.w	#$eee,(a6)
 	lea		CUSTOM+COLOR25,a6
-	move.w  hSprBobAccentCol1(a1),(a6)+
-	move.w  hSprBobAccentCol2(a1),(a6)+
+	move.l  hSprBobAccentCol1(a1),(a6)+ ; also sets Col2 
 	move.w	#$eee,(a6)
 
 	rts
@@ -467,9 +463,9 @@ DrawAvailableBalls:
 	movem.l	d2/d7/a3-a4,-(sp)
 
 	move.l 	GAMESCREEN_PristinePtr(a5),a0       ; Clear balls
-	add.l	#(RL_SIZE*10*4),a0
+	lea		RL_SIZE*10*4(a0),a0
 	move.l	GAMESCREEN_Ptr(a5),a1
-	add.l	#(RL_SIZE*10*4),a1
+	lea		RL_SIZE*10*4(a1),a1
 	moveq	#RL_SIZE-10,d1
 	move.w	#(64*7*4)+5,d2
 	bsr		CopyRestoreGamearea
@@ -489,11 +485,10 @@ DrawAvailableBalls:
 	move.l	GAMESCREEN_Ptr(a5),a4	; Blit spares
 	movea.l	a4,a2
 	lea		GenericBallBob,a3
-	move.w  #9,hSprBobTopLeftXPos(a3)
-	move.w  #10,hSprBobTopLeftYPos(a3)
+	move.l  #$0009000a,hSprBobTopLeftXPos(a3)	; X & Y
 .loop
 	bsr		CookieBlitToScreen
-	add.w	#8,hSprBobTopLeftXPos(a3)
+	addq.w	#8,hSprBobTopLeftXPos(a3)
 	dbf		d7,.loop
 
 
@@ -505,7 +500,7 @@ DrawAvailableBalls:
 	moveq	#6-1,d0
 .loop2
 	move.l	GAMESCREEN_Ptr(a5),a0
-	add.l	#(RL_SIZE*8*4)+4,a0
+	lea		(RL_SIZE*8*4)+4(a0),a0
 	add.l	d0,a0
 	CPUCLR88	a0
 
@@ -513,9 +508,9 @@ DrawAvailableBalls:
 
 .skip
 	move.l	GAMESCREEN_Ptr(a5),a0	; Copy to back
-	add.l	#(RL_SIZE*10*4),a0
+	lea		RL_SIZE*10*4(a0),a0
 	move.l	GAMESCREEN_BackPtr(a5),a1
-	add.l	#(RL_SIZE*10*4),a1
+	lea		RL_SIZE*10*4(a1),a1
 	moveq	#RL_SIZE-10,d1
 	move.w	#(64*7*4)+5,d2
 	bsr		CopyRestoreGamearea
@@ -805,20 +800,16 @@ Insanoballz:
 
 	; Reached min ball speed - set neutral ball color for all sprites
 	lea		CUSTOM+COLOR17,a6
-	move.w	#$444,(a6)+
-	move.w	#$999,(a6)+
+	move.l	#$04440999,(a6)+
 	move.w	#$fff,(a6)
 	lea		CUSTOM+COLOR21,a6
-	move.w	#$444,(a6)+
-	move.w	#$999,(a6)+
+	move.l	#$04440999,(a6)+
 	move.w	#$fff,(a6)
 	lea		CUSTOM+COLOR25,a6
-	move.w	#$444,(a6)+
-	move.w	#$999,(a6)+
+	move.l	#$04440999,(a6)+
 	move.w	#$fff,(a6)
 	lea		CUSTOM+COLOR29,a6 
-	move.w	#$444,(a6)+
-	move.w	#$999,(a6)+
+	move.l	#$04440999,(a6)+
 	move.w	#$fff,(a6)
 
 	move.l  AllBalls+hAllBallsBall0,a2
@@ -838,7 +829,8 @@ Insanoballz:
 	lea		Ball3,a3
 
 	lea		AllBalls,a6
-	move.l	#8-1,hAllBallsActive(a6)
+	moveq	#8-1,d0
+	move.l	d0,hAllBallsActive(a6)
 	move.l	a0,hAllBallsBall0(a6)
 	move.l	a1,hAllBallsBall1(a6)
 	move.l	a2,hAllBallsBall2(a6)
@@ -953,7 +945,7 @@ Insanoballz:
 	cmp.b	#INSANOSTATE_RESETTING,InsanoState(a5)
 	beq		.resetting
 
-	move.b	#-1,IsDroppingBricks(a5)	; Let previously added bricks drop now
+	st		IsDroppingBricks(a5)	; Let previously added bricks drop now
 	
 	subq.b	#1,InsanoTick(a5)
 	bne		.exit
@@ -963,7 +955,7 @@ Insanoballz:
 	beq		.reset
 
 	bsr		AddBricksToQueue
-	move.b	#0,IsDroppingBricks(a5)	; Animate drop for a few frames
+	clr.b	IsDroppingBricks(a5)	; Animate drop for a few frames
 	move.b	#5,ENEMY_SpawnCount(a5)
 	
 	bra		.exit
@@ -977,7 +969,7 @@ Insanoballz:
 	cmp.w	BallspeedBase(a5),d1
 	bhi		.exit
 
-	move.b	#-1,IsDroppingBricks(a5)	; One final drop
+	st		IsDroppingBricks(a5)	; One final drop
 
 	bsr		RemoveProtectiveTiles
 
@@ -986,7 +978,7 @@ Insanoballz:
 	move.b	#INSANOTICKS,InsanoTick(a5)
 
 	move.b  #INSANOSTATE_PHAZE101OUT,InsanoState(a5)
-	move.b	#-1,Paused(a5)			; Unpause
+	st		Paused(a5)				; Unpause
 
 .exit
 	rts
@@ -994,7 +986,7 @@ Insanoballz:
 ; Clears all protective tiles immediately from GAMEAREA.
 ; Resets tile queue pointers. Sets dirty-row bits for redraw.
 ClearProtectiveTiles:
-	movem.l	d7,-(sp)
+	move.l	d7,-(sp)
 
 	lea		GAMEAREA,a1
 
@@ -1086,7 +1078,7 @@ IsBallNearScreenEdge:
 	cmp.w	#45*VC_FACTOR,d0		; Too close to left?
 	blo		.true
 
-	move.b	#-1,d0
+	st		d0
 	rts
 .true    
 	move.b	#0,d0

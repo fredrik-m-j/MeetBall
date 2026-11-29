@@ -2,8 +2,7 @@
 InitPowerup:
 	; Override/set sprite colors - Sprite 6-7
 	lea		CUSTOM+COLOR29,a0 
-	move.w	#$511,(a0)+ 
-	move.w	#$933,(a0)+ 
+	move.l	#$05110933,(a0)+
 	move.w	#$d88,(a0)
 
 	lea		Powerup,a0
@@ -18,7 +17,7 @@ PowerupUpdates:
 	
 	lea		Powerup,a2
 
-.movePowerupX
+; movePowerupX
 	move.w	hSprBobXCurrentSpeed(a2),d0
 	beq		.movePowerupY
 	add.w	d0,hSprBobTopLeftXPos(a2)
@@ -176,7 +175,7 @@ ClearPowerup:
 ClearActivePowerupEffects:
 	clr.b	WideBatCounter(a5)
 
-	move.b	#INSANOSTATE_INACTIVE,InsanoState(a5)
+	st		InsanoState(a5)			; INSANOSTATE_INACTIVE
 	move.b  #DEFAULT_INSANODROPS,InsanoDrops(a5)
 	move.b  BallspeedFrameCountCopy(a5),BallspeedFrameCount(a5)
 	rts
@@ -292,7 +291,7 @@ PwrStartBreachball:
 	clr.b	hIndex(a3)				; Turn animation ON
 
 	move.w	hBallEffects(a3),d1
-	bset.l	#BALLEFFECTBIT_BREACH,d1
+	or.w	#1<<BALLEFFECTBIT_BREACH,d1	; bset
 	move.w	d1,hBallEffects(a3)
 
 	bra.s	.ballLoop
@@ -305,7 +304,7 @@ PwrStartGluebat:
 	addq.l	#5,(a2)
 
 	move.w	hBatEffects(a1),d1
-	bset.l	#BATEFFECTBIT_GLUE,d1
+	or.w	#1<<BATEFFECTBIT_GLUE,d1	; bset
 	move.w	d1,hBatEffects(a1)
 
 	rts
@@ -324,7 +323,7 @@ PwrIncreaseBatspeed:
 ; In:	a1 = adress to bat
 PwrGun:
 	move.w	hBatEffects(a1),d1
-	bset.l	#1,d1
+	or.w	#1<<1,d1				; 
 	move.w	d1,hBatEffects(a1)
 	rts
 
@@ -379,7 +378,7 @@ PwrWidenVert:
 	swap	d1
 	move.w	d1,d3
 
-	add.l	#(RL_SIZE*(12+2)*4),a1	; Source starts after Y offsets
+	lea		RL_SIZE*(12+2)*4(a1),a1	; Source starts after Y offsets
 
 	move.l	hAddress(a0),a2
 	addq.l	#2*4,a2					; Destination starts 1 line down
@@ -387,8 +386,8 @@ PwrWidenVert:
 
 	bsr		BatExtendVerticalBlitToActiveBob
 
-	move.l	a4,a1
-	add.l	#(RL_SIZE*(12+2)*4),a1	; Source starts after Y offsets
+	lea		RL_SIZE*(12+2)*4(a4),a1
+	; Source starts after Y offsets
 	move.l	hSprBobMaskAddress(a0),a2
 	addq.l	#2*4,a2
 

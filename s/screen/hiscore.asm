@@ -1,14 +1,14 @@
 InitHiscore:
-	move.b	#-1,EditHiScore(a5)
-	move.b	#-1,DirtyInitials(a5)	
+	st		EditHiScore(a5)
+	st		DirtyInitials(a5)
 	rts
 
 ResetHiScoreEntry:
 	clr.l	CursorPlayer0Y(a5)
 	clr.l	CursorPlayer0Pos(a5)
 	clr.l	HiScorePlayer0Fire(a5)
-	move.b	#-1,EditHiScore(a5)
-	move.b	#-1,DirtyInitials(a5)
+	st		EditHiScore(a5)
+	st		DirtyInitials(a5)
 	rts
 
 ShowHiscorescreen:
@@ -109,21 +109,20 @@ DrawHiscore:
 	COPYSTR	a0,a1
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*9*4)+16+RL_SIZE,a2      ; Skip to suitable bitplane/color
+	lea		(RL_SIZE*9*4)+16+RL_SIZE(a2),a2      ; Skip to suitable bitplane/color
 	moveq	#RL_SIZE-8,d5
 	move.w	#(64*8*4)+4,d6
 	bsr		DrawStringBuffer
 	lea		HISCORE1_STR,a0
 	COPYSTR	a0,a1
-	add.l	#(RL_SIZE*7*4),a2
+	lea		RL_SIZE*7*4(a2),a2
 	bsr		DrawStringBuffer
 
 	lea		RANK_STR,a0
 	COPYSTR	a0,a1
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*40*4)+15+RL_SIZE,a2
-	move.l	a2,a3
-	add.l	#(RL_SIZE*7*4),a3
+	lea		(RL_SIZE*40*4)+15+RL_SIZE(a2),a2
+	lea		RL_SIZE*7*4(a2),a3
 	moveq	#RL_SIZE-6,d5
 	move.w	#(64*7*4)+3,d6
 	bsr     DrawStringBufferRightAligned
@@ -132,9 +131,8 @@ DrawHiscore:
 	lea		StringBuffer,a1
 	COPYSTR	a0,a1
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*40*4)+22+RL_SIZE,a2
-	move.l	a2,a3
-	add.l	#(RL_SIZE*7*4),a3
+	lea		(RL_SIZE*40*4)+22+RL_SIZE(a2),a2
+	lea		RL_SIZE*7*4(a2),a3
 	moveq	#RL_SIZE-6,d5
 	move.w	#(64*7*4)+3,d6
 	bsr     DrawStringBufferRightAligned
@@ -143,9 +141,8 @@ DrawHiscore:
 	lea		StringBuffer,a1
 	COPYSTR	a0,a1
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*40*4)+28+RL_SIZE,a2
-	move.l	a2,a3
-	add.l	#(RL_SIZE*7*4),a3
+	lea		(RL_SIZE*40*4)+28+RL_SIZE(a2),a2
+	lea		RL_SIZE*7*4(a2),a3
 	moveq	#RL_SIZE-6,d5
 	move.w	#(64*7*4)+3,d6
 	bsr     DrawStringBufferRightAligned
@@ -160,9 +157,8 @@ DrawHiscore:
 DrawRankValues:
 	moveq	#1,d1
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*HISCORE_LISTOFFSET_Y*4)+14+RL_SIZE,a2
-	move.l	a2,a3
-	add.l	#(RL_SIZE*7*4),a3
+	lea		(RL_SIZE*HISCORE_LISTOFFSET_Y*4)+14+RL_SIZE(a2),a2
+	lea		RL_SIZE*7*4(a2),a3
 	moveq	#RL_SIZE-4,d5
 	move.w	#(64*7*4)+2,d6
 .rankLoop
@@ -178,8 +174,8 @@ DrawRankValues:
 	move.l	d1,-(sp)
 
 	bsr     DrawStringBufferRightAligned
-	add.l 	#(RL_SIZE*HISCORE_ROWHEIGHT*4),a2	; Next row
-	add.l 	#(RL_SIZE*HISCORE_ROWHEIGHT*4),a3
+	lea		RL_SIZE*HISCORE_ROWHEIGHT*4(a2),a2	; Next row
+	lea		RL_SIZE*HISCORE_ROWHEIGHT*4(a3),a3
 
 	move.l	(sp)+,d1
 
@@ -196,7 +192,7 @@ DrawScoreValues:
 	movem.l	d5-d7/a2-a4,-(sp)
 
 	move.l  GAMESCREEN_BackPtr(a5),a0
-	add.l 	#(RL_SIZE*HISCORE_LISTOFFSET_Y*4)+18,a0
+	lea		(RL_SIZE*HISCORE_LISTOFFSET_Y*4)+18(a0),a0
 	moveq	#RL_SIZE-8,d0
 	move.w  #(64*HISCORE_ROWHEIGHT*10*4)+4,d1
 
@@ -205,9 +201,8 @@ DrawScoreValues:
 	lea		HighScores,a4
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*HISCORE_LISTOFFSET_Y*4)+22+RL_SIZE,a2
-	move.l	a2,a3
-	add.l	#(RL_SIZE*7*4),a3
+	lea		(RL_SIZE*HISCORE_LISTOFFSET_Y*4)+22+RL_SIZE(a2),a2
+	lea		RL_SIZE*7*4(a2),a3
 	moveq	#RL_SIZE-8,d5
 	move.w	#(64*7*4)+4,d6
 
@@ -221,12 +216,12 @@ DrawScoreValues:
 
 	bsr     DrawStringBufferRightAligned
 
-	add.l 	#(RL_SIZE*HISCORE_ROWHEIGHT*4),a2	; Next row
-	add.l 	#(RL_SIZE*HISCORE_ROWHEIGHT*4),a3
+	lea		RL_SIZE*HISCORE_ROWHEIGHT*4(a2),a2	; Next row
+	lea		RL_SIZE*HISCORE_ROWHEIGHT*4(a3),a3
 	addq.l	#4,a4					; Skip initials column
 
 	dbf		d7,.scoreLoop
-.done
+
 	movem.l	(sp)+,d5-d7/a2-a4
 	rts
 
@@ -238,7 +233,7 @@ DrawInitials:
 
 	; Clear one bitplane (text) to avoid interference with cursor bitplane.
 	move.l  GAMESCREEN_BackPtr(a5),a0
-	add.l 	#(RL_SIZE*HISCORE_LISTOFFSET_Y*4)+24+RL_SIZE,a0
+	lea		(RL_SIZE*HISCORE_LISTOFFSET_Y*4)+24+RL_SIZE(a0),a0
 	move.w  #RL_SIZE-6+RL_SIZE+RL_SIZE+RL_SIZE,d0
 	move.w  #(64*HISCORE_ROWHEIGHT*10*1)+3,d1
 
@@ -247,9 +242,8 @@ DrawInitials:
 	lea		HighScores,a4
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*HISCORE_LISTOFFSET_Y*4)+28+RL_SIZE,a2
-	move.l	a2,a3
-	add.l	#(RL_SIZE*7*4),a3
+	lea		(RL_SIZE*HISCORE_LISTOFFSET_Y*4)+28+RL_SIZE(a2),a2
+	lea		RL_SIZE*7*4(a2),a3
 	moveq	#RL_SIZE-6,d5
 	move.w	#(64*7*4)+3,d6
 
@@ -262,12 +256,12 @@ DrawInitials:
 
 	bsr     DrawStringBufferRightAligned
 
-	add.l 	#(RL_SIZE*HISCORE_ROWHEIGHT*4),a2	; Next row
-	add.l 	#(RL_SIZE*HISCORE_ROWHEIGHT*4),a3
+	lea		RL_SIZE*HISCORE_ROWHEIGHT*4(a2),a2	; Next row
+	lea		RL_SIZE*HISCORE_ROWHEIGHT*4(a3),a3
 
 	dbf		d7,.initialsLoop
 
-	move.b	#-1,DirtyInitials(a5)
+	st		DirtyInitials(a5)		; Not dirty
 
 .fastExit
 	rts
@@ -321,9 +315,9 @@ CheckHiScores:
 ; Out:  a0 = Adress to initials in HighScores struct.
 InsertHiScoreEntry:      
 	lea		HighScores,a0			; Move lower ranked players down in the list
-	add.l	#(10*8),a0
+	lea		10*8(a0),a0
 	lea		HighScores,a1
-	add.l	#(11*8),a1
+	lea		11*8(a1),a1
 
 	moveq	#9,d0
 	sub.w	d1,d0
@@ -813,7 +807,7 @@ UpdatePlayerVerticalHiScore:
 	moveq	#0,d0
 	move.b	CursorPlayer0Pos(a5),d0
 
-.0up
+; 0up
 	btst.l	#JOY_UP_BIT,d3
 	bne.s	.0down
 
@@ -846,7 +840,7 @@ UpdatePlayerVerticalHiScore:
 	moveq	#0,d0
 	move.b	CursorPlayer1Pos(a5),d0
 
-.1up	
+; 1up	
 	btst.l	#JOY_UP_BIT,d3
 	bne.s	.1down
 
@@ -884,7 +878,7 @@ UpdatePlayerHorizontalHiScore:
 	moveq	#0,d0
 	move.b	CursorPlayer2Pos(a5),d0
 
-.2right
+; 2right
 	btst.l	#JOY_RIGHT_BIT,d3
 	bne.s	.2left
 
@@ -917,7 +911,7 @@ UpdatePlayerHorizontalHiScore:
 	moveq	#0,d0
 	move.b	CursorPlayer3Pos(a5),d0
 
-.3right
+; 3right
 	btst.l	#JOY_RIGHT_BIT,d3
 	bne.s	.3left
 

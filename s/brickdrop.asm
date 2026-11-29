@@ -5,7 +5,7 @@ InitClock:
 	move.l	BobsBitmapbasePtr(a5),d0
 	addi.l	#RL_SIZE*30*4+1,d0		; +1 to skip first unlit digit
 
-	move.l	#Variables+ClockDigitBasePtr,a0	; Set up digit bobs
+	lea		Variables+ClockDigitBasePtr,a0	; Set up digit bobs
 	move.l	d0,(a0)
 
 	move.l	BobsBitmapbasePtr(a5),d0
@@ -69,7 +69,7 @@ BrickDropCountDown:
 ToggleSeparator:
 	; Copy digit to BACK to preserve digit when Bat0 or shop is around.
 	move.l 	GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*4*9)+36,a2	; Starting point: 4 bitplanes, Y = 9, X = 36th byte
+	lea		(RL_SIZE*4*9)+36(a2),a2	; Starting point: 4 bitplanes, Y = 9, X = 36th byte
 
 	move.l	ClockSeparatorCurrent(a5),a1
 	cmp.l	ClockSeparatorLitPtr(a5),a1
@@ -83,9 +83,9 @@ ToggleSeparator:
 	bsr		DrawClockDigit
 
 	move.l 	GAMESCREEN_BackPtr(a5),a0
-	add.l	#(RL_SIZE*9*4)+36,a0
+	lea		(RL_SIZE*9*4)+36(a0),a0
 	move.l	GAMESCREEN_Ptr(a5),a1
-	add.l	#(RL_SIZE*9*4)+36,a1
+	lea		(RL_SIZE*9*4)+36(a1),a1
 	moveq	#RL_SIZE-2,d1
 	move.w	#(64*12*4)+1,d2
 
@@ -97,7 +97,7 @@ ToggleSeparator:
 DrawClockMinutes:
 	; Copy digit to BACK to preserve digit when Bat0 or shop is around.
 	move.l 	GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*4*9)+34,a2	; Starting point: 4 bitplanes, Y = 9, X = 34th byte
+	lea		(RL_SIZE*4*9)+34(a2),a2	; Starting point: 4 bitplanes, Y = 9, X = 34th byte
 
 	moveq	#0,d0
 	move.b	BrickDropMinutes(a5),d0
@@ -105,7 +105,7 @@ DrawClockMinutes:
 
 	cmp.b	#1,d0
 	bne.s	.draw
-.initialZero
+; Initial zero
 	move.l	ClockDigitBasePtr(a5),a1
 	bsr		DrawClockDigit
 	addq.l	#1,a2					; Align second digit to the right
@@ -126,9 +126,9 @@ DrawClockMinutes:
 	dbf		d0,.loop
 
 	move.l 	GAMESCREEN_BackPtr(a5),a0
-	add.l	#(RL_SIZE*9*4)+34,a0
+	lea		(RL_SIZE*9*4)+34(a0),a0
 	move.l	GAMESCREEN_Ptr(a5),a1
-	add.l	#(RL_SIZE*9*4)+34,a1
+	lea		(RL_SIZE*9*4)+34(a1),a1
 	moveq	#RL_SIZE-2,d1
 	move.w	#(64*12*4)+1,d2
 
@@ -140,7 +140,7 @@ DrawClockMinutes:
 DrawClockSeconds:
 	; Copy digit to BACK to preserve digit when Bat0 or shop is around.
 	move.l 	GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*9*4)+36,a2	; Starting point: 4 bitplanes, Y = 9, X = 37th byte
+	lea		(RL_SIZE*9*4)+36(a2),a2	; Starting point: 4 bitplanes, Y = 9, X = 37th byte
 
 	move.l	ClockSeparatorLitPtr(a5),a1	; Draw the ":"
 	bsr		DrawClockDigit
@@ -152,7 +152,7 @@ DrawClockSeconds:
 
 	cmp.b	#1,d0
 	bne.s	.draw
-.initialZero
+; Initial zero
 	move.l	ClockDigitBasePtr(a5),a1
 	bsr		DrawClockDigit
 	addq.l	#1,a2					; Align second digit to the right
@@ -173,9 +173,9 @@ DrawClockSeconds:
 	dbf		d0,.loop   
 
 	move.l 	GAMESCREEN_BackPtr(a5),a0
-	add.l	#(RL_SIZE*9*4)+36,a0
+	lea		(RL_SIZE*9*4)+36(a0),a0
 	move.l	GAMESCREEN_Ptr(a5),a1
-	add.l	#(RL_SIZE*9*4)+36,a1
+	lea		(RL_SIZE*9*4)+36(a1),a1
 	moveq	#RL_SIZE-4,d1
 	move.w	#(64*12*4)+2,d2
 

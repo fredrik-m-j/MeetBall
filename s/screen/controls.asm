@@ -5,12 +5,12 @@ InitControlscreen:
 	bsr		EnableMenuBat
 
 	; Default to joystick controls and player 0
-	move.b	#CONTROL_JOYSTICK,Player0Enabled(a5)
+	clr.b	Player0Enabled(a5)
 
 	IFD		ENABLE_DEBUG_PLAYERS
-	move.b	#CONTROL_JOYSTICK,Player1Enabled(a5)
-	move.b	#CONTROL_JOYSTICK,Player2Enabled(a5)
-	move.b	#CONTROL_JOYSTICK,Player3Enabled(a5)
+	clr.b	Player1Enabled(a5)		; All CONTROL_JOYSTICK
+	clr.b	Player2Enabled(a5)
+	clr.b	Player3Enabled(a5)
 	ENDIF
 	rts
 
@@ -91,7 +91,7 @@ DrawControlscreenControlsText:
 	COPYSTR	a0,a1
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*120*4)+14,a2
+	lea		(RL_SIZE*120*4)+14(a2),a2
 	moveq	#RL_SIZE-14,d5
 	move.w	#(64*8*4)+7,d6
 	bsr		DrawStringBuffer
@@ -109,7 +109,7 @@ DrawControlscreenFireToStartText:
 	COPYSTR	a0,a1
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*130*4)+15,a2
+	lea		(RL_SIZE*130*4)+15(a2),a2
 	moveq	#RL_SIZE-14,d5
 	move.w	#(64*8*4)+7,d6
 
@@ -120,8 +120,7 @@ DrawControlscreenFireToStartText:
 
 ClearControlscreenPlayer0Text:
 	move.l  GAMESCREEN_BackPtr(a5),a0
-
-	add.l	#(RL_SIZE*147*4)+28,a0
+	lea		(RL_SIZE*147*4)+28(a0),a0
 	moveq	#RL_SIZE-12,d0
 	move.w	#(64*24*4)+6,d1
 
@@ -129,8 +128,7 @@ ClearControlscreenPlayer0Text:
 	rts
 ClearControlscreenPlayer1Text:
 	move.l  GAMESCREEN_BackPtr(a5),a0
-
-	add.l	#(RL_SIZE*147*4)+2,a0
+	lea		(RL_SIZE*147*4)+2(a0),a0
 	moveq	#RL_SIZE-12,d0
 	move.w	#(64*28*4)+6,d1
 
@@ -138,7 +136,6 @@ ClearControlscreenPlayer1Text:
 	rts
 ClearControlscreenPlayer2Text:
 	move.l  GAMESCREEN_BackPtr(a5),a0
-
 	add.l	#(RL_SIZE*212*4)+22,a0
 	moveq	#RL_SIZE-14,d0
 	move.w	#(64*28*4)+7,d1
@@ -147,8 +144,7 @@ ClearControlscreenPlayer2Text:
 	rts
 ClearControlscreenPlayer3Text:
 	move.l  GAMESCREEN_BackPtr(a5),a0
-
-	add.l	#(RL_SIZE*19*4)+22,a0
+	lea		(RL_SIZE*19*4)+22(a0),a0
 	moveq	#RL_SIZE-14,d0
 	move.w	#(64*28*4)+7,d1
 
@@ -162,7 +158,7 @@ DrawControlscreenPlayer0Joy:
 	lea		StringBuffer,a1
 	COPYSTR	a2,a1
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*148*4)+28+RL_SIZE,a2
+	lea		(RL_SIZE*148*4)+28+RL_SIZE(a2),a2
 	moveq	#RL_SIZE-10,d5
 	move.w	#(64*8*4)+5,d6
 	bsr		DrawStringBuffer
@@ -171,12 +167,12 @@ DrawControlscreenPlayer0Joy:
 	bsr		BlitShiftRight
 
 	move.l  GAMESCREEN_BackPtr(a5),a2 ; Fill background
-	add.l	#(RL_SIZE*147*4)+28,a2
+	lea		(RL_SIZE*147*4)+28(a2),a2
 	move.w	#(4*RL_SIZE)-10,d1
 	move.w	#(64*10*1)+5,d2
 	jsr		FillBoxBlit
 
-	add.l	#11*RL_SIZE,a2
+	lea		11*RL_SIZE(a2),a2
 	jsr		FillBoxBlit
 
 	movem.l	(sp)+,d5/d6/a2
@@ -188,7 +184,7 @@ DrawControlscreenPlayer1Joy:
 	lea		StringBuffer,a1
 	COPYSTR	a2,a1
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*148*4)+RL_SIZE+2,a2
+	lea		(RL_SIZE*148*4)+RL_SIZE+2(a2),a2
 	moveq	#RL_SIZE-10,d5
 	move.w	#(64*8*4)+5,d6
 	bsr		DrawStringBuffer
@@ -197,12 +193,12 @@ DrawControlscreenPlayer1Joy:
 	bsr		BlitShiftRight
 
 	move.l  GAMESCREEN_BackPtr(a5),a2	; Fill background
-	add.l	#(RL_SIZE*147*4)+2,a2
+	lea		(RL_SIZE*147*4)+2(a2),a2
 	move.w	#(4*RL_SIZE)-10,d1
 	move.w	#(64*10*1)+5,d2
 	jsr		FillBoxBlit
 
-	add.l	#11*RL_SIZE,a2
+	lea		11*RL_SIZE(a2),a2
 	jsr		FillBoxBlit
 
 	movem.l	(sp)+,d5/d6/a2
@@ -228,7 +224,7 @@ DrawControlscreenPlayer2Joy:
 	move.w	#(64*10*1)+5,d2
 	jsr		FillBoxBlit
 
-	add.l	#11*RL_SIZE,a2
+	lea		11*RL_SIZE(a2),a2
 	jsr		FillBoxBlit
 
 	move.l  GAMESCREEN_BackPtr(a5),a2	; Shift
@@ -247,7 +243,7 @@ DrawControlscreenPlayer3Joy:
 	lea		StringBuffer,a1
 	COPYSTR	a2,a1
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*20*4)+22+RL_SIZE,a2
+	lea		(RL_SIZE*20*4)+22+RL_SIZE(a2),a2
 	moveq	#RL_SIZE-10,d5
 	move.w	#(64*8*4)+5,d6
 	bsr		DrawStringBuffer
@@ -256,16 +252,16 @@ DrawControlscreenPlayer3Joy:
 	bsr		BlitShiftRight
 
 	move.l  GAMESCREEN_BackPtr(a5),a2	; Fill background
-	add.l	#(RL_SIZE*19*4)+22,a2
+	lea		(RL_SIZE*19*4)+22(a2),a2
 	move.w	#(4*RL_SIZE)-10,d1
 	move.w	#(64*10*1)+5,d2
 	jsr		FillBoxBlit
 
-	add.l	#11*RL_SIZE,a2
+	lea		11*RL_SIZE(a2),a2
 	jsr		FillBoxBlit
 
 	move.l  GAMESCREEN_BackPtr(a5),a2	; Shift
-	add.l	#(RL_SIZE*19*4)+22,a2
+	lea		(RL_SIZE*19*4)+22(a2),a2
 	moveq	#5,d0
 	move.w	#RL_SIZE-12,d5
 	move.w	#(64*12*4)+6,d6
@@ -276,69 +272,69 @@ DrawControlscreenPlayer3Joy:
 
 DrawControlscreenPlayer0UpArrow:
 	lea		FONT,a0
-	add.l	#("Z"+2)-$20,a0
+	lea		("Z"+2)-$20(a0),a0
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*100*4)+39,a2
+	lea		(RL_SIZE*100*4)+39(a2),a2
 	bsr		DrawSinglePlaneChar
 	move.l  GAMESCREEN_BackPtr(a5),a2   ; Clear opposite arrow
-	add.l	#(RL_SIZE*148*4)+39,a2
+	lea		(RL_SIZE*148*4)+39(a2),a2
 	CHRCLR81	a2,40
 	rts
 DrawControlscreenPlayer0DownArrow:
 	lea		FONT,a0
-	add.l	#("Z"+3)-$20,a0
+	lea		("Z"+3)-$20(a0),a0
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*148*4)+39,a2
+	lea		(RL_SIZE*148*4)+39(a2),a2
 	bsr		DrawSinglePlaneChar
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*100*4)+39,a2
+	lea		(RL_SIZE*100*4)+39(a2),a2
 	CHRCLR81	a2,40
 	rts
 ClearControlscreenPlayer0Arrows:
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*100*4)+39,a2
+	lea		(RL_SIZE*100*4)+39(a2),a2
 	CHRCLR81	a2,40
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*148*4)+39,a2
+	lea		(RL_SIZE*148*4)+39(a2),a2
 	CHRCLR81	a2,40
 	rts
 
 DrawControlscreenPlayer1UpArrow:
 	lea		FONT,a0
-	add.l	#("Z"+2)-$20,a0
+	lea		("Z"+2)-$20(a0),a0
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*100*4),a2
+	lea		RL_SIZE*100*4(a2),a2
 	bsr		DrawSinglePlaneChar
 	move.l  GAMESCREEN_BackPtr(a5),a2   ; Clear opposite arrow
-	add.l	#(RL_SIZE*148*4),a2
+	lea		RL_SIZE*148*4(a2),a2
 	CHRCLR81	a2,40
 	rts
 DrawControlscreenPlayer1DownArrow:
 	lea		FONT,a0
-	add.l	#("Z"+3)-$20,a0
+	lea		("Z"+3)-$20(a0),a0
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*148*4),a2
+	lea		RL_SIZE*148*4(a2),a2
 	bsr		DrawSinglePlaneChar
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*100*4),a2
+	lea		RL_SIZE*100*4(a2),a2
 	CHRCLR81	a2,40
 	rts
 ClearControlscreenPlayer1Arrows:
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*100*4),a2
+	lea		RL_SIZE*100*4(a2),a2
 	CHRCLR81	a2,40
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*148*4),a2
+	lea		RL_SIZE*148*4(a2),a2
 	CHRCLR81	a2,40
 	rts
 
 DrawControlscreenPlayer2LeftArrow:
 	lea		FONT,a0
-	add.l	#("Z"+1)-$20,a0
+	lea		("Z"+1)-$20(a0),a0
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
 	add.l	#(RL_SIZE*248*4)+16,a2
@@ -349,7 +345,7 @@ DrawControlscreenPlayer2LeftArrow:
 	rts
 DrawControlscreenPlayer2RightArrow:
 	lea		FONT,a0
-	add.l	#("Z"+4)-$20,a0
+	lea		("Z"+4)-$20(a0),a0
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
 	add.l	#(RL_SIZE*248*4)+23,a2
@@ -369,32 +365,32 @@ ClearControlscreenPlayer2Arrows:
 
 DrawControlscreenPlayer3LeftArrow:
 	lea		FONT,a0
-	add.l	#("Z"+1)-$20,a0
+	lea		("Z"+1)-$20(a0),a0
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*4)+16,a2
+	lea		(RL_SIZE*4)+16(a2),a2
 	bsr		DrawSinglePlaneChar
 	move.l  GAMESCREEN_BackPtr(a5),a2   ; Clear opposite arrow
-	add.l	#(RL_SIZE*4)+23,a2
+	lea		(RL_SIZE*4)+23(a2),a2
 	CHRCLR81	a2,40
 	rts
 DrawControlscreenPlayer3RightArrow:
 	lea		FONT,a0
-	add.l	#("Z"+4)-$20,a0
+	lea		("Z"+4)-$20(a0),a0
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*4)+23,a2
+	lea		(RL_SIZE*4)+23(a2),a2
 	bsr		DrawSinglePlaneChar
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*4)+16,a2
+	lea		(RL_SIZE*4)+16(a2),a2
 	CHRCLR81	a2,40
 	rts
 ClearControlscreenPlayer3Arrows:
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*4)+16,a2
+	lea		(RL_SIZE*4)+16(a2),a2
 	CHRCLR81	a2,40
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*4)+23,a2
+	lea		(RL_SIZE*4)+23(a2),a2
 	CHRCLR81	a2,40
 	rts
 
@@ -412,7 +408,7 @@ DrawControlscreenPlayer1Keys:
 	move.w	#(64*8*4)+6,d6
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*148*4)+RL_SIZE+1,a2
+	lea		(RL_SIZE*148*4)+RL_SIZE+1(a2),a2
 	bsr		DrawStringBuffer		; Up
 
 	moveq	#5,d0					; Finetune
@@ -425,7 +421,7 @@ DrawControlscreenPlayer1Keys:
 	clr.b	(a1)
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*156*4)+RL_SIZE+1,a2
+	lea		(RL_SIZE*156*4)+RL_SIZE+1(a2),a2
 	bsr		DrawStringBuffer		; Down
    
 	moveq	#5,d0					; Finetune
@@ -440,19 +436,19 @@ DrawControlscreenPlayer1Keys:
 	COPYSTR	a0,a1
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*164*4)+RL_SIZE+1,a2
+	lea		(RL_SIZE*164*4)+RL_SIZE+1(a2),a2
 	bsr		DrawStringBuffer		; Fire
 
 	moveq	#5,d0					; Finetune
 	bsr		BlitShiftRight
 
 	move.l  GAMESCREEN_BackPtr(a5),a2	; Fill background
-	add.l	#(RL_SIZE*147*4)+2,a2
+	lea		(RL_SIZE*147*4)+2(a2),a2
 	move.w	#(4*RL_SIZE)-10,d1
 	move.w	#(64*26*1)+5,d2
 	jsr		FillBoxBlit
 
-	add.l	#11*RL_SIZE,a2
+	lea		11*RL_SIZE(a2),a2
 	jsr		FillBoxBlit
 
 	movem.l	(sp)+,d5/d6/a2
@@ -502,7 +498,7 @@ DrawControlscreenPlayer2Keys:
 	move.w	#(64*26*1)+5,d2
 	jsr		FillBoxBlit
 
-	add.l	#11*RL_SIZE,a2
+	lea		11*RL_SIZE(a2),a2
 	jsr		FillBoxBlit
 
 	move.l  GAMESCREEN_BackPtr(a5),a2	; Shift
@@ -528,7 +524,7 @@ DrawControlscreenPlayer3Keys:
 	move.w	#(64*8*4)+5,d6
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*20*4)+22+RL_SIZE,a2
+	lea		(RL_SIZE*20*4)+22+RL_SIZE(a2),a2
 	bsr		DrawStringBuffer		; Left
 
 	lea		RIGHT_STR,a0
@@ -538,7 +534,7 @@ DrawControlscreenPlayer3Keys:
 	clr.b	(a1)
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*28*4)+22+RL_SIZE,a2
+	lea		(RL_SIZE*28*4)+22+RL_SIZE(a2),a2
 	bsr		DrawStringBuffer		; Right
 
 	lea		FIRE_STR,a0
@@ -550,20 +546,20 @@ DrawControlscreenPlayer3Keys:
 	COPYSTR	a0,a1
 
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*36*4)+22+RL_SIZE,a2
+	lea		(RL_SIZE*36*4)+22+RL_SIZE(a2),a2
 	bsr		DrawStringBuffer		; Fire
 
 	move.l  GAMESCREEN_BackPtr(a5),a2	; Fill background
-	add.l	#(RL_SIZE*19*4)+22,a2
+	lea		(RL_SIZE*19*4)+22(a2),a2
 	move.w	#(4*RL_SIZE)-10,d1
 	move.w	#(64*26*1)+5,d2
 	jsr		FillBoxBlit
 
-	add.l	#11*RL_SIZE,a2
+	lea		11*RL_SIZE(a2),a2
 	jsr		FillBoxBlit
 
 	move.l  GAMESCREEN_BackPtr(a5),a2	; Shift
-	add.l	#(RL_SIZE*19*4)+22,a2
+	lea		(RL_SIZE*19*4)+22(a2),a2
 	moveq	#5,d0
 	move.w	#RL_SIZE-12,d5
 	move.w	#(64*28*4)+6,d6
@@ -578,7 +574,7 @@ DrawControlscreenButtons:
 
 	lea		BTN_F5_SM,a0			; F5 small
 	move.l	GAMESCREEN_BackPtr(a5),a1
-	add.l 	#(RL_SIZE*(3+BTN_HEIGHT_SMALL)*4),a1
+	lea		RL_SIZE*(3+BTN_HEIGHT_SMALL)*4(a1),a1
    
 	WAITBLIT
 
@@ -592,7 +588,7 @@ DrawControlscreenButtons:
 
 	lea		BTN_F6_SM,a0			; F6 small
 	move.l	GAMESCREEN_BackPtr(a5),a1
-	add.l 	#(RL_SIZE*(3+BTN_HEIGHT_SMALL*2)*4),a1
+	lea		RL_SIZE*(3+BTN_HEIGHT_SMALL*2)*4(a1),a1
    
 	WAITBLIT
 
@@ -603,7 +599,7 @@ DrawControlscreenButtons:
 
 	lea		BTN_F1,a0				; F1
 	move.l	GAMESCREEN_BackPtr(a5),a1
-	add.l 	#(RL_SIZE*(DISP_HEIGHT/2-12)*4)+2,a1
+	lea		(RL_SIZE*(DISP_HEIGHT/2-12)*4)+2(a1),a1
    
 	WAITBLIT
 
@@ -629,7 +625,7 @@ DrawControlscreenButtons:
 
 	lea		BTN_F3,a0				; F3
 	move.l	GAMESCREEN_BackPtr(a5),a1
-	add.l 	#(RL_SIZE*(DISP_HEIGHT/2-12)*4)+34,a1
+	lea		(RL_SIZE*(DISP_HEIGHT/2-12)*4)+34(a1),a1
    
 	WAITBLIT
 
@@ -642,7 +638,7 @@ DrawControlscreenButtons:
 
 	lea		BTN_F4,a0				; F4
 	move.l	GAMESCREEN_BackPtr(a5),a1
-	add.l	#(RL_SIZE*19*4)+18,a1
+	lea		(RL_SIZE*19*4)+18(a1),a1
 
 	WAITBLIT
 
@@ -705,7 +701,7 @@ DrawControlscreenBallspeed:
 	COPYSTR	a0,a1
 
 	move.l  GAMESCREEN_BackPtr(a5),a0
-	add.l	#(RL_SIZE*16*4)+2,a0
+	lea		(RL_SIZE*16*4)+2(a0),a0
 	moveq	#RL_SIZE-12,d0
 	move.w	#(64*8*4)+6,d1
 
@@ -734,7 +730,7 @@ DrawControlscreenRampup:
 	COPYSTR	a0,a1
 
 	move.l  GAMESCREEN_BackPtr(a5),a0
-	add.l	#(RL_SIZE*28*4)+2,a0
+	lea		(RL_SIZE*28*4)+2(a0),a0
 	moveq	#RL_SIZE-14,d0
 	move.w	#(64*8*4)+7,d1
 
@@ -788,7 +784,7 @@ CheckPlayerSelectionKeys:
 	move.l	GAMESCREEN_BackPtr(a5),a4
 	movea.l	a4,a2
 
-.f1
+; F1
 	tst.b	KeyArray+KEY_F1
 	beq		.f2
 	clr.b	KeyArray+KEY_F1			; Clear the KeyDown
@@ -930,7 +926,7 @@ MenuPlayerUpdates:
 	cmpi.b	#JOY_NOTHING,d3
 	beq.s	.clearPlayer0UD
 
-.0up
+; 0up
 	btst.l	#JOY_UP_BIT,d3
 	bne.s	.0down
 	bsr		DrawControlscreenPlayer0UpArrow
@@ -958,7 +954,7 @@ MenuPlayerUpdates:
 	cmpi.b	#JOY_NOTHING,d3
 	beq.s	.clearPlayer1UD
 
-.1up
+; 1up
 	btst.l	#JOY_UP_BIT,d3
 	bne.s	.1down
 	bsr		DrawControlscreenPlayer1UpArrow
@@ -984,7 +980,7 @@ MenuPlayerUpdates:
 .updatePlayer2
 	and.b	#$0f,d3
 
-.2left
+; 2left
 	btst.l	#JOY_LEFT_BIT,d3
 	bne.s	.2rite
 	bsr		DrawControlscreenPlayer2LeftArrow
@@ -1012,7 +1008,7 @@ MenuPlayerUpdates:
 .updatePlayer3
 	and.b	#$0f,d3
 
-.3left
+; 3left
 	btst.l	#JOY_LEFT_BIT,d3
 	bne.s	.3rite
 	bsr		DrawControlscreenPlayer3LeftArrow

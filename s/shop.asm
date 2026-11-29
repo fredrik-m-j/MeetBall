@@ -53,7 +53,7 @@ InitShop:
 
 	addi.l	#(RL_SIZE*25*4),d0
 	move.l	d0,hAddress(a0)
-	add.l	#4,d0
+	addq.l	#4,d0
 	move.l	d0,hAddress(a1)
 
 	move.l	(sp)+,d7
@@ -81,10 +81,8 @@ ShopUpdates:
 	add.w	d0,d0
 
 	lea		(SinShop,pc,d0),a1
-	move.l	#CosinShop,a2
-	add.w	d0,a2
-
-	move.w	(a2),d7
+	lea		CosinShop,a2
+	move.w	(a2,d0.w),d7
 	beq.s	.sin
 
 	add.w	d7,hSprBobTopLeftYPos(a0)
@@ -161,7 +159,7 @@ GoShopping:
 	lea		ShopBob,a0				; Close the shop
 	move.b	#2,IsShopOpenForBusiness(a5)	; Closing now...
 
-	move.b	#-1,Paused(a5)
+	st		Paused(a5)
 	move.b	#STATE_RUNNING,GameState(a5)
 	rts
 
@@ -340,7 +338,7 @@ EnterHorizontalShop:
 	bsr		ClearBlitWords			; Clear GAMESCREEN for horiz bat
 
 	move.l	GAMESCREEN_Ptr(a5),a2	; Draw strings
-	add.l	#(RL_SIZE*1*4)+12,a2
+	lea		(RL_SIZE*1*4)+12(a2),a2
 	add.l	ShopVerticalOffset(a5),a2
 	bsr		PlotShopDealString
 
@@ -348,12 +346,12 @@ EnterHorizontalShop:
 	move.l	hItemFunction(a0),ShopItemA(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l	#(RL_SIZE*10*4)+8,a2
+	lea		(RL_SIZE*10*4)+8(a2),a2
 	add.l	ShopVerticalOffset(a5),a2
 	bsr		PlotShopHorizontalItemText
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l	#(RL_SIZE*(10+7)*4)+18,a2
+	lea	(RL_SIZE*(10+7)*4)+18(a2),a2
 	add.l	ShopVerticalOffset(a5),a2
 	bsr		PlotShopExitString
 
@@ -361,19 +359,19 @@ EnterHorizontalShop:
 	move.l	hItemFunction(a0),ShopItemB(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l	#(RL_SIZE*10*4)+22,a2
+	lea		(RL_SIZE*10*4)+22(a2),a2
 	add.l	ShopVerticalOffset(a5),a2
 	bsr		PlotShopHorizontalItemText
 
 	move.l	GAMESCREEN_Ptr(a5),a2	; Fill background
-	add.l 	#RL_SIZE+RL_SIZE+RL_SIZE+8,a2
+	lea		RL_SIZE+RL_SIZE+RL_SIZE+8(a2),a2
 	add.l	ShopVerticalOffset(a5),a2
 	move.w	#(4*RL_SIZE)-24,d1
 	move.w	#(64*10*1)+12,d2
 	bsr		FillBoxBlit				; DEAL?
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l 	#(RL_SIZE*11*4)+RL_SIZE+RL_SIZE+8,a2
+	lea		(RL_SIZE*11*4)+RL_SIZE+RL_SIZE+8(a2),a2
 	add.l	ShopVerticalOffset(a5),a2
 	move.w	#(4*RL_SIZE)-24,d1
 	move.w	#(64*21*1)+12,d2
@@ -430,14 +428,14 @@ EnterVerticalShop:
 	move.w	#41+25,hSprBobBottomRightYPos(a0)
 .draw
 	move.l	GAMESCREEN_Ptr(a5),a0
-	add.l	#(RL_SIZE*60*4),a0
+	lea		RL_SIZE*60*4(a0),a0
 	add.l	ShopHorizontalOffset(a5),a0
 	moveq	#SHOPITEM_VERTICALMODULO,d0
 	move.w	#(64*136*4)+2,d1
 	bsr		ClearBlitWords			; Clear GAMESCREEN for vert bat
 
 	move.l	GAMESCREEN_Ptr(a5),a2	; Draw strings
-	add.l	#(RL_SIZE*67*4),a2
+	lea		RL_SIZE*67*4(a2),a2
 	add.l	ShopHorizontalOffset(a5),a2
 	bsr		PlotShopDealString
 
@@ -445,12 +443,12 @@ EnterVerticalShop:
 	move.l	hItemFunction(a0),ShopItemA(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l 	#(RL_SIZE*SHOP_ITEMA_VERTTOP_Y*4),a2
+	lea		RL_SIZE*SHOP_ITEMA_VERTTOP_Y*4(a2),a2
 	add.l	ShopHorizontalOffset(a5),a2
 	bsr		PlotShopVerticalItemText
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l	#(RL_SIZE*(124+8)*4),a2
+	lea		RL_SIZE*(124+8)*4(a2),a2
 	add.l	ShopHorizontalOffset(a5),a2
 	bsr		PlotShopExitString
 
@@ -458,19 +456,19 @@ EnterVerticalShop:
 	move.l	hItemFunction(a0),ShopItemB(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l 	#(RL_SIZE*SHOP_ITEMB_VERTTOP_Y*4),a2
+	lea		RL_SIZE*SHOP_ITEMB_VERTTOP_Y*4(a2),a2
 	add.l	ShopHorizontalOffset(a5),a2
 	bsr		PlotShopVerticalItemText
 
 	move.l	GAMESCREEN_Ptr(a5),a2	; Fill background
-	add.l 	#(RL_SIZE*60*4)+RL_SIZE+RL_SIZE+RL_SIZE,a2
+	lea		(RL_SIZE*60*4)+RL_SIZE+RL_SIZE+RL_SIZE(a2),a2
 	add.l	ShopHorizontalOffset(a5),a2
 	move.w	#(4*RL_SIZE)-4,d1
 	move.w	#(64*16*1)+2,d2
 	bsr		FillBoxBlit				; DEAL?
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l 	#(RL_SIZE*77*4)+RL_SIZE+RL_SIZE,a2
+	lea		(RL_SIZE*77*4)+RL_SIZE+RL_SIZE(a2),a2
 	add.l	ShopHorizontalOffset(a5),a2
 	move.w	#(4*RL_SIZE)-4,d1
 	move.w	#(64*SHOPITEMS_VERTICALHEIGHT*1)+2,d2
@@ -486,17 +484,17 @@ EnterVerticalShop:
 	bsr		ShopLoop
 
 	move.l 	GAMESCREEN_BackPtr(a5),a0	; Restore gamescreen
-	add.l	#(RL_SIZE*60*4),a0
+	lea		RL_SIZE*60*4(a0),a0
 	add.l	ShopHorizontalOffset(a5),a0
 	move.l	GAMESCREEN_Ptr(a5),a1
-	add.l	#(RL_SIZE*60*4),a1
+	lea		RL_SIZE*60*4(a1),a1
 	add.l	ShopHorizontalOffset(a5),a1
 	moveq	#SHOPITEM_VERTICALMODULO,d1
 	move.w	#(64*136*4)+2,d2
 	bsr		CopyRestoreGamearea
 
 	move.l	Shopkeep(a5),a0
-	bsr	CopyRestoreFromBobPosToScreen
+	bsr		CopyRestoreFromBobPosToScreen
 
 	movem.l	(sp)+,d2/a2-a4
 
@@ -606,7 +604,7 @@ UpdateVerticalShopChoice:
 	movem.l	d2/a2,-(sp)
 
 	move.l	GAMESCREEN_Ptr(a5),a0	; Clear bitplane
-	add.l 	#(RL_SIZE*77*4)+RL_SIZE+RL_SIZE+RL_SIZE,a0
+	lea		(RL_SIZE*77*4)+RL_SIZE+RL_SIZE+RL_SIZE(a0),a0
 	add.l	ShopHorizontalOffset(a5),a0
 	move.w	#(4*RL_SIZE)-4,d0
 	move.w	#(64*SHOPITEMS_VERTICALHEIGHT*1)+2,d1
@@ -618,7 +616,7 @@ UpdateVerticalShopChoice:
 	move.l	ShopItemA(a5),ShopSelectedItem(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l 	#(RL_SIZE*77*4)+RL_SIZE+RL_SIZE+RL_SIZE,a2
+	lea		(RL_SIZE*77*4)+RL_SIZE+RL_SIZE+RL_SIZE(a2),a2
 	add.l	ShopHorizontalOffset(a5),a2
 	move.w	#(4*RL_SIZE)-4,d1
 	move.w	#(64*51*1)+2,d2
@@ -632,7 +630,7 @@ UpdateVerticalShopChoice:
 	move.l	ShopItemB(a5),ShopSelectedItem(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l 	#(RL_SIZE*(120+8+16)*4)+RL_SIZE+RL_SIZE+RL_SIZE,a2
+	lea		(RL_SIZE*(120+8+16)*4)+RL_SIZE+RL_SIZE+RL_SIZE(a2),a2
 	add.l	ShopHorizontalOffset(a5),a2
 	move.w	#(4*RL_SIZE)-4,d1
 	move.w	#(64*52*1)+2,d2
@@ -643,7 +641,7 @@ UpdateVerticalShopChoice:
 	clr.l	ShopSelectedItem(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l 	#(RL_SIZE*(120+8)*4)+RL_SIZE+RL_SIZE+RL_SIZE,a2
+	lea		(RL_SIZE*(120+8)*4)+RL_SIZE+RL_SIZE+RL_SIZE(a2),a2
 	add.l	ShopHorizontalOffset(a5),a2
 	move.w	#(4*RL_SIZE)-4,d1
 	move.w	#(64*16*1)+2,d2
@@ -671,7 +669,7 @@ UpdateHorizontalShopChoice:
 	movem.l	d2/a2,-(sp)
 
 	move.l	GAMESCREEN_Ptr(a5),a0	; Clear bitplane
-	add.l 	#(RL_SIZE*11*4)+RL_SIZE+RL_SIZE+RL_SIZE+8,a0
+	lea		(RL_SIZE*11*4)+RL_SIZE+RL_SIZE+RL_SIZE+8(a0),a0
 	add.l	ShopVerticalOffset(a5),a0
 	move.w	#(4*RL_SIZE)-24,d0
 	move.w	#(64*21*1)+12,d1
@@ -683,7 +681,7 @@ UpdateHorizontalShopChoice:
 	move.l	ShopItemA(a5),ShopSelectedItem(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l 	#(RL_SIZE*11*4)+RL_SIZE+RL_SIZE+RL_SIZE+8,a2
+	lea		(RL_SIZE*11*4)+RL_SIZE+RL_SIZE+RL_SIZE+8(a2),a2
 	add.l	ShopVerticalOffset(a5),a2
 	move.w	#(4*RL_SIZE)-10,d1
 	move.w	#(64*21*1)+5,d2
@@ -697,7 +695,7 @@ UpdateHorizontalShopChoice:
 	move.l	ShopItemB(a5),ShopSelectedItem(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l 	#(RL_SIZE*11*4)+RL_SIZE+RL_SIZE+RL_SIZE+8+10+4,a2
+	lea		(RL_SIZE*11*4)+RL_SIZE+RL_SIZE+RL_SIZE+8+10+4(a2),a2
 	add.l	ShopVerticalOffset(a5),a2
 	move.w	#(4*RL_SIZE)-10,d1
 	move.w	#(64*21*1)+5,d2
@@ -708,7 +706,7 @@ UpdateHorizontalShopChoice:
 	clr.l	ShopSelectedItem(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l 	#(RL_SIZE*11*4)+RL_SIZE+RL_SIZE+RL_SIZE+8+10,a2
+	lea		(RL_SIZE*11*4)+RL_SIZE+RL_SIZE+RL_SIZE+8+10(a2),a2
 	add.l	ShopVerticalOffset(a5),a2
 	move.w	#(4*RL_SIZE)-4,d1
 	move.w	#(64*21*1)+2,d2
@@ -769,7 +767,7 @@ PlotShopVerticalItemText:
 	COPYSTR	a0,a1
 	bsr		DrawStringBuffer
 
-	add.l	#SHOP_TEXTHEIGHT,a2
+	lea		SHOP_TEXTHEIGHT(a2),a2
 
 	lea		(hItemDescription1,a4),a0
 	tst.b	(a0)
@@ -778,7 +776,7 @@ PlotShopVerticalItemText:
 	COPYSTR	a0,a1
 	bsr		DrawStringBuffer
 
-	add.l	#SHOP_TEXTHEIGHT,a2
+	lea		SHOP_TEXTHEIGHT(a2),a2
 
 	lea		(hItemDescription2,a4),a0
 	tst.b	(a0)
@@ -787,7 +785,7 @@ PlotShopVerticalItemText:
 	COPYSTR	a0,a1
 	bsr		DrawStringBuffer
 
-	add.l	#SHOP_TEXTHEIGHT,a2
+	lea		SHOP_TEXTHEIGHT(a2),a2
 
 	; lea     (hItemDescription3,a4),a0
 	; tst.b	(a0)
@@ -797,23 +795,22 @@ PlotShopVerticalItemText:
 	; bsr     DrawStringBuffer
 
 .itemValue0
-	add.l	#SHOP_TEXTHEIGHT,a2
+	lea		SHOP_TEXTHEIGHT(a2),a2
 
-	moveq	#0,d0
 	lea		(hItemValue0,a4),a0
 	move.l	(a0),d0
 
 	lea		StringBuffer,a1
 	SIGNDSTR	a0,a1
 	bsr		DrawStringBuffer
-.itemValue1
-	add.l	#SHOP_TEXTHEIGHT,a2
+; itemValue1
+	lea		SHOP_TEXTHEIGHT(a2),a2
 
 	lea		(hItemValue1,a4),a0
 	lea		StringBuffer,a1
 	COPYSTR	a0,a1
 	bsr		DrawStringBuffer
-.exit
+
 	movem.l	(sp)+,a2/a4/d5-d6
 	rts
 
@@ -842,7 +839,7 @@ PlotShopHorizontalItemText:
 	tst.b	(a0)
 	beq.s	.plotDescription
 
-	add.l	#SHOP_TEXTHEIGHT,a2
+	lea		SHOP_TEXTHEIGHT(a2),a2
 	COPYSTR	a0,a1
 
 	; lea     (hItemDescription3,a4),a0
@@ -851,9 +848,8 @@ PlotShopHorizontalItemText:
 	bsr		DrawStringBuffer
 
 .plotDescription
-	add.l	#SHOP_TEXTHEIGHT,a2
+	lea		SHOP_TEXTHEIGHT(a2),a2
 
-	moveq	#0,d0
 	lea		(hItemValue0,a4),a0
 	move.l	(a0),d0
 
@@ -864,7 +860,7 @@ PlotShopHorizontalItemText:
 	COPYSTR	a0,a1
 
 	bsr		DrawStringBuffer
-.exit
+
 	movem.l	(sp)+,a2/a4/d5-d6
 	rts
 

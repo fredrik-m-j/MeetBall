@@ -239,9 +239,9 @@ AddBricksToQueue:
 	moveq	#1,d7					; Add 2 bricks minimum
 	add.b	d0,d7					; Random number of bricks to add
 
-	lsl.b	#1,d7					; Pick ClusterOffsets in reverse order (due to draw routine issues)
+	add.b	d7,d7					; Pick ClusterOffsets in reverse order (due to draw routine issues)
 	add.l	d7,a2
-	add.l	#2,a2					; Adjust for word pre-decrement
+	addq.l	#2,a2					; Adjust for word pre-decrement
 	lsr.b	#1,d7
 	
 .addLoop
@@ -261,13 +261,12 @@ AddBricksToQueue:
 .inRange
 	move.b	d0,NextRandomBrickCode(a5)
 
-
-.addToQueue
+; Add to queue
 	move.b	d0,(a0)+				; Brick code
 	move.b	#BRICK_2ND_BYTE,(a0)+	; Continuation code
 	move.w	d1,(a0)+				; Position in GAMEAREA
 
-	move.l	#BrickDropAnim0,a4
+	lea		BrickDropAnim0,a4
 	lea		(a1,d1.l),a3
 	movem.l	a0-a1,-(sp)
 	bsr		AddBrickAnim
@@ -341,10 +340,16 @@ ProcessAddBrickQueue:
 .updateGamearea
 	swap	d0
 	move.b	d0,1(a3)				; Set last brick code byte in Game area
-	lsr.w	#8,d0					; (done in 2 steps for 68000 adressing compatibility)
+
+	; was:
+	; lsr.w	#8,d0
+	move.w	d0,-(sp)				; (done in 2 steps for 68000 adressing compatibility)
+	clr.w	d0
+	move.b	(sp)+,d0				; CCR flags not the same as lsr #8,d0
+
 	move.b	d0,(a3)					; Set first byte
 
-	move.l	#BrickAnim0,a4
+	lea		BrickAnim0,a4
 	bsr		ReplaceAnim				; Dropping-animation replaced by fresh-brick-animation
 
 	GETTILE	d0,a2,a0
@@ -399,7 +404,11 @@ ProcessAddTileQueue:
 	move.l	(a0),d0					; Get last item in queue
 
 	swap	d0
-	lsr.w	#8,d0					; What GAMEAREA row is it?
+	; was:
+	; lsr.w	#8,d0					; What GAMEAREA row is it?
+	move.w	d0,-(sp)				; What GAMEAREA row is it?
+	clr.w	d0
+	move.b	(sp)+,d0				; CCR flags not the same as lsr #8,d0
 
 	moveq	#0,d1
 	move.b	d0,d1
@@ -637,13 +646,13 @@ ProcessDirtyRowQueue:
 ; Updates game- and back-screens.
 ; In:	a3 = pointer to first brick-byte in game area (the background area to be restored).
 RestoreBackgroundGfx:
-	movem.l	d2-d3/a2-a4,-(sp)
+	movem.l	d2/a2-a4,-(sp)
 
 	bsr		GetCoordsFromGameareaPtr	; Find byte to restore on game/back screens
-	move.w	d0,d3
-	lsr.w	#3,d3					; Convert to byte
+	move.w	d0,d2
+	lsr.w	#3,d2					; Convert to byte
 	mulu.w	#(RL_SIZE*4),d1			; TODO dynamic handling of no. of bitplanes
-	add.l	d3,d1					; Add byte (x pos) to longword (y pos)
+	add.l	d2,d1					; Add byte (x pos) to longword (y pos)
 
 	lea		TmpBrickStruct,a3		; Put pristine background in temp brick struct
 	move.l 	GAMESCREEN_PristinePtr(a5),a4
@@ -659,22 +668,21 @@ RestoreBackgroundGfx:
 
 	and.w	#$000f,d0				; Shift, get remainder for X position
 	beq		.noCookieShift
-	move.l	d0,-(sp)				; Either save d0 here...
+	move.w	d0,-(sp)				; Either save d0 here...
 	move.l	#$8fca0000,d0			; Only shift A tmp-brickmask not the pristine background B
 	bra.s	.cookie
 .noCookieShift
-	move.l	d0,-(sp)				; ... or save d0 here
+	move.w	d0,-(sp)				; ... or save d0 here
 	move.l	#$0fca0000,d0
 .cookie
 	bsr		CookieBlitBrickToScreen
-	move.l	(sp)+,d0
 
 
 	exg		a2,a0					; Previous destination gamescreen become Source
 	move.l	GAMESCREEN_BackPtr(a5),a1	; Target backscreen
 	add.l	d1,a1
 
-	exg		d0,d3
+	move.w	(sp)+,d0
 	beq		.noShift
 	subq.l	#1,a0					; Even address
 	subq.l	#1,a1					; Even address
@@ -719,7 +727,7 @@ RestoreBackgroundGfx:
 
 ; 	movem.l	(sp)+,d7/a2
 
-	movem.l	(sp)+,d2-d3/a2-a4
+	movem.l	(sp)+,d2/a2-a4
 
 	rts
 
@@ -769,7 +777,7 @@ CheckBrickHit:
 	lea		SFX_BRICKSMASH_STRUCT,a0
 	bsr		PlaySample
 
-.addDirtyRow
+; Add dirty row
 	tst.l	CopperUpdatesCachePtr	; In the middle of drawing a GAMEAREA row?
 	beq		.noRedraw
 
@@ -785,7 +793,7 @@ CheckBrickHit:
 	bset.l	d1,d0
 	move.l	d0,DirtyRowBits(a5)
 
-.markedAsDirty
+; Marked as dirty
 	bsr		RestoreBackgroundGfx
 
 	subq.w	#1,BricksLeft(a5)		; Level clear?
@@ -820,7 +828,7 @@ CheckBrickHit:
 	bne		.normalBounceSfx
 
 	move.l	a4,-(sp)
-	move.l	#BrickAnim0,a4			; Add animation and metallic sound
+	lea		BrickAnim0,a4			; Add animation and metallic sound
 	bsr		AddBrickAnim
 	move.l	(sp)+,a4
 	lea		SFX_BOUNCEMETAL_STRUCT,a0
@@ -849,7 +857,7 @@ CreateBlinkBricks:
 	bne		.next
 
 	bsr		FindBlinkBrickAsc
-	cmpa.l	#0,a0
+	cmpa.w	#0,a0					; .w is signextended
 	beq		.exit
 
 
@@ -868,7 +876,7 @@ CreateBlinkBricks:
 .next
 	add.l	#AllBlinkBricksStruct_SizeOf,a2
 	add.w	#BricksStruct_SizeOf,d2
-	add.l	#4,a3
+	addq.l	#4,a3
 	dbf		d7,.l
 .exit
 	movem.l	(sp)+,d2/d7/a2-a3
@@ -953,7 +961,7 @@ RemoveBrick:
 	addq.l	#1,d1
 	dbf		d7,.l
 
-.setDirtyRow
+; Set dirty row
 	bsr		GetRowColFromGameareaPtr
 
 	move.l	DirtyRowBits(a5),d0
@@ -972,7 +980,7 @@ GenerateBricks:
 	lea		RandomBrickStructs(a5),a1
 
 	moveq	#0,d3
-	move.l	#MAX_RANDOMBRICKS-1,d7
+	moveq	#MAX_RANDOMBRICKS-1,d7
 .brickLoop
 	move.l	a1,(a0)+
 
@@ -1025,7 +1033,7 @@ GenerateBricks:
 	cmpi.b	#8,d2
 	beq		.doneBrick
 
-.drawCalculatedColors
+; Draw calculated colors
 	cmpi.b	#3,d2					; Assuming classic horizontal brick orientation
 	bls		.upperBrickColor
 	bhi		.lowerBrickColor
@@ -1266,7 +1274,7 @@ BrickAnim:
 
 	cmpi.w	#tBrickDropBob,AnimType(a2)	; Done dropping?
 	beq		.checkBrickDrop
-.checkBrick
+; Check brick
 	tst.b	(a3)					; Brick still there?
 	beq		.clearAnimBrick			; Cornercase: hitting bricks as they get dropped
 	bra		.drawFrame
@@ -1326,7 +1334,7 @@ ResetBrickAnim:
 	cmpi.w	#tBrickDropBob,AnimType(a0)
 	bne.s	.clearAnim
 
-.clearLoopedAnim
+; Clear looped anim
 	move.l	(a4),a3
 	bsr		RestoreBackgroundGfx
 .clearAnim

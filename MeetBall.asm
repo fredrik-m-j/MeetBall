@@ -19,7 +19,7 @@
 
 	section	GameCode, code_p
 
-VERSION_STR:	dc.b    "V0.87",0
+VERSION_STR:	dc.b    "V0.88",0
 	even
 
 ; INCLUDES

@@ -246,7 +246,7 @@ HandleEnemyCollisionTick:
 
 
 	move.l	GAMESCREEN_Ptr(a5),a0
-	add.l	#(RL_SIZE*0*4)+4,a0
+	addq.l	#(RL_SIZE*0*4)+4,a0
 	moveq	#RL_SIZE-8,d0
 	move.w	#(64*8*4)+4,d1
 	bsr		ClearBlitWords			; Clear GAMESCREEN for vert bat
@@ -260,7 +260,7 @@ HandleEnemyCollisionTick:
 	COPYSTR	a0,a1
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l	#(RL_SIZE*0*4)+4,a2
+	addq.l	#(RL_SIZE*0*4)+4,a2
 	moveq	#RL_SIZE-4,d5
 	move.w	#(64*8*4)+2,d6
 	bsr		DrawStringBuffer
@@ -274,7 +274,7 @@ HandleEnemyCollisionTick:
 	COPYSTR	a0,a1
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l	#(RL_SIZE*0*4)+8,a2
+	addq.l	#(RL_SIZE*0*4)+8,a2
 	moveq	#RL_SIZE-4,d5
 	move.w	#(64*8*4)+2,d6
 	bsr		DrawStringBuffer
@@ -299,7 +299,7 @@ HandleBallCollisionTick:
 	subq.w	#1,BallCollisionTick
 	bne		.done
 
-	movem.l	d0-d7/a0-a6,-(sp)
+	move.l	a0,-(sp)
 
 	move.w	#BALLCOLLISIONFRAMECOUNT,BallCollisionTick
 
@@ -317,6 +317,6 @@ HandleBallCollisionTick:
 	move.w  #INITDEBUGBALLSPEEDX,hSprBobXCurrentSpeed(a0)
 	move.w  #INITDEBUGBALLSPEEDY,hSprBobYCurrentSpeed(a0)
 
-	movem.l	(sp)+,d0-d7/a0-a6
+	move.l	(sp)+,a0
 .done
 	rts

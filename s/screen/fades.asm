@@ -46,7 +46,7 @@ GfxAndMusicFadeOut:
 
 	jsr		StopAudio
 
-	move.b	#-1,FadePhase(a5)
+	st		FadePhase(a5)
 
 	movem.l	(sp)+,d6-d7
 	rts

@@ -26,7 +26,7 @@ agdLoadPackedAsset:
 	move.l	d0,d4					; Save the file handle for later use.	
 	lea		amgRncHeaderBuffer,a0	; Buffer to read RNC header bytes into
 	move.l	a0,d2						
-	move.l	#16,d3					; Read the first 16 bytes of the file.				
+	moveq	#16,d3					; Read the first 16 bytes of the file.
 	jsr		_LVORead(a6)			; bytes[d0] = LVORead(handle[d1],buffer[d2],size[d3])
 	tst.l	d0						; Was there an error when reading?
 	bmi		.header_error			; Yes, there was an error.
@@ -52,7 +52,7 @@ agdLoadPackedAsset:
 	
 	move.l	d4,d1					; Get file handle for seek 
 	moveq	#0,d2					; To 0 byte offset
-	move.l	#OFFSET_BEGINNING,d3	; Return to start of file
+	moveq	#OFFSET_BEGINNING,d3	; Return to start of file
 	move.l	_DOSBase,a6 
 	jsr		_LVOSeek(a6)			
 	
@@ -77,7 +77,7 @@ agdLoadPackedAsset:
 	movem.l	(sp)+,a0-a1
 	
 ; Create an asset resource
-	move.l	#tAsset,d0
+	moveq	#tAsset,d0
 	bsr		agdCreateNewHandle
 	move.l	d5,hAddress(a0)			; Save address of asset
 	move.l	#tAsset,hType(a0)		; Save type of resource
@@ -101,11 +101,11 @@ agdLoadPackedAsset:
 	bra.s	.exit
 .rnc_error:
 	moveq	#ERROR_HANDLE_RNC,d0
-	bra.s	.exit
-.unpack_error:
-	moveq	#ERROR_HANDLE_UNPACK,d0
-	bra.s	.exit
-	nop
+; 	bra.s	.exit
+; .unpack_error:
+; 	moveq	#ERROR_HANDLE_UNPACK,d0
+; 	bra.s	.exit
+; 	nop
 .exit:	
 	movem.l	(sp)+,d1-d7/a0-a1/a6
 	rts
@@ -123,7 +123,7 @@ agdAllocateResource:
 	move.l	d0,d5					; Save the allocated buffer origin into d5
 	
 ; Create an asset resource
-	move.l	#tRes,d0
+	moveq	#tRes,d0
 	bsr		agdCreateNewHandle		
 	move.l	#tRes,hType(a0)			; Save type of resource
 	move.b	d0,hIndex(a0)			; Save handle for this type

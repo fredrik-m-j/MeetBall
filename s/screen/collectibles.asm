@@ -122,7 +122,7 @@ AnimatePowerupFrame:
 	beq		.reset
 	bne		.done
 .reset
-	move.b	#-1,PowerupFrameCount(a5)
+	st		PowerupFrameCount(a5)
 .done
 	addq.b	#1,PowerupFrameCount(a5)
 	rts
@@ -493,20 +493,20 @@ DrawPowerupTexts:
 	lea		POW_POWERUPS0_STR,a0
 	COPYSTR	a0,a1
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l	#(RL_SIZE*20*4)+4,a2
+	lea		(RL_SIZE*20*4)+4(a2),a2
 	moveq	#RL_SIZE-20,d5
 	move.w	#(64*7*4)+10,d6
 	bsr		DrawStringBuffer
 	lea		POW_POWERUPS1_STR,a0
 	COPYSTR	a0,a1
-	add.l	#(RL_SIZE*7*4),a2
+	lea		RL_SIZE*7*4(a2),a2
 	bsr		DrawStringBuffer
 
 
 	lea		POW_MULTIBALL_STR,a0
 	COPYSTR	a0,a1
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*(39+16*0)*4)+7,a2
+	lea		(RL_SIZE*(39+16*0)*4)+7(a2),a2
 	moveq	#RL_SIZE-20,d5
 	move.w	#(64*7*4)+10,d6
 	bsr		DrawStringBuffer
@@ -514,7 +514,7 @@ DrawPowerupTexts:
 	lea		POW_GLUE_STR,a0
 	COPYSTR	a0,a1
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*(39+16*1)*4)+7,a2
+	lea		(RL_SIZE*(39+16*1)*4)+7(a2),a2
 	moveq	#RL_SIZE-20,d5
 	move.w	#(64*7*4)+10,d6
 	bsr		DrawStringBuffer
@@ -522,7 +522,7 @@ DrawPowerupTexts:
 	lea		POW_WIDE_STR,a0
 	COPYSTR	a0,a1
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*(39+16*2)*4)+7,a2
+	lea		(RL_SIZE*(39+16*2)*4)+7(a2),a2
 	moveq	#RL_SIZE-20,d5
 	move.w	#(64*7*4)+10,d6
 	bsr		DrawStringBuffer
@@ -530,7 +530,7 @@ DrawPowerupTexts:
 	lea		POW_BREACH_STR,a0
 	COPYSTR	a0,a1
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*(39+16*3)*4)+7,a2
+	lea		(RL_SIZE*(39+16*3)*4)+7(a2),a2
 	moveq	#RL_SIZE-20,d5
 	move.w	#(64*7*4)+10,d6
 	bsr		DrawStringBuffer
@@ -538,7 +538,7 @@ DrawPowerupTexts:
 	lea		POW_POINTS_STR,a0
 	COPYSTR	a0,a1
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*(39+16*4)*4)+7,a2
+	lea		(RL_SIZE*(39+16*4)*4)+7(a2),a2
 	moveq	#RL_SIZE-20,d5
 	move.w	#(64*7*4)+10,d6
 	bsr		DrawStringBuffer
@@ -546,7 +546,7 @@ DrawPowerupTexts:
 	lea		POW_SPEEDUP_STR,a0
 	COPYSTR	a0,a1
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*(39+16*5)*4)+7,a2
+	lea		(RL_SIZE*(39+16*5)*4)+7(a2),a2
 	moveq	#RL_SIZE-20,d5
 	move.w	#(64*7*4)+10,d6
 	bsr		DrawStringBuffer
@@ -554,7 +554,7 @@ DrawPowerupTexts:
 	lea		POW_GUN_STR,a0
 	COPYSTR	a0,a1
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*(39+16*6)*4)+7,a2
+	lea		(RL_SIZE*(39+16*6)*4)+7(a2),a2
 	moveq	#RL_SIZE-20,d5
 	move.w	#(64*7*4)+10,d6
 	bsr		DrawStringBuffer
@@ -562,7 +562,7 @@ DrawPowerupTexts:
 	lea		POW_INSANO_STR,a0
 	COPYSTR	a0,a1
 	move.l  GAMESCREEN_BackPtr(a5),a2
-	add.l 	#(RL_SIZE*(39+16*7)*4)+7,a2
+	lea		(RL_SIZE*(39+16*7)*4)+7(a2),a2
 	moveq	#RL_SIZE-20,d5
 	move.w	#(64*7*4)+10,d6
 	bsr		DrawStringBuffer

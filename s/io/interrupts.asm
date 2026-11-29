@@ -55,7 +55,7 @@ InstallInterrupts:
 	; Exception handler for address error
     	move.l  #ExeptionAddressError,$c(a0)
 	ENDIF
-.exit
+
 	rts
 
 

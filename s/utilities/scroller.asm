@@ -28,7 +28,7 @@ DrawLinescroller:
 
 ; better place for clearing scroller area?
 	move.l	TitleBackbufferPtr(a5),a0
-	add.l   #(RL_SIZE*CHARTOP_Y*4)+3*RL_SIZE,a0
+	lea     (RL_SIZE*CHARTOP_Y*4)+3*RL_SIZE(a0),a0
 	moveq	#0,d0
 	move.w	#(64*33*4)+20,d1
 	bsr		ClearBlitWords
@@ -43,10 +43,10 @@ DrawLinescroller:
 	beq		.skipAudioTrigger		; The mod can trigger using E8x command where x > 0
 	; clr.b   _mt_E8Trigger	 ; Clearing here is not enough for ptplayer
 	move.l  #ScrollerAnimTableEnd,ScrollerAnimPtr(a5)
-	move.l	#ScrollerAnimTableEnd,a0
+	lea		ScrollerAnimTableEnd,a0
 
 .nextTexture
-	sub.l	#2,a0
+	subq.l	#2,a0
 	move.l	a0,ScrollerAnimPtr(a5)
 
 .skipAudioTrigger
@@ -56,7 +56,7 @@ DrawLinescroller:
 
 	move.l	#RL_SIZE*4,d4
 	move.l	TitleBackbufferPtr(a5),a3
-	add.l	#3*RL_SIZE,a3
+	lea		3*RL_SIZE(a3),a3
 
 	lea		ScrollTextPtr,a0
 	move.l	(a0),a2
@@ -80,7 +80,7 @@ DrawLinescroller:
 	add.l	d0,a2
 	move.l	(a2),a2
 
-	sub.w	#2,d6
+	subq.w	#2,d6
 	move.w	d6,(a0)
 	move.w	d6,d7
 
@@ -223,7 +223,13 @@ DrawLinescroller:
 	or.w	#$BCA,d0				; or with USEA, USEC, USED, AB+!AC=D - use with textured lines
 	; or.w    #$BFA,d0	; or with USEA, USEC, USED, F=A+C - use for non-textured lines
 	; or.w    #$4a,d0	; or with USEA, USEC, USED, F=A+C
-	lsl.w	#2,d3					; Y = 4 * Y
+	
+	; was:
+	; lsl.w	#2,d3					; Y = 4 * Y
+	;------------------------------
+	add.w	d3,d3					; Y = 4 * Y
+	add.w	d3,d3
+	;------------------------------
 	add.w	d2,d2					; X = 2 * X
 	move.w	d2,d1					; set up size word
 	lsl.w	#5,d1					; shift five left

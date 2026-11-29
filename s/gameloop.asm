@@ -343,7 +343,7 @@ UpdateFrame:
 	btst	#0,FrameTick(a5)		; Even out the load
 	bne.s	.oddFrame
 
-.skipDirtyRow
+; Skip dirty row
 	move.l	AddBrickQueuePtr(a5),a2
 	cmpa.l	#AddBrickQueue,a2		; Is queue empty?
 	beq.s	.checkBatWidening
@@ -370,7 +370,7 @@ UpdateFrame:
 
 .oddFrame
 	bsr		BrickAnim
-.checkTileQueues
+; Check tile queues
 	move.l	AddTileQueuePtr(a5),a0
 	cmpa.l	#AddTileQueue,a0		; Is queue empty?
 	beq.s	.removeTileQ
@@ -453,7 +453,7 @@ TransitionToNextLevel:
 	move.b	#SOFTLOCK_FRAMES,GameTick(a5)
 	move.b  BallspeedFrameCount(a5),BallspeedTick(a5)
 
-.transition
+; Transition
 	bsr		ClearGameArea
 	bsr		ClearPowerup
 	bsr		ClearActivePowerupEffects
@@ -498,6 +498,7 @@ TransitionToNextLevel:
 	lea		Ball0,a3
 	clr.b	hIndex(a3)				; Turn animation ON
 
+	moveq	#0,d1
 	move.w	hBallEffects(a3),d1
 	bset.l	#BALLEFFECTBIT_BREACH,d1
 	move.w	d1,hBallEffects(a3)
@@ -550,6 +551,7 @@ TransitionToNextLevel:
 	ENDIF
 	IFD		ENABLE_DEBUG_GUN
 	lea		Bat0,a0
+	moveq	#0,d0
 	move.w	hBatEffects(a0),d0
 	bset.l	#1,d0
 	move.w	d0,hBatEffects(a0)

@@ -78,7 +78,7 @@ CheckCollisions:
 .awaitSpriteMove					; In the rare case we get here early
 	cmp.b		#FIRST_Y_POS-1,$dff006	; Check VHPOSR
 	blo.b		.awaitSpriteMove
-.moveSprites
+; Move sprites
 	btst		#0,FrameTick(a5)	; Even out the load
 	beq			.doMove
 	bsr			DoSpriteAnim
@@ -185,8 +185,8 @@ CheckBallSuckerCollision:
 	move.l		hSprBobTopLeftXPos(a1),d2	 ; Shop x,y coord-pairs
 
 	lsr.w		#VC_POW,d0			; Translate Y to screen-coords
-	add.w		#BALL_DIAMETER/2,d0	; add radius to get center
-	add.w		#SUCK_DIAMETER/2,d2
+	addq.w		#BALL_DIAMETER/2,d0	; add radius to get center
+	addq.w		#SUCK_DIAMETER/2,d2
 
 	sub.w		d0,d2
 	bpl.s		.n1
@@ -196,8 +196,8 @@ CheckBallSuckerCollision:
 	swap		d2
 
 	lsr.w		#VC_POW,d0			; Translate X to screen-coords
-	add.w		#BALL_DIAMETER/2,d0
-	add.w		#SUCK_DIAMETER/2,d2
+	addq.w		#BALL_DIAMETER/2,d0
+	addq.w		#SUCK_DIAMETER/2,d2
 
 	sub.w		d0,d2
 	bpl.s		.n2
@@ -226,8 +226,8 @@ BallShopCollision:
 	move.l		hSprBobTopLeftXPos(a1),d2	 ; Shop x,y coord-pairs
 
 	lsr.w		#VC_POW,d0			; Translate Y to screen-coords
-	add.w		#BALL_DIAMETER/2,d0	; add radius to get center
-	add.w		#SHOP_DIAMETER/2,d2
+	addq.w		#BALL_DIAMETER/2,d0	; add radius to get center
+	addq.w		#SHOP_DIAMETER/2,d2
 
 	sub.w		d0,d2
 	bpl.s		.n1
@@ -237,8 +237,8 @@ BallShopCollision:
 	swap		d2
 
 	lsr.w		#VC_POW,d0			; Translate X to screen-coords
-	add.w		#BALL_DIAMETER/2,d0
-	add.w		#SHOP_DIAMETER/2,d2
+	addq.w		#BALL_DIAMETER/2,d0
+	addq.w		#SHOP_DIAMETER/2,d2
 
 	sub.w		d0,d2
 	bpl.s		.n2
@@ -545,10 +545,10 @@ CheckBallToBrickCollision:
 	moveq		#0,d3
 	moveq		#0,d4
 
-.checkXMovement
+; Check X movement
 	tst.w		hSprBobXCurrentSpeed(a2)
 	bmi.s		.movingLeft
-.movingRight
+; movingRight
 	move.w		hSprBobBottomRightXPos(a2),d0
 	lsr.w		#VC_POW,d0			; Translate to screen-coord
 	move.w		d0,d2
@@ -564,7 +564,7 @@ CheckBallToBrickCollision:
 .checkYMovement
 	tst.w		hSprBobYCurrentSpeed(a2)
 	bmi.s		.movingUp
-.movingDown
+; movingDown
 	move.w		hSprBobBottomRightYPos(a2),d1
 	lsr.w		#VC_POW,d1			; Translate to screen-coord
 	move.w		d1,d3
@@ -704,7 +704,7 @@ CheckBallToBrickCollision:
 .bounceX
 	neg.w		hSprBobXCurrentSpeed(a2)	; Let's bounce!
 	bmi.s		.subRemainderX
-.addRemainderX
+; addRemainderX
 	and.w		#$0007,d5			; Get X remainder "ball in brick"
 	beq.s		.yCollision
 
@@ -744,7 +744,7 @@ CheckBallToBrickCollision:
 .bounceY
 	neg.w		hSprBobYCurrentSpeed(a2)	; Let's bounce!
 	bmi.s		.subRemainderY
-.addRemainderY
+; addRemainderY
 	and.w		#$0007,d6			; Get Y remainder "ball in brick"
 	beq.s		.exit
 
@@ -980,7 +980,7 @@ VerticalBatCollision:
 	move.l		(a2),a2
 	jsr			(a2)				; Bouncefunction
 
-.checkBallPos
+; Check ball pos
 	tst.b		d1					; Don't compensate bat-edge collisions
 	bmi.s		.sfx
 	cmp.b		hSprBobHeight(a1),d1
@@ -1010,7 +1010,7 @@ VerticalBatCollision:
 	jsr			PlaySample
 	move.l		(sp)+,a0
 
-.checkGlue
+; checkGlue
 	move.w		hBatEffects(a1),d0
 	and.b		#BAT_EFFECT_GLUE,d0
 	beq.s		.ballOwner
@@ -1126,7 +1126,7 @@ HorizontalBatCollision:
 	move.l		(a2),a2
 	jsr			(a2)				; Bouncefunction
 
-.checkBallPos
+; Check ball pos
 	tst.b		d1					; Don't compensate bat-edge collisions
 	bmi.s		.sfx
 	cmp.b		hSprBobWidth(a1),d1
@@ -1156,7 +1156,7 @@ HorizontalBatCollision:
 	jsr			PlaySample
 	move.l		(sp)+,a0
 
-.checkGlue
+; checkGlue
 	move.w		hBatEffects(a1),d0
 	and.b		#BAT_EFFECT_GLUE,d0
 	beq.s		.ballOwner

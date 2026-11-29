@@ -25,7 +25,7 @@ ClearBackscreen:
 ; In:	a6 = address to CUSTOM $dff000
 DrawEscButton:
 	lea		BTN_ESC_SM,a0			; ESC small
-	add.l	#(RL_SIZE*3*4),a1
+	lea		RL_SIZE*3*4(a1),a1
         
 	WAITBLIT
 
@@ -50,7 +50,7 @@ ToggleBackscreenFireToStart:
 	rts
 
 DrawBackscreenFireToStartText
-	movem.l	a2,-(sp)
+	move.l	a2,-(sp)
 
 	lea		CONTROLS2_STR,a0
 	lea		StringBuffer,a1
@@ -66,7 +66,7 @@ DrawBackscreenFireToStartText
 
 	bsr		DrawStringBufferSimple
 
-	movem.l	(sp)+,a2
+	move.l	(sp)+,a2
 	rts
 
 ; In:	a6 = address to CUSTOM $dff000

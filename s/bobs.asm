@@ -21,7 +21,8 @@ ClearBobs:
 
 	cmp.b	#2,IsShopOpenForBusiness(a5)	; Try to utilize CPU+fastram during blit
 	bne		.shopUpdates
-	move.b	#-1,IsShopOpenForBusiness(a5)	; Closed now
+	st		IsShopOpenForBusiness(a5)	; Closed now
+
 	bra		.enemyClear
 
 .shopUpdates
@@ -80,7 +81,7 @@ ClearBobs:
 	tst.l	hSpriteAnimMap(a0)
 	beq.s	.next
 
-.clearEnemyBob
+; Clear enemy bob
 	bsr		CopyRestoreFromBobPosToScreen
 	bsr		EnemyUpdate				; Try to utilize CPU+fastram during blit
 .next

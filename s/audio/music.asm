@@ -64,11 +64,11 @@ PlayTune:
 
 	move.l	hAddress(a0),a0			; Fetch address
 
-	move.l	#0,a1
+	suba.l	a1,a1
 	moveq	#0,d0
 	jsr		_mt_init
 
-	move.b	#-1,_mt_Enable			; Play music
+	st		_mt_Enable				; Play music
 
 	moveq	#64,d0
 	jsr		SetMasterVolume

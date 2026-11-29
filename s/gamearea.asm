@@ -3,7 +3,7 @@ InitializePlayerAreas:
 
 	lea		GAMEAREA,a0
 ;-------
-.player0
+; player0
 	moveq	#41*1+40,d0				; Default top right wall
 	moveq	#1,d2
 	bsr		VerticalFillPlayerArea
@@ -15,7 +15,7 @@ InitializePlayerAreas:
 	tst.b	Player0Enabled(a5)
 	bmi.s	.disablePlayer0
 
-	move.l	#37,d0
+	moveq	#37,d0
 	moveq	#$02,d1
 	bsr		UpdateScoreArea
 	moveq	#DEFAULT_MASK,d3
@@ -24,7 +24,7 @@ InitializePlayerAreas:
 	moveq	#$00,d1
 	bra.s	.updatePlayer0Area
 .disablePlayer0
-	move.l	#37,d0
+	moveq	#37,d0
 	move.b	#WALL_BYTE,d1
 	
 	movem.l	d0-d1/a0,-(sp)
@@ -42,7 +42,7 @@ InitializePlayerAreas:
 
 	bsr		UpdateVerticalPlayerArea
 ;-------
-.player1
+; player1
 	moveq	#41*1+1,d0				; Default top left wall
 	moveq	#1,d2
 	bsr		VerticalFillPlayerArea
@@ -81,7 +81,7 @@ InitializePlayerAreas:
 
 	bsr		UpdateVerticalPlayerArea
 ;-------
-.player2
+; player2
 	tst.b	Player2Enabled(a5)
 	bmi.s	.disablePlayer2
 
@@ -120,7 +120,7 @@ InitializePlayerAreas:
 	bsr		UpdateHorizontalPlayerArea
 
 ;-------
-.player3
+; player3
 	tst.b	Player3Enabled(a5)
 	bmi.s	.disablePlayer3
 
@@ -157,7 +157,7 @@ InitializePlayerAreas:
 
 	bsr		UpdateHorizontalPlayerArea
 
-.exit
+; exit
 	movem.l	(sp)+,d2-d3/a6
 	rts
 
@@ -223,8 +223,8 @@ UpdateScoreArea:
 	exg		a0,a2
 	bsr		FillBoxBlit
 
-	add.l	#RL_SIZE,a0				; Fill bitplane 2 also
-	add.l	#RL_SIZE,a2				; Fill bitplane 2 also
+	lea		RL_SIZE(a0),a0			; Fill bitplane 2 also
+	lea		RL_SIZE(a2),a2			; Fill bitplane 2 also
 	bsr		FillBoxBlit
 	exg		a0,a2
 	bsr		FillBoxBlit
@@ -305,7 +305,7 @@ RestoreBat3Area:
 
 	move.l	GAMESCREEN_PristinePtr(a5),a0
 	move.l	GAMESCREEN_Ptr(a5),a1
-	move.l	#4,d0
+	moveq	#4,d0
 	add.l	d0,a0
 	add.l	d0,a1
 	moveq	#RL_SIZE-32,d1
@@ -332,7 +332,6 @@ UpdateVerticalPlayerArea:
 	addi.w	#41,d0
 	dbf		d2,.playerLoop
 
-.exit
 	rts
 
 ; Fills 8*8 pixels vertically
@@ -363,8 +362,8 @@ VerticalFillPlayerArea:
 .l1
 	CPUSET88	a2
 	CPUSET88	a4
-	add.l	#32*RL_SIZE,a2
-	add.l	#32*RL_SIZE,a4
+	lea		32*RL_SIZE(a2),a2
+	lea		32*RL_SIZE(a4),a4
 	dbf		d2,.l1
 
 	move.l	(sp)+,d2
@@ -379,8 +378,8 @@ VerticalFillPlayerArea:
 .l2
 	CPUSET88	a2
 	CPUSET88	a4
-	add.l	#32*RL_SIZE,a2
-	add.l	#32*RL_SIZE,a4
+	lea		32*RL_SIZE(a2),a2
+	lea		32*RL_SIZE(a4),a4
 	dbf		d2,.l2
 
 	movem.l	(sp)+,d0-d2/a0/a2-a4
@@ -449,7 +448,7 @@ UpdateHorizontalPlayerArea:
 	move.b	d1,(a0,d0)
 	addq.w	#1,d0
 	dbf		d2,.playerLoop
-.exit
+
 	rts
 
 ; NOTE: Don't call when gamestate is RUNNING
@@ -459,7 +458,7 @@ RegenerateGameareaCopperlist:
 	move.l	#$ffffffff,DirtyRowBits(a5)
 	bsr		ProcessAllDirtyRowQueue
 
-	move.b	#-1,AllowUglyUpdate(a5)
+	st		AllowUglyUpdate(a5)
 	rts
 
 ; In:	a6 = address to CUSTOM $dff000
@@ -470,7 +469,7 @@ InitGameareaForNextLevel:
 	move.l	(a0),a0
 	move.l	(a0),d0
 	bne		.addBricks
-.reset
+; Reset
 	move.l	#LevelTable,LevelPtr(a5)	; Reset from start
 	move.l	LevelPtr(a5),a0
 
@@ -586,9 +585,9 @@ ClearGameArea:
 	bsr		ClearBobs
 	bsr		ClearProtectiveTiles
 
-.clearBricksAndTiles
+; Clear bricks and tiles
 	lea		GAMEAREA,a3
-	add.l	#40,a3					; Skip top border
+	lea		40(a3),a3				; Skip top border
 	moveq	#29,d0
 .rowLoop
 	addq.l	#3,a3					; Ignore padding and border
@@ -724,13 +723,13 @@ SpiceItUp:
 	lsr.b	#4,d0
 	and.b	#$7,d0
 	add.b	d1,d0					; Candidate column found
-	add.b	#8,d0					; Add left offset into GAMERAREA columns
+	addq.b	#8,d0					; Add left offset into GAMERAREA columns
 
 	lea		(a3,d0.w),a3
 	move.l	a3,a1
 
 .nextRow							; Find room
-	add.l	#41,a3
+	lea		41(a3),a3
 	addq	#1,d2
 
 	tst.b	(a3)
@@ -744,8 +743,7 @@ SpiceItUp:
 
 	cmp.b	#22,d2
 	blo.s	.checkColumn
-	move.l	a1,a3					; Restore row
-	addq.l	#2,a3					; ... and try with next column
+	lea		2(a1),a3				; Restore row ... and +2 try with next column
 	addq.b	#2,d0
 	bra.s	.nextRow
 .checkColumn

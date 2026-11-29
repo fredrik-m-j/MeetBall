@@ -260,7 +260,7 @@ BalanceScoring:
 
 	; Balance scores for hitting bricks
 	lea		RandomBrickStructs(a5),a0	; Adjust points for hitting random bricks
-	move.l	#MAX_RANDOMBRICKS,d1
+	moveq	#MAX_RANDOMBRICKS,d1
 	subq.w	#1,d1
 .randomBrickLoop
 	move.l	d0,BrickPoints(a0)
@@ -282,12 +282,11 @@ BalanceScoring:
 	subq.w	#1,d1
 .enemyLoop
 	move.l	d0,hPlayerScore(a0)
-	add.l	#ENEMY_STRUCTSIZE,a0
+	lea		ENEMY_STRUCTSIZE(a0),a0
 	dbf		d1,.enemyLoop
 
-	moveq	#0,d1
 	; Balance powerups
-	move.l	#PWR_EXTRAPOINTS_BASEVALUE,d1
+	moveq	#PWR_EXTRAPOINTS_BASEVALUE,d1
 	mulu.w	d0,d1
 	move.l	d1,PwrExtraPointsValue(a5)
 
@@ -309,12 +308,12 @@ BalanceScoring:
 	lea		ItemStealFromPlayer3,a0
 	move.l	d1,hItemValue0(a0)
 
-	move.l	#SHOPITEM_POINTS_BASEVALUE,d1
+	moveq	#SHOPITEM_POINTS_BASEVALUE,d1
 	mulu.w	d0,d1
 	lea		ItemExtraPointsSmall,a0
 	move.l	d1,hItemValue0(a0)
 
-	move.l	#SHOPITEM_BIGPOINTS_BASEVALUE,d1
+	moveq	#SHOPITEM_BIGPOINTS_BASEVALUE,d1
 	mulu.w	d0,d1
 	lea		ItemExtraPointsBig,a0
 	move.l	d1,hItemValue0(a0)
@@ -520,14 +519,14 @@ CpuUpdates:
 
 ; In:	a4 = Adress to bat struct
 CpuVerticalUpdate:
-	move.l  #AllBalls+hAllBallsBall0,a0
+	lea		AllBalls+hAllBallsBall0,a0
 	move.l	(a0),a0
 	move.w	hSprBobTopLeftYPos(a0),d0
 	lsr.w	#VC_POW,d0				; Translate to screen coords
 
 	move.w	hSprBobHeight(a4),d1	; Try to catch at middle of bat
 	lsr.w	d1
-	sub.w	#1,d1
+	subq.w	#1,d1
 	sub.w	d1,d0
 
 	move.w	d0,hSprBobTopLeftYPos(a4)
@@ -564,14 +563,14 @@ CpuVerticalUpdate:
 
 ; In:	a4 = Adress to bat struct
 CpuHorizontalUpdate:
-	move.l  #AllBalls+hAllBallsBall0,a0
+	lea		AllBalls+hAllBallsBall0,a0
 	move.l	(a0),a0
 	move.w	hSprBobTopLeftXPos(a0),d0
 	lsr.w	#VC_POW,d0				; Translate to screen coords
 
 	move.w	hSprBobWidth(a4),d1		; Try to catch at middle of bat
 	lsr.w	d1
-	sub.w	#1,d1
+	subq.w	#1,d1
 	sub.w	d1,d0
 
 	move.w	d0,hSprBobTopLeftXPos(a4)
@@ -624,7 +623,7 @@ UpdatePlayerVerticalPos:
 
 .checkUpDown
 	move.w	hSprBobYSpeed(a4),d0
-.up	btst.l	#JOY_UP_BIT,d3
+	btst.l	#JOY_UP_BIT,d3
 	bne		.down
 
 	neg.w	d0
@@ -702,7 +701,7 @@ CheckVerticalPlayerMove:
 
 	lsr.w	#VC_POW,d1				; To screen coord + GAMEAREA column
 	lsr.w	#VC_POW,d2				; To screen coord + GAMEAREA row
-	add.w	#3,d1					; Middle ball X
+	addq.w	#3,d1					; Middle ball X
 
 	lsr.w	#3,d1					; To GAMEAREA column
 	lsr.w	#3,d2					; To GAMEAREA row
@@ -717,9 +716,7 @@ CheckVerticalPlayerMove:
 	add.l	d2,a2
 	move.l	(a2),a2					; Row found
 
-	add.l	d1,a2					; Byte found
-
-	tst.b	(a2)					; Collision?
+	tst.b	(a2,d1.w)				; Collision?
 	beq		.checkLowerWall
 
 	move.w	#3*VC_FACTOR,d3			; For better looks - adjust Y
@@ -732,7 +729,7 @@ CheckVerticalPlayerMove:
 	swap	d3						; Restore Y
 	move.w	d3,d2
 	lsr.w	#VC_POW,d2				; To screen coord
-	add.w	#BALL_DIAMETER,d2		; Bottom ball
+	addq.w	#BALL_DIAMETER,d2		; Bottom ball
 	lsr.w	#3,d2					; To GAMEAREA row
 
 	lea		GAMEAREA_ROW_LOOKUP,a2
@@ -741,11 +738,8 @@ CheckVerticalPlayerMove:
 	add.l	d2,a2
 	move.l	(a2),a2					; Row found
 
-	add.l	d1,a2					; Byte found
-
-	tst.b	(a2)					; Collision?
+	tst.b	(a2,d1.l)				; Collision?
 	beq		.ballLoop
-
 
 	move.w	#3*VC_FACTOR,d3			; For better looks - adjust Y
 	sub.w	d3,hSprBobTopLeftYPos(a0)
@@ -790,7 +784,8 @@ UpdatePlayerHorizontalPos:
 	and.b	#$0f,d7
 
 	move.w	hSprBobXSpeed(a4),d0
-.right	btst.l	#JOY_RIGHT_BIT,d7
+;right
+	btst.l	#JOY_RIGHT_BIT,d7
 	bne		.left
 
 .rightConfirmed
@@ -871,7 +866,7 @@ CheckHorizontalPlayerMove:
 
 	lsr.w	#VC_POW,d1				; To screen coord + GAMEAREA column
 	lsr.w	#VC_POW,d2				; To screen coord + GAMEAREA row
-	add.w	#3,d2					; Middle ball Y
+	addq.w	#3,d2					; Middle ball Y
 
 	lsr.w	#3,d1					; To GAMEAREA column
 	lsr.w	#3,d2					; To GAMEAREA row
@@ -902,12 +897,10 @@ CheckHorizontalPlayerMove:
 
 	move.w	d3,d1					; Restore X
 	lsr.w	#VC_POW,d1				; To screen coord
-	add.w	#BALL_DIAMETER,d1		; Right side of ball
+	addq.w	#BALL_DIAMETER,d1		; Right side of ball
 	lsr.w	#3,d1					; To GAMEAREA row
 
-	add.l	d1,a2					; Byte found
-
-	tst.b	(a2)					; Collision?
+	tst.b	(a2,d1.l)				; Collision?
 	beq		.ballLoop
 
 
@@ -952,7 +945,7 @@ CheckBallRelease:
 	move.w	hSprBobXSpeed(a0),hSprBobXCurrentSpeed(a0)	; ... then release it.
 	move.w	hSprBobYSpeed(a0),hSprBobYCurrentSpeed(a0)
 
-	move.b	#-1,Paused(a5)			; TODO: Any way to do this only once?
+	st		Paused(a5)				; TODO: Any way to do this only once?
 
 	bra.s	.glueBallLoop
 .exit
@@ -997,11 +990,11 @@ DrawLevelCounter:
 	COPYSTR	a0,a1
 
 	move.l	GAMESCREEN_Ptr(a5),a2
-	add.l   #(RL_SIZE*17*4)+1+RL_SIZE,a2
+	lea     (RL_SIZE*17*4)+1+RL_SIZE(a2),a2
 	bsr		DrawStringBufferSimple
 
 	move.l 	GAMESCREEN_BackPtr(a5),a2
-	add.l   #(RL_SIZE*17*4)+1+RL_SIZE,a2
+	lea     (RL_SIZE*17*4)+1+RL_SIZE(a2),a2
 	bsr		DrawStringBufferSimple
 
 	move.l	(sp)+,a2
@@ -1071,7 +1064,6 @@ CheckPlayer0Fire:
 	btst	#7,CIAA					; Joy1 button0 pressed?
 	bne.s	.exit
 
-.player0Fire
 	moveq	#0,d0
 .exit
 	rts
@@ -1149,12 +1141,13 @@ CheckPlayer0Spin:
 	lsr.b	#2,d6
 	move.l	Player0AfterHitBall(a5),a0	; a0 is a ball that bounced off of Bat0
 
-.up	btst.l	#JOY_UP_BIT,d3
+; Up	
+	btst.l	#JOY_UP_BIT,d3
 	bne		.down
 
 	move.w	hSprBobTopLeftXPos(a0),d2	; Spin ball upwards
 	lsr.w	#VC_POW,d2
-	add.w	#BALL_DIAMETER/2,d2
+	addq.w	#BALL_DIAMETER/2,d2
 	move.w	hSprBobBottomRightYPos(a0),d3	; "Grab" ball from bottom
 	lsr.w	#VC_POW,d3
 
@@ -1169,7 +1162,7 @@ CheckPlayer0Spin:
 .down
 	move.w	hSprBobTopLeftXPos(a0),d2	; Spin ball downwards
 	lsr.w	#VC_POW,d2
-	add.w	#BALL_DIAMETER/2,d2
+	addq.w	#BALL_DIAMETER/2,d2
 	move.w	hSprBobTopLeftYPos(a0),d3	; "Grab" ball from top
 	lsr.w	#VC_POW,d3
 
@@ -1204,12 +1197,13 @@ CheckPlayer1Spin:
 	lsr.b	#2,d6
 	move.l	Player1AfterHitBall(a5),a0	; a0 is a ball that bounced off of Bat1
 
-.up	btst.l	#JOY_UP_BIT,d3
+; Up
+	btst.l	#JOY_UP_BIT,d3
 	bne		.down
 
 	move.w	hSprBobBottomRightXPos(a0),d2	; Spin ball upwards
 	lsr.w	#VC_POW,d2
-	sub.w	#BALL_DIAMETER/2,d2
+	subq.w	#BALL_DIAMETER/2,d2
 	bpl		.validUpX				; Check for negative value
 	moveq	#0,d2
 .validUpX
@@ -1227,7 +1221,7 @@ CheckPlayer1Spin:
 .down
 	move.w	hSprBobBottomRightXPos(a0),d2	; Spin ball downwards
 	lsr.w	#VC_POW,d2
-	sub.w	#BALL_DIAMETER/2,d2
+	subq.w	#BALL_DIAMETER/2,d2
 	bpl		.validDownX				; Check for negative value
 	moveq	#0,d2
 .validDownX
@@ -1265,14 +1259,15 @@ CheckPlayer2Spin:
 	lsr.b	#2,d6
 	move.l	Player2AfterHitBall(a5),a0	; a0 is a ball that bounced off of Bat2
 
-.left	btst.l	#JOY_LEFT_BIT,d3
+; Left
+	btst.l	#JOY_LEFT_BIT,d3
 	bne		.right
 
 	move.w	hSprBobBottomRightXPos(a0),d2	; "Grab" ball from right side
 	lsr.w	#VC_POW,d2
 	move.w	hSprBobBottomRightYPos(a0),d3	; Spin ball leftwards
 	lsr.w	#VC_POW,d3
-	sub.w	#BALL_DIAMETER/2,d3
+	subq.w	#BALL_DIAMETER/2,d3
 
 	sub.w	d6,hSprBobXCurrentSpeed(a0)
 	bmi		.ballLeftJoyLeft
@@ -1287,7 +1282,7 @@ CheckPlayer2Spin:
 	lsr.w	#VC_POW,d2
 	move.w	hSprBobBottomRightYPos(a0),d3	; Spin ball rightwards
 	lsr.w	#VC_POW,d3
-	sub.w	#BALL_DIAMETER/2,d3
+	subq.w	#BALL_DIAMETER/2,d3
 
 	add.w	d6,hSprBobXCurrentSpeed(a0)
 	bmi		.ballLeftJoyRight
@@ -1320,14 +1315,15 @@ CheckPlayer3Spin:
 	lsr.b	#2,d6
 	move.l	Player3AfterHitBall(a5),a0	; a0 is a ball that bounced off of Bat3
 
-.left	btst.l	#JOY_LEFT_BIT,d3
+; Left
+	btst.l	#JOY_LEFT_BIT,d3
 	bne		.right
 
 	move.w	hSprBobBottomRightXPos(a0),d2	; "Grab" ball from right side
 	lsr.w	#VC_POW,d2
 	move.w	hSprBobBottomRightYPos(a0),d3	; Spin ball leftwards
 	lsr.w	#VC_POW,d3
-	sub.w	#BALL_DIAMETER/2,d3
+	subq.w	#BALL_DIAMETER/2,d3
 	bpl		.validLeftY				; Check for negative value
 	moveq	#0,d3
 .validLeftY
@@ -1345,7 +1341,7 @@ CheckPlayer3Spin:
 	lsr.w	#VC_POW,d2
 	move.w	hSprBobBottomRightYPos(a0),d3	; Spin ball rightwards
 	lsr.w	#VC_POW,d3
-	sub.w	#BALL_DIAMETER/2,d3
+	subq.w	#BALL_DIAMETER/2,d3
 	bpl		.validRightY			; Check for negative value
 	moveq	#0,d3
 .validRightY
@@ -1388,7 +1384,7 @@ SpinlineXOr:
 	move.w	(a0),d3
 
 	move.l	GAMESCREEN_Ptr(a5),a0
-	add.l	#RL_SIZE,a0
+	lea		RL_SIZE(a0),a0
 	move.l	#RL_SIZE*4,d4			; Bitplane width
 	bsr		SimplelineXor
 

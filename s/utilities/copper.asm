@@ -27,7 +27,7 @@ agdBuildCopper:
 	move.l	#COLOR00<<16,d3
 	lea		hPalette(a4),a2			; Get palette address
 	move.w	hBitmapColours(a3),d7
-	subi.w	#1,d7
+	subq.w	#1,d7
 	
 .pal:
 	move.l	(a2)+,d1
@@ -56,10 +56,14 @@ agdBuildCopper:
 	or.w	#$200,d7				; set bit 9 = Enables color burst output signal
 	move.w	#BPLCON0,(a1)+
 	move.w	d7,(a1)+
-	move.w	#BPLCON1,(a1)+
-	move.w	#0,(a1)+
-	move.w	#BPLCON2,(a1)+
-	move.w	#%0000000000100000,(a1)+	; Have all sprites on top of picture
+	move.l	#BPLCON1<<16,(a1)+
+	; was:
+	; move.w	#BPLCON2,(a1)+
+	; move.w	#%0000000000100000,(a1)+	; Have all sprites on top of picture
+	;------------------------------
+	move.l	#(BPLCON2<<16)|%0000000000100000,(a1)+
+	; Have all sprites on top of picture
+	;------------------------------
 	move.l	#(BPLCON3<<16)+$0000,(a1)+	; No AGA
 	move.l	#(BPLCON4<<16)+$0011,(a1)+	; No AGA
 	

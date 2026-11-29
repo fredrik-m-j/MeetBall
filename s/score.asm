@@ -68,7 +68,7 @@ ResetScores:
 ; In:	a6 = address to CUSTOM $dff000
 DrawPlayer0Score:
 	move.l 	GAMESCREEN_BackPtr(a5),a0
-	add.l	#(RL_SIZE*1*4)+36,a0	; Starting point: 4 bitplanes, Y = 1, X = 36th byte
+	lea		(RL_SIZE*1*4)+36(a0),a0	; Starting point: 4 bitplanes, Y = 1, X = 36th byte
 	move.l	a0,a3
 	moveq	#RL_SIZE-4,d0
 	move.w	#(64*6*4)+2,d1
@@ -77,16 +77,15 @@ DrawPlayer0Score:
 	tst.b	Player0Enabled(a5)		; TODO consider removing this test
 	bmi.s	.draw
 
-	moveq	#0,d0
 	move.l	Player0Score(a5),d0
 	bsr		Binary2Decimal
 	move.l	#290,d3
 	bsr		BlitScore
 .draw
 	move.l 	GAMESCREEN_BackPtr(a5),a0
-	add.l	#(RL_SIZE*1*4)+36,a0
+	lea		(RL_SIZE*1*4)+36(a0),a0
 	move.l	GAMESCREEN_Ptr(a5),a1
-	add.l	#(RL_SIZE*1*4)+36,a1
+	lea		(RL_SIZE*1*4)+36(a1),a1
 	moveq	#RL_SIZE-4,d1
 	move.w	#(64*6*4)+2,d2
 	bsr		CopyRestoreGamearea
@@ -107,7 +106,6 @@ DrawPlayer1Score:
 	tst.b	Player1Enabled(a5)
 	bmi.s	.draw
 
-	moveq	#0,d0
 	move.l	Player1Score(a5),d0
 	bsr		Binary2Decimal
 	moveq	#2,d3
@@ -133,7 +131,6 @@ DrawPlayer2Score:
 	tst.b	Player2Enabled(a5)
 	bmi.s	.draw
 
-	moveq	#0,d0
 	move.l	Player2Score(a5),d0
 	bsr		Binary2Decimal
 	move.l	#290,d3
@@ -153,22 +150,21 @@ DrawPlayer2Score:
 ; In:	a6 = address to CUSTOM $dff000
 DrawPlayer3Score:
 	move.l 	GAMESCREEN_BackPtr(a5),a3
-	add.l	#(RL_SIZE*1*4),a3		; Starting point: 4 bitplanes, Y = 1, X = 0 byte
+	lea		RL_SIZE*1*4(a3),a3		; Starting point: 4 bitplanes, Y = 1, X = 0 byte
 	bsr		ClearScoreArea
 
 	tst.b	Player3Enabled(a5)
 	bmi.s	.draw
 
-	moveq	#0,d0
 	move.l	Player3Score(a5),d0
 	bsr		Binary2Decimal
 	moveq	#2,d3
 	bsr		BlitScore
 .draw
 	move.l 	GAMESCREEN_BackPtr(a5),a0
-	add.l	#(RL_SIZE*1*4),a0
+	lea		RL_SIZE*1*4(a0),a0
 	move.l	GAMESCREEN_Ptr(a5),a1
-	add.l	#(RL_SIZE*1*4),a1
+	lea		RL_SIZE*1*4(a1),a1
 	moveq	#RL_SIZE-4,d1
 	move.w	#(64*6*4)+2,d2
 	bsr		CopyRestoreGamearea
@@ -210,7 +206,8 @@ BlitScore:
 	moveq	#0,d1
 	move.b	(a0)+,d1
 	subi.b	#$30,d1
-	lsl.b	#2,d1					; We'll be adressing longwords in DigitMap
+	add.b	d1,d1					; We'll be adressing longwords in DigitMap
+	add.b	d1,d1
 
 	lea		ScoreDigitMap,a2
 	move.l	(a2,d1),a2
@@ -269,7 +266,10 @@ BlitDigit:
 	blo.s	.singleWordblit
 	subq.w	#2,d5					; Need to blit across 2 words
 	addq.w	#1,d6
-	move.l	#$ffff0000,d2			; Adjust mask
+
+	moveq	#-1,d2					; Adjust mask
+	not.w	d2						; $ffff0000
+
 	addq.l	#2,a4					; Move Destination to next word
 
 .singleWordblit

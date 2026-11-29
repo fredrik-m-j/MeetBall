@@ -10,7 +10,7 @@ InitEnemies:
 	moveq	#0,d1
 .l
 	move.l	a1,(a0)+
-	add.l	#ENEMY_STRUCTSIZE,a1
+	lea		ENEMY_STRUCTSIZE(a1),a1
 	addq.b	#1,d1
 	cmp.b	d1,d0
 	bne		.l
@@ -28,7 +28,7 @@ InitEnemyBobs:
 	addi.l 	#RL_SIZE*14*4+(5*2),ENEMY_1SpawnMask(a5)
 
 	lea		Enemy_1SpawnAnimMap(a5),a0
-	movea.l	#Variables+ENEMY_1AnimMap,a1
+	lea		Variables+ENEMY_1AnimMap,a1
 	moveq	#3,d7
 .enemyLoop
 	move.l	d0,(a0)+
@@ -50,7 +50,7 @@ InitEnemyBobs:
 	addq.l	#2,d0
 	move.l	d0,ENEMY_SuckSpawnMask(a5)
 
-	movea.l	#Variables+ENEMY_SuckSpawnAnimMap,a1
+	lea		Variables+ENEMY_SuckSpawnAnimMap,a1
 	move.l	ENEMY_SuckOffGfx(a5),BobAnimGfx(a1)
 	move.l	ENEMY_SuckSpawnMask(a5),BobAnimMask(a1)
 
@@ -58,7 +58,8 @@ InitEnemyBobs:
 	move.l	BobsBitmapbasePtr(a5),d0	; Init animation frames
 	addi.l	#(RL_SIZE*205*4),d0
 	move.l	d0,d1
-	addi.l	#(7*2),d1
+	moveq	#7*2,d7
+	add.l	d7,d1
 
 	lea		ExplosionAnimMap(a5),a0
 	moveq	#(ENEMY_EXPLOSIONCOUNT/2)-1,d7
@@ -123,7 +124,7 @@ EnemyUpdate:
 	add.w	d0,hSprBobBottomRightYPos(a0)
 
 .checkSpawning
-	cmpi.w	#ENEMYSTATE_SPAWNING,hEnemyState(a0)
+	tst.w	hEnemyState(a0)			; Is ENEMYSTATE_SPAWNING?
 	bne.s	.exit
 
 	moveq	#0,d0

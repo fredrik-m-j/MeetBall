@@ -9,7 +9,7 @@
 agdGetBitmapDimensions:
 	movem.l	d5-d6/a1,-(sp)
 
-	move.l	#tBitmap,d0				; Create a new Bitmap handle
+	moveq	#tBitmap,d0				; Create a new Bitmap handle
 	bsr		agdCreateNewHandle	
 	
 	move.l	#512-1,d7					
@@ -30,8 +30,8 @@ agdGetBitmapDimensions:
 	clr.b	hLastIndex(a0)
 
 	addq.w	#8,a1	
-	move.w	(a1),hBitmapWidth(a0)
-	move.w	2(a1),hBitmapHeight(a0)
+	move.l	(a1),hBitmapWidth(a0)	; + hBitmapHeight
+
 ; Save number of Bitplanes
 	moveq	#0,d6	
 	move.b	8(a1),d6

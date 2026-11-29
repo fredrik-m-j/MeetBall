@@ -79,7 +79,13 @@ lineagain:
 	swap	d0						; get the four bits of x1
 	; or.w    #$BFA,d0	; or with USEA, USEC, USED, F=A+C
 	or.w	#$B5A,d0				; XOR
-	lsl.w	#2,d3					; Y = 4 * Y
+	
+	; was:
+	; lsl.w	#2,d3					; Y = 4 * Y
+	;------------------------------
+	add.w	d3,d3					; Y = 4 * Y
+	add.w	d3,d3
+	;------------------------------
 	add.w	d2,d2					; X = 2 * X
 	move.w	d2,d1					; set up size word
 	lsl.w	#5,d1					; shift five left

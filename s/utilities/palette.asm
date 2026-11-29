@@ -8,11 +8,11 @@
 agdGetBitmapPalette:
 	movem.l	d5-d6/a1,-(sp)
 
-	move.l	#tPalette,d0			; Create a new Palette handle
+	moveq	#tPalette,d0			; Create a new Palette handle
 	bsr		agdCreateNewHandle	
 			; Save handle for this type	
 	
-	move.l	#40,d7			
+	moveq	#40,d7
 	
 .loop:
 	cmp.l	#"CMAP",(a1)
@@ -30,7 +30,7 @@ agdGetBitmapPalette:
 	move.b	d0,hIndex(a0)
 	clr.b	hLastIndex(a0)
 	move.l	a0,a2
-	add.l	#16,a2
+	lea		16(a2),a2
 	
 	addq.w	#4,a1
 	move.l	(a1)+,d7				; Length
@@ -42,8 +42,20 @@ agdGetBitmapPalette:
 	move.b	d5,d6					; $3e
 	lsr.b	#4,d5					; d5=$0000001
 	and.b	#$f,d6					; d6=$0000008
-	lsl.w	#8,d5					; d5=$0000100
-	lsl.w	#8,d6					; d6=$0000800
+	; was:
+	; lsl.w	#8,d5					; d5=$0000100
+	;------------------------------
+	move.b	d5,-(sp)				; d5=$0000100
+	move.w	(sp)+,d5
+	; clr.b	d5
+	;------------------------------
+	; was:
+	; lsl.w	#8,d6					; d6=$0000800
+	;------------------------------
+	move.b	d6,-(sp)				; d6=$0000800
+	move.w	(sp)+,d6
+	; clr.b	d6
+	;------------------------------
 	
 	move.b	(a1)+,d5				; d5=$0000129
 	move.b	d5,d6					; d6=$0000829
@@ -70,10 +82,10 @@ agdGetBitmapPalette:
 	tst.w	d7
 	beq		.transform
 
-	bra.s	.exit
+; 	bra.s	.exit
 	
-.error_handle_fail:
-	moveq	#-1,d0
-.exit:	
+; .error_handle_fail:
+; 	moveq	#-1,d0
+.exit:
 	movem.l	(sp)+,d5-d6/a1
 	rts

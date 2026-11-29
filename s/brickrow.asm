@@ -30,8 +30,7 @@ AddCopperJmp:
 	move.w	#$86,(a1)+
 	move.w	d0,(a1)+
 
-	move.w	#$8a,(a1)+				; COPJMP2
-	move.w	#$0,(a1)+
+	move.l	#$008a0000,(a1)+		; COPJMP2
 
 	bra.s	.exit
 .setNewEnd
@@ -85,7 +84,13 @@ UpdateDirtyCopperlist:
 	addi.w	#FIRST_Y_POS,d0			; Rasterline to process
 
 	move.w	d0,d4					; d4 = the position to wait for in copper list
-	lsl.w	#8,d4					; move <yy> byte left
+	; was:
+	; lsl.w	#8,d4					; move <yy> byte left
+	;------------------------------
+	move.b	d4,-(sp)				; move <yy> byte left
+	move.w	(sp)+,d4
+	; clr.b	d4
+	;------------------------------
 
 	move.b	#FIRST_X_POS,d4			; Start from FIRST_X_POS
 	; Bit 0 must be set to get an awaitable X position in copper list
@@ -115,7 +120,7 @@ UpdateDirtyCopperlist:
 .wrap
 	move.l	#WAIT_VERT_WRAP,(a1)+	; Insert VertPos WAIT to await end of line $ff
 	move.l	#COPNOP<<16+$0,(a1)+	; Needed for real hardware. See https://eab.abime.net/showthread.php?p=896188
-	move.b	#-1,NoVerticalPosWait	; Set flag for blinkbricks on this GAMEAREA row
+	st		NoVerticalPosWait		; Set flag for blinkbricks on this GAMEAREA row
 .noWrap
 
 	; Applicable when rasterline = 0 (when creating cache)
@@ -247,7 +252,7 @@ UpdateDirtyCopperlist:
 	bra.s	.cacheTilestruct
 
 .addBlackColor00Flag
-	move.w	#0,(a5)+
+	clr.w	(a5)+
 
 	move.l	#COLOR00<<16+$0,(a1)+
 	bra.s	.cacheTilestruct
@@ -386,7 +391,7 @@ UpdateDirtyCopperlist:
 	sub.l	#Copper_GAME_Temp,d2	; Byte sizeof copper-instructions
 									; Calculate blitsize
 	lsl.w	#6-2,d2					; Bitshift size up to "height" bits of BLTSIZE & convert .b to .l (hence -2)
-	add.b	#%10,d2					; Set blit "width" to .l
+	addq.b	#%10,d2					; Set blit "width" to .l
 
 	lea		Copper_GAME_Temp,a0		; Source
 	move.l	TargetRowCopperPtr(a5),a1	; Destination
@@ -452,7 +457,7 @@ DrawNewBrickGfxToGameScreen:
 	moveq	#RL_SIZE-4,d1
 	move.w	#(64*8*4)+2,d2
 	bsr		CopyBlit
-.done
+
 	movem.l	(sp)+,d2/d6/a2-a4
 .exit
 	rts

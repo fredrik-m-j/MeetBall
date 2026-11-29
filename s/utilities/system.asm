@@ -32,7 +32,7 @@ StoreVectorBaseRegister:
 	dc.l	$4e7a9801				; Movec Vbr,A1 (istruzione 68010+).
 			; E' in esadecimale perche' non tutti gli
 			; assemblatori assemblano il movec.
-	move.l	#Variables+BaseVBR,a0
+	lea		Variables+BaseVBR,a0
 	move.l	a1,(a0)					; Label dove salvare il valore del VBR
 	RTE								; Ritorna dalla eccezione
 ;*****************************************************************************
@@ -99,7 +99,7 @@ SaveCopper:
 	move.l	$26(a6),_OLDCOPPER1(a5)
 	move.l	$32(a6),_OLDCOPPER2(a5)
 
-	move.l	#0,a1
+	suba.l	a1,a1					; NULL input
 	CALLGRAF	LoadView
 	CALLGRAF	WaitTOF
 	CALLGRAF	WaitTOF

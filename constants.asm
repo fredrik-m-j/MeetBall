@@ -1,6 +1,6 @@
 ; ------------------ Debug symbols ------------------
-;ENABLE_RASTERMONITOR
-;ENABLE_BRICKRASTERMON
+ENABLE_RASTERMONITOR
+ENABLE_BRICKRASTERMON
 ;ENABLE_DEBUG_BRICKS 	        ; Maxed out number of bricks
 ;ENABLE_DEBUGLEVEL		        ; Load specific level
 ;ENABLE_DEBUG_BRICKDROP		    ; Short time between brickdrops
