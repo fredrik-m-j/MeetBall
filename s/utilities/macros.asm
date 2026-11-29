@@ -1,6 +1,13 @@
 ; General macros
 ;------------------------
 
+PUSH_ALL    MACRO
+	movem.l	d0-a6,-(sp)
+	ENDM
+POP_ALL     MACRO
+	movem.l	(sp)+,d0-a6
+	ENDM
+
 ; Byte/char copy
 ; In:   = \1 from address register
 ; In:   = \2 to address register

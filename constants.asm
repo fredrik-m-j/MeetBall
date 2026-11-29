@@ -1,19 +1,19 @@
 ; ------------------ Debug symbols ------------------
-ENABLE_RASTERMONITOR
-ENABLE_BRICKRASTERMON
-;ENABLE_DEBUG_BRICKS 	        ; Maxed out number of bricks
-;ENABLE_DEBUGLEVEL		        ; Load specific level
-;ENABLE_DEBUG_BRICKDROP		    ; Short time between brickdrops
-;ENABLE_DEBUG_BALL			    ; Repeated insanoballz - check for escaping balls
-;ENABLE_DEBUG_ENEMYCOLLISION	; Repeated ballrelease against target enemy
-;ENABLE_DEBUG_BOUNCE_REPT	    ; Repeated ballrelease against target area
-;ENABLE_DEBUG_INSANO            ; Activate insanoballz
-;ENABLE_DEBUG_PLAYERS		    ; Bat0 human. Bat1-3 CPU
-;ENABLE_DEBUG_GLUE			    ; Release ball at glue bat
-;ENABLE_DEBUG_GUN			    ; Peashooters on every bat
-;ENABLE_DEBUG_PWR			    ; Powerups on keypress
-;ENABLE_DEBUG_ADDRERR		    ; Install level 3 interrupt "handler"
-;ENABLE_DEBUG_SUCKER			; Add sucker at fixed position
+; ENABLE_RASTERMONITOR
+; ENABLE_BRICKRASTERMON
+; ENABLE_DEBUG_BRICKS 	        ; Maxed out number of bricks
+; ENABLE_DEBUGLEVEL		        ; Load specific level
+; ENABLE_DEBUG_BRICKDROP	    ; Short time between brickdrops
+; ENABLE_DEBUG_BALL			    ; Repeated insanoballz - check for escaping balls
+; ENABLE_DEBUG_ENEMYCOLLISION	; Repeated ballrelease against target enemy
+; ENABLE_DEBUG_BOUNCE_REPT	    ; Repeated ballrelease against target area
+; ENABLE_DEBUG_INSANO			; Activate insanoballz
+; ENABLE_DEBUG_PLAYERS		    ; Bat0 human. Bat1-3 CPU
+; ENABLE_DEBUG_GLUE			    ; Release ball at glue bat
+; ENABLE_DEBUG_GUN			    ; Peashooters on every bat
+; ENABLE_DEBUG_PWR			    ; Powerups on keypress (Multiball require Bat0)
+; ENABLE_DEBUG_ADDRERR		    ; Install level 3 interrupt "handler"
+; ENABLE_DEBUG_SUCKER			; Add sucker at fixed position
 
 ; Sybol breakdown into constituent parts
 	IFD		ENABLE_DEBUG_ENEMYCOLLISION

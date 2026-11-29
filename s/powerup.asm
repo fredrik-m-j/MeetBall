@@ -196,7 +196,6 @@ CollectPowerup:
 	move.l	(sp)+,a2
 	rts
 
-; In:	a0 = adress to powerup structure
 ; In:	a1 = adress to bat
 PwrStartMultiball:
 	movem.l	a2-a6,-(sp)
@@ -225,6 +224,7 @@ PwrStartMultiball:
 	bra.s	.releaseBalls
 .ball2
 	move.l	a5,a6
+	; Need not check more balls - ending insanoballz reassigns to first 3 slots
 
 .releaseBalls
 	lea		AllBalls,a2
@@ -323,7 +323,7 @@ PwrIncreaseBatspeed:
 ; In:	a1 = adress to bat
 PwrGun:
 	move.w	hBatEffects(a1),d1
-	or.w	#1<<1,d1				; 
+	or.w	#1<<1,d1
 	move.w	d1,hBatEffects(a1)
 	rts
 

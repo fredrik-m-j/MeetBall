@@ -10,9 +10,15 @@ DebugCheckAddPowerup:
 	bsr		DebugGlueBats
 .p
 	tst.b	KeyArray+KEY_P
-	beq		.exit
+	beq		.m
 	clr.b	KeyArray+KEY_P
 	bsr		PwrDebugGun
+.m
+	tst.b	KeyArray+KEY_M
+	beq		.exit
+	clr.b	KeyArray+KEY_M
+	lea		Bat0,a1
+	bsr		PwrStartMultiball
 .exit
 	rts
 
@@ -39,6 +45,7 @@ DebugGlueBats:
 .exit
 	rts
 
+; TODO: BUG Seems like every enabled player gets the powerup!
 PwrDebugGun:
 	tst.b	Player0Enabled(a5)
 	bmi		.p1
