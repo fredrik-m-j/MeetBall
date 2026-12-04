@@ -198,7 +198,7 @@ CollectPowerup:
 
 ; In:	a1 = adress to bat
 PwrStartMultiball:
-	movem.l	a2-a6,-(sp)
+	movem.l	a2-a5,-(sp)
 
 	lea		Ball0,a3
 	lea		Ball1,a4
@@ -211,19 +211,19 @@ PwrStartMultiball:
 	move.l	a1,hPlayerBat(a4)
 	move.l	a1,hPlayerBat(a5)
 
-	move.l	hAddress(a3),a6			; Find active ball
-	tst.l	(a6)					; ... by checking if current sprite is enabled
+	move.l	hAddress(a3),a0			; Find active ball
+	tst.l	(a0)					; ... by checking if current sprite is enabled
 	beq.s	.ball1
-	move.l	a3,a6
+	move.l	a3,a0
 	bra.s	.releaseBalls
 .ball1
-	move.l	hAddress(a4),a6
-	tst.l	(a6)
+	move.l	hAddress(a4),a0
+	tst.l	(a0)
 	beq.s	.ball2
-	move.l	a4,a6
+	move.l	a4,a0
 	bra.s	.releaseBalls
 .ball2
-	move.l	a5,a6
+	move.l	a5,a0
 	; Need not check more balls - ending insanoballz reassigns to first 3 slots
 
 .releaseBalls
@@ -233,20 +233,20 @@ PwrStartMultiball:
 	move.l	a4,hAllBallsBall1(a2)
 	move.l	a5,hAllBallsBall2(a2)
 
-	move.l	hSprBobTopLeftXPos(a6),d1	; Copy Top X,Y position of active ball
+	move.l	hSprBobTopLeftXPos(a0),d1	; Copy Top X,Y position of active ball
 	move.l	d1,hSprBobTopLeftXPos(a3)
 	move.l	d1,hSprBobTopLeftXPos(a4)
 	move.l	d1,hSprBobTopLeftXPos(a5)
-	move.l	hSprBobBottomRightXPos(a6),d1	; Copy Bottom X,Y position
+	move.l	hSprBobBottomRightXPos(a0),d1	; Copy Bottom X,Y position
 	move.l	d1,hSprBobBottomRightXPos(a3)
 	move.l	d1,hSprBobBottomRightXPos(a4)
 	move.l	d1,hSprBobBottomRightXPos(a5)
 
 	; Punish any glue-playing bastard and release ball sitting on bat
-	move.w	hSprBobXSpeed(a6),hSprBobXCurrentSpeed(a6)
-	move.w	hSprBobYSpeed(a6),hSprBobYCurrentSpeed(a6)
+	move.w	hSprBobXSpeed(a0),hSprBobXCurrentSpeed(a0)	; TODO: verify that .l works
+	move.w	hSprBobYSpeed(a0),hSprBobYCurrentSpeed(a0)	; TODO: verify that .l works
 
-	move.w	hSprBobXCurrentSpeed(a6),d1	; Set other speeds
+	move.w	hSprBobXCurrentSpeed(a0),d1	; Set other speeds
 	move.w	d1,hSprBobXCurrentSpeed(a3)	; ... but copy the speed from active ball to ball0
 	move.w	d1,hSprBobXSpeed(a3)
 	move.w	d1,hSprBobXCurrentSpeed(a4)
@@ -255,7 +255,7 @@ PwrStartMultiball:
 	move.w	d1,hSprBobXCurrentSpeed(a5)
 	move.w	d1,hSprBobXSpeed(a5)
 
-	move.w	hSprBobYCurrentSpeed(a6),d1
+	move.w	hSprBobYCurrentSpeed(a0),d1
 	move.w	d1,hSprBobYCurrentSpeed(a3)
 	move.w	d1,hSprBobYSpeed(a3)
 	move.w	d1,hSprBobYCurrentSpeed(a5)
@@ -266,7 +266,7 @@ PwrStartMultiball:
 
 	bsr		Set3BallColor
 
-	movem.l	(sp)+,a2-a6
+	movem.l	(sp)+,a2-a5
 	rts
 
 

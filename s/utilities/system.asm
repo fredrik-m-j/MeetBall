@@ -16,7 +16,7 @@
 
 ; Store base address of the VBR, based on code from Fabio Ciucci
 StoreVectorBaseRegister:
-	movem.l	d0-a6,-(sp)
+	PUSH_ALL
 
 	move.l	_EXECBASE,a6			; ExecBase in a6
 	btst.b	#0,$129(a6)				; Testa se siamo su un 68010 o superiore
@@ -37,7 +37,7 @@ StoreVectorBaseRegister:
 	RTE								; Ritorna dalla eccezione
 ;*****************************************************************************
 .done:
-	movem.l	(sp)+,d0-a6
+	POP_ALL
 	rts
 
 

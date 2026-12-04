@@ -175,7 +175,7 @@ UpdateScoreArea:
 	move.b	d1,3(a0,d0)
 
 
-	movem.l	d0-d1/a0/a3/a6,-(sp)
+	movem.l	d0-d1/a0/a3/a4,-(sp)
 
 	; Clear any gfx
 	move.l	a0,a3
@@ -185,18 +185,18 @@ UpdateScoreArea:
 	lsr.w	#3,d0
 	mulu.w	#(RL_SIZE*4),d1
 					; Does the thing, but consider blitting instead
-	move.l	GAMESCREEN_Ptr(a5),a6	; TODO: Remap into some other adress reg
-	add.l	d0,a6
-	add.l	d1,a6
-	CPUCLR88	a6
-	addq.l	#1,a6
-	CPUCLR88	a6
-	addq.l	#1,a6
-	CPUCLR88	a6
-	addq.l	#1,a6
-	CPUCLR88	a6
+	move.l	GAMESCREEN_Ptr(a5),a4
+	add.l	d0,a4
+	add.l	d1,a4
+	CPUCLR88	a4
+	addq.l	#1,a4
+	CPUCLR88	a4
+	addq.l	#1,a4
+	CPUCLR88	a4
+	addq.l	#1,a4
+	CPUCLR88	a4
 
-	movem.l	(sp)+,d0-d1/a0/a3/a6
+	movem.l	(sp)+,d0-d1/a0/a3/a4
 
 	bra		.exit
 

@@ -185,7 +185,6 @@ BulletUpdates:
 
 	bra.s		.nextBullet
 .bulletOffScreen
-	lea			CUSTOM,a6
 	bsr			CopyRestoreFromBobPosToScreen
 	CLRBULLET	a0
 	clr.l		-4(a4)				; Remove from AllBullets

@@ -419,41 +419,41 @@ ResetBallStruct:
 ; In:	a0 = adress to ball
 ; In:	a1 = adress to bat that has accent colors
 SetBallColor:
-	move.l	a6,-(sp)
+	move.l	a2,-(sp)
 
 	cmpa.l	#Ball0,a0
 	bne.s	.b1
 
-	lea		CUSTOM+COLOR17,a6
+	lea		CUSTOM+COLOR17,a2
 	bra.s	.setColor
 .b1
 	cmpa.l	#Ball1,a0
 	bne.s	.b2
 
-	lea		CUSTOM+COLOR21,a6
+	lea		CUSTOM+COLOR21,a2
 	bra.s	.setColor
 .b2
-	lea		CUSTOM+COLOR25,a6
+	lea		CUSTOM+COLOR25,a2
 
 .setColor
-	move.l  hSprBobAccentCol1(a1),(a6)+ ; also sets Col2 
-	move.w	#$eee,(a6)
+	move.l  hSprBobAccentCol1(a1),(a2)+ ; also sets Col2 
+	move.w	#$eee,(a2)
 
-	move.l	(sp)+,a6
+	move.l	(sp)+,a2
 	rts
 
 ; Sets accent color on all balls given the bat/ballowner.
 ; In:	a1 = adress to bat
 Set3BallColor:
-	lea		CUSTOM+COLOR17,a6
-	move.l  hSprBobAccentCol1(a1),(a6)+	; also sets Col2 
-	move.w	#$eee,(a6)
-	lea		CUSTOM+COLOR21,a6
-	move.l  hSprBobAccentCol1(a1),(a6)+ ; also sets Col2 
-	move.w	#$eee,(a6)
-	lea		CUSTOM+COLOR25,a6
-	move.l  hSprBobAccentCol1(a1),(a6)+ ; also sets Col2 
-	move.w	#$eee,(a6)
+	lea		CUSTOM+COLOR17,a0
+	move.l  hSprBobAccentCol1(a1),(a0)+	; also sets Col2 
+	move.w	#$eee,(a0)
+	lea		CUSTOM+COLOR21,a0
+	move.l  hSprBobAccentCol1(a1),(a0)+ ; also sets Col2 
+	move.w	#$eee,(a0)
+	lea		CUSTOM+COLOR25,a0
+	move.l  hSprBobAccentCol1(a1),(a0)+ ; also sets Col2 
+	move.w	#$eee,(a0)
 
 	rts
 
@@ -799,18 +799,18 @@ Insanoballz:
 	bhi		.exit
 
 	; Reached min ball speed - set neutral ball color for all sprites
-	lea		CUSTOM+COLOR17,a6
-	move.l	#$04440999,(a6)+
-	move.w	#$fff,(a6)
-	lea		CUSTOM+COLOR21,a6
-	move.l	#$04440999,(a6)+
-	move.w	#$fff,(a6)
-	lea		CUSTOM+COLOR25,a6
-	move.l	#$04440999,(a6)+
-	move.w	#$fff,(a6)
-	lea		CUSTOM+COLOR29,a6 
-	move.l	#$04440999,(a6)+
-	move.w	#$fff,(a6)
+	lea		CUSTOM+COLOR17,a2
+	move.l	#$04440999,(a2)+
+	move.w	#$fff,(a2)
+	lea		CUSTOM+COLOR21,a2
+	move.l	#$04440999,(a2)+
+	move.w	#$fff,(a2)
+	lea		CUSTOM+COLOR25,a2
+	move.l	#$04440999,(a2)+
+	move.w	#$fff,(a2)
+	lea		CUSTOM+COLOR29,a2 
+	move.l	#$04440999,(a2)+
+	move.w	#$fff,(a2)
 
 	move.l  AllBalls+hAllBallsBall0,a2
 
@@ -828,21 +828,21 @@ Insanoballz:
 	lea		Ball2,a2
 	lea		Ball3,a3
 
-	lea		AllBalls,a6
+	lea		AllBalls,a4
 	moveq	#8-1,d0
-	move.l	d0,hAllBallsActive(a6)
-	move.l	a0,hAllBallsBall0(a6)
-	move.l	a1,hAllBallsBall1(a6)
-	move.l	a2,hAllBallsBall2(a6)
-	move.l	a3,hAllBallsBall3(a6)
-	move.l  #Ball4,hAllBallsBall4(a6)
-	move.l  #Ball5,hAllBallsBall5(a6)
-	move.l  #Ball6,hAllBallsBall6(a6)
-	move.l  #Ball7,hAllBallsBall7(a6)
+	move.l	d0,hAllBallsActive(a4)
+	move.l	a0,hAllBallsBall0(a4)
+	move.l	a1,hAllBallsBall1(a4)
+	move.l	a2,hAllBallsBall2(a4)
+	move.l	a3,hAllBallsBall3(a4)
+	move.l  #Ball4,hAllBallsBall4(a4)
+	move.l  #Ball5,hAllBallsBall5(a4)
+	move.l  #Ball6,hAllBallsBall6(a4)
+	move.l  #Ball7,hAllBallsBall7(a4)
 
-	move.l	a0,a6					; Copy Ball0
+	move.l	a0,a4					; Copy Ball0
 
-	move.l	hPlayerBat(a6),d0
+	move.l	hPlayerBat(a4),d0
 	move.l	d0,hPlayerBat(a0)		; Set ballowner
 	move.l	d0,hPlayerBat(a1)
 	move.l	d0,hPlayerBat(a2)
@@ -857,12 +857,12 @@ Insanoballz:
 	move.l	d0,hPlayerBat(a3)
 
 	; Make all extra balls start from the position of the original one
-	move.l	hSprBobTopLeftXPos(a6),d1	; Copy Top X,Y position of active ball
+	move.l	hSprBobTopLeftXPos(a4),d1	; Copy Top X,Y position of active ball
 	move.l	d1,hSprBobTopLeftXPos(a0)
 	move.l	d1,hSprBobTopLeftXPos(a1)
 	move.l	d1,hSprBobTopLeftXPos(a2)
 	move.l	d1,hSprBobTopLeftXPos(a3)
-	move.l	hSprBobBottomRightXPos(a6),d1	; Copy Bottom X,Y position
+	move.l	hSprBobBottomRightXPos(a4),d1	; Copy Bottom X,Y position
 	move.l	d1,hSprBobBottomRightXPos(a0)
 	move.l	d1,hSprBobBottomRightXPos(a1)
 	move.l	d1,hSprBobBottomRightXPos(a2)
@@ -871,12 +871,12 @@ Insanoballz:
 	lea		Ball1,a1
 	lea		Ball2,a2
 	lea		Ball3,a3
-	move.l	hSprBobTopLeftXPos(a6),d1	; Copy Top X,Y position of active ball
+	move.l	hSprBobTopLeftXPos(a4),d1	; Copy Top X,Y position of active ball
 	move.l	d1,hSprBobTopLeftXPos(a0)
 	move.l	d1,hSprBobTopLeftXPos(a1)
 	move.l	d1,hSprBobTopLeftXPos(a2)
 	move.l	d1,hSprBobTopLeftXPos(a3)
-	move.l	hSprBobBottomRightXPos(a6),d1	; Copy Bottom X,Y position
+	move.l	hSprBobBottomRightXPos(a4),d1	; Copy Bottom X,Y position
 	move.l	d1,hSprBobBottomRightXPos(a0)
 	move.l	d1,hSprBobBottomRightXPos(a1)
 	move.l	d1,hSprBobBottomRightXPos(a2)
