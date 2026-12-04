@@ -1,5 +1,3 @@
-; First-time initialization.
-; In:	a6 = address to CUSTOM $dff000
 InitControlscreen:
 	lea		Bat0,a1
 	bsr		EnableMenuBat
@@ -12,9 +10,7 @@ InitControlscreen:
 	clr.b	Player2Enabled(a5)
 	clr.b	Player3Enabled(a5)
 	ENDIF
-	rts
 
-ShowControlscreen:
 	jsr		ResetPlayers
 	bsr		ResetBalls
 	move.l	#Spr_Ball0,Ball0
@@ -33,14 +29,22 @@ ShowControlscreen:
 	lea		Copper_MISC,a1
 	jsr		LoadCopper
 
+	rts
+
+ShowControlscreen:
+	bsr		InitControlscreen
 	bsr		AwaitAllFirebuttonsReleased
 
-.controlsLoop
+	clr.b	Game_VblCount(a5)
+
+.controlsFrame
+	cmpi.b	#1,Game_VblCount(a5)
+	blt		.controlsFrame			; Wait for VBL
+	bhi		.frameOverrun
+
 	tst.b	KeyArray+KEY_ESCAPE		; Exit controls on ESC?
 	bne		.escape
 
-	WAITBOVP	d0
-	
 	bsr		CheckPlayerSelectionKeys
 	bsr		CheckBallspeedKey
 	bsr		CheckBallspeedIncreaseKey
@@ -50,9 +54,16 @@ ShowControlscreen:
 	bsr		MenuPlayerUpdates
 	bsr		CheckFirebuttons
 	tst.b	d0						; Start game?
-	bne.s	.controlsLoop
+	beq		.start
 
+; frameDone
+	clr.b	Game_VblCount(a5)
+	IFD		RASTERMONITOR
+	move.w	#$000,$dff180
+	ENDIF
+	bra		.controlsFrame
 
+.start
 	move.b	#USERINTENT_PLAY,UserIntentState(a5)	; Game is on!
 
 	lea		Copper_MISC,a0
@@ -64,9 +75,7 @@ ShowControlscreen:
 	WAITVBL
 
 	jsr		ResetFadePalette
-
-	bsr		StartNewGame
-	bra		.exit
+	bra		.exitScreen
 
 .escape
 	move.b	#USERINTENT_QUIT,UserIntentState(a5)
@@ -80,7 +89,17 @@ ShowControlscreen:
 	WAITVBL
 
 	jsr		ResetFadePalette
-.exit
+
+	bra		.exitScreen
+
+.frameOverrun
+	clr.b	Game_VblCount(a5)		; Clear it to wait for next VBL interrupt
+	IFD		ENABLE_RASTERMONITOR
+	move.w	$f00,COLOR00(a6)
+	ENDIF
+	bra		.controlsFrame
+
+.exitScreen
 	rts
 
 DrawControlscreenControlsText:

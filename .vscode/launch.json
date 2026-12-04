@@ -11,8 +11,8 @@
             "emulatorType": "winuae",
             "emulatorArgs": [
                 // "quickstart=a1200,1",
-                // "-r",
-                // "C:/Users/Public/Amiga/Kickstart3.1.rom",
+                "-r",
+                "C:/Users/Public/Documents/Amiga Files/WinUAE/Kickstart1.3.rom",
                 "-s",
                 "filesystem=rw,dh0:${workspaceFolder}/uae/dh0",
             ],
@@ -29,8 +29,8 @@
             "emulatorType": "winuae",
             "emulatorArgs": [
                 // "quickstart=a1200,1",
-                // "-r",
-                // "C:/Users/Public/Amiga/Kickstart3.1.rom",
+                "-r",
+                "C:/Users/Public/Documents/Amiga Files/WinUAE/Kickstart1.3.rom",
                 "-s",
                 "filesystem=rw,dh0:${workspaceFolder}/uae/dh0",
             ],

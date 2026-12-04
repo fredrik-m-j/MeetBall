@@ -1,4 +1,5 @@
 ; ------------------ Debug symbols ------------------
+ENABLE_SANITYCHECK
 ; ENABLE_RASTERMONITOR
 ; ENABLE_BRICKRASTERMON
 ; ENABLE_DEBUG_BRICKS 	        ; Maxed out number of bricks
@@ -66,9 +67,6 @@ ENABLE_SFX						=	1
 ENABLE_USERINTENT				=	1	; Disabled = start game with configured bat
 ENABLE_ENEMIES					=	1
 
-; Attract/chill config
-CHILLMODE_SEC					=	12	; Seconds to stay on one screen
-
 ; ------------------ Display setup & copper ------------------ 
 ; See http://amigadev.elowar.com/read/ADCD_2.1/Hardware_Manual_guide/node006F.html
 DISP_XSTRT						=	129	; $81
@@ -122,6 +120,7 @@ USERINTENT_QUIT					=	-1
 USERINTENT_PLAY					=	0
 USERINTENT_CHILL				=	1
 USERINTENT_NEW_GAME				=	2	; No way around this state at the moment
+USERINTENT_CREDITS				=	3
 
 ; Insanoballz states
 INSANOSTATE_INACTIVE			=	-1

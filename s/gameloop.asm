@@ -53,8 +53,7 @@ RestoreBackingScreen:
 
 	rts
 
-; In:	a6 = address to CUSTOM $dff000
-StartNewGame:
+InitGameScreen:
 	bsr		RestoreGamescreen
 
 	tst.b	UserIntentState(a5)
@@ -112,8 +111,23 @@ StartNewGame:
 	bsr		ReleaseBallFromPosition
 	ENDIF
 
-; Frame updates are done in vertical blank interrupt when GameState is STATE_RUNNING.
-.gameLoop
+	rts
+
+; In:	a6 = address to CUSTOM $dff000
+ShowGameScreen:
+	bsr		InitGameScreen
+
+	clr.b	Game_VblCount(a5)
+	clr.b	FrameTick(a5)
+	move.b	#10,ChillCount(a5)		; Seconds
+
+.gameFrame
+	cmpi.b	#1,Game_VblCount(a5)
+	blt		.gameFrame				; Wait for VBL
+	bhi		.frameOverrun
+
+	bsr		UpdateFrame
+
 	tst.b	BallsLeft(a5)
 	beq		.gameOver
 	tst.b	KeyArray+KEY_ESCAPE		; ESC -> end game
@@ -125,12 +139,18 @@ StartNewGame:
 
 .checkBricks
 	tst.w	BricksLeft(a5)
-	bne.s	.gameLoop
+	bne.s	.frameDone
 
 	addq.w	#1,LevelCount(a5)
 	bsr		TransitionToNextLevel
 
-	bra		.gameLoop
+.frameDone
+	clr.b	Game_VblCount(a5)
+	IFD		RASTERMONITOR
+	move.w	#$000,$dff180
+	ENDIF
+	bra		.gameFrame
+
 
 .checkIntent
 	tst.b	UserIntentState(a5)
@@ -176,13 +196,12 @@ StartNewGame:
 
 	jsr		SimpleFadeOut
 	bsr		GameareaRestoreGameOver
-	bsr		ShowHiscorescreen
 
 	move.l	(sp)+,a0
 
 	WAITVBL
 	jsr		ResetFadePalette
-	bra		.exit
+	bra		.exitScreen
 
 .chillOrNewGameIntent
 	move.l	PlayersEnabledCopy(a5),Player0Enabled(a5)	; Restore control choices
@@ -190,12 +209,19 @@ StartNewGame:
 	move.l	BallOwnerCopy(a5),hPlayerBat(a0)
 	clr.b	EnableSfx(a5)
 	bsr		GameareaRestoreDemo
-.exit
+
+	bra		.exitScreen
+
+.frameOverrun
+	clr.b	Game_VblCount(a5)		; Clear it to wait for next VBL interrupt
+	IFD		ENABLE_RASTERMONITOR
+	move.w	$f00,COLOR00(a6)
+	ENDIF
+	bra		.gameFrame
+
+.exitScreen
 	rts
 
-; --------------------------------
-; Runs on vertical blank interrupt
-; --------------------------------
 UpdateFrame:
 	IFD		ENABLE_RASTERMONITOR
 	move.w	#$800,$dff180
@@ -594,7 +620,6 @@ TransitionToNextLevel:
 
 InitDemoGame:
 	move.b	#$ff,EnableSfx(a5)		; No sfx when chillin'
-	move.b	#10,ChillCount(a5)
 	move.l	Player0Enabled(a5),PlayersEnabledCopy(a5)	; Keep menu choices
 	lea		Ball0,a0
 	move.l	hPlayerBat(a0),BallOwnerCopy(a5)

@@ -1,7 +1,7 @@
 ShowCreditsScreen:
 	movem.l	d2/a5-a6,-(sp)
 
-	; It's assumed that backing screen was cleared
+	bsr		ClearBackscreen
 	move.l	GAMESCREEN_BackPtr(a5),a1
 	bsr		DrawEscButton
 	jsr		AppendDisarmedSprites
@@ -11,14 +11,27 @@ ShowCreditsScreen:
 
 	bsr		DrawCredits
 
-.creditsLoop
+	clr.b	Game_VblCount(a5)
+
+.creditsFrame
+	cmpi.b	#1,Game_VblCount(a5)
+	blt		.creditsFrame			; Wait for VBL
+	bhi		.frameOverrun
+
 	tst.b	KeyArray+KEY_ESCAPE		; Exit credits on ESC?
 	bne.s	.exit
 
 	jsr		CheckAllPossibleFirebuttons
-	tst.b	d0						; Exit credits on FIRE?
-	bne.s	.creditsLoop
+	tst.b	d0						; FIRE?
+	beq		.exit
+	bne.s	.creditsFrame
 
+.frameOverrun
+	clr.b	Game_VblCount(a5)		; Clear it to wait for next VBL interrupt
+	IFD		ENABLE_RASTERMONITOR
+	move.w	$f00,COLOR00(a6)
+	ENDIF
+	bra		.creditsFrame
 .exit
 	lea		Copper_MISC,a0
 	lea		hColor00(a0),a0

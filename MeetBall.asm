@@ -19,7 +19,7 @@
 
 	section	GameCode, code_p
 
-VERSION_STR:	dc.b    "V0.88",0
+VERSION_STR:	dc.b    "V0.89",0
 	even
 
 ; INCLUDES
@@ -100,9 +100,19 @@ _main:
 	ENDIF
 
 START:
-	movem.l	d0-a6,-(sp)
+	PUSH_ALL
 
 	lea		Variables,a5			; Variables in a5
+
+	IFD		ENABLE_SANITYCHECK
+	move.w	#Variables_SizeOf,d0
+	btst.l	#0,d0					; Variables space is word-sized?
+	beq		.doneSanitycheck
+	move.l	#$aaa,d0
+	bra		.sanityError
+.doneSanitycheck
+	ENDIF
+
 	bsr		InitVariables
 	lea		CUSTOM,a6				; $dff000 in a6
 
@@ -290,76 +300,58 @@ START:
 	jsr		InstallMusicPlayer
 	jsr		InitPlayers
 	jsr		InitScores
-	bsr		InitHiscore
 	jsr		InitBalls
 	jsr		InitBobs
-	bsr		InitTitlescreen
 	bsr		InitPowerup
-	bsr		InitControlscreen
 	bsr		InitEnemies
 	bsr		InitBricks
-
-
-	move.b	#USERINTENT_CHILL,UserIntentState(a5)
-	move.l	#ChillSequence,ChillSequencePtr(a5)	; Start with 1st screen
 
 	move.l	Mod1Ptr(a5),a0
 	jsr		PlayTune
 
 .title
-	tst.b	UserIntentState(a5)
-	bgt		.chillin
+	bsr		ShowTitlescreen
 
-	move.b	#USERINTENT_CHILL,UserIntentState(a5)
-	move.l	#ChillSequence,ChillSequencePtr(a5)	; Start with 1st screen
-
-
-.chillin
-
-	IFGT	ENABLE_USERINTENT
-	move.b	#USERINTENT_CHILL,UserIntentState(a5)
-	move.b	#CHILLMODE_SEC,ChillCount(a5)
-.chillOrNewGame
-	cmp.b	#USERINTENT_NEW_GAME,UserIntentState(a5)
+	cmp.b	#USERINTENT_PLAY,UserIntentState(a5)
 	beq		.controls
+	cmp.b	#USERINTENT_CREDITS,UserIntentState(a5)
+	beq		.credits
+	cmp.b	#USERINTENT_QUIT_CONFIRMED,UserIntentState(a5)
+	beq		.exit
+	bra		.game					; USERINTENT_CHILL
 
-	bsr		NextChillscreen
-	tst.b	UserIntentState(a5)
-	bmi		.quitIntent
-	beq		.controls
-	bgt		.chillOrNewGame
-	ELSE
-	move.b	#USERINTENT_PLAY,UserIntentState(a5)
-	ENDIF
+.credits
+	bsr		ShowCreditsScreen
+	bra		.title
 
 .controls
 	bsr		ShowControlscreen
 
-	tst.b	UserIntentState(a5)
-	beq		.afterGameover
-	bmi		.quitIntent
+	cmp.b	#USERINTENT_QUIT,UserIntentState(a5)
+	beq		.title
 
-	move.b	#USERINTENT_CHILL,UserIntentState(a5)	; Go chill after gaming or quit controls
+.game
+	bsr		ShowGameScreen
 
+	cmp.b	#USERINTENT_CHILL,UserIntentState(a5)
+	beq		.powerups
+	cmp.b	#USERINTENT_NEW_GAME,UserIntentState(a5)
+	beq		.title
+	cmp.b	#USERINTENT_QUIT,UserIntentState(a5)
+	beq		.title
+.hiscore
+	bsr		ShowHiscorescreen
 	bra		.title
 
-.quitIntent
-	cmp.b	#USERINTENT_QUIT_CONFIRMED,UserIntentState(a5)
-	beq		.exit
+.powerups
+	bsr		ShowPowerupscreen
 
-	move.b	#USERINTENT_CHILL,UserIntentState(a5)	; Go chill after regretting quit
-	move.l	#ChillSequence,ChillSequencePtr(a5)		; Start with 1st screen
-	bra		.title
+	cmp.b	#USERINTENT_PLAY,UserIntentState(a5)
+	beq		.title
+	cmp.b	#USERINTENT_QUIT,UserIntentState(a5)
+	beq		.title
+	bra		.hiscore				; USERINTENT_CHILL
 
-.afterGameover
-	move.l	Mod1Ptr(a5),a0
-	jsr		PlayTune
-	bra		.title
-
-.error
-	moveq	#-1,d0
-	bra		.rts
-	
 .exit
 	jsr		StopAudio
 	jsr		RemoveMusicPlayer
@@ -389,42 +381,27 @@ START:
 	jsr		CloseLibraries
 	jsr		FreeParallelPort
 
-	movem.l	(sp)+,d0-a6
+	POP_ALL
 	moveq	#0,d0					; Exit with 0
-.rts:
+	bra.s	.out
+.error
+	moveq	#-1,d0
+	POP_ALL
+	IFD		ENABLE_SANITYCHECK
+.sanityError
+	POP_ALL
+	ENDIF
+.out
 	rts
-
-
-; Displays the next screen in the list.
-NextChillscreen:
-	move.l	ChillSequencePtr(a5),a0
-	move.l	(a0)+,a1				; Fetch screen
-
-	move.l	a0,-(sp)
-	jsr		(a1)					; Show screen
-	move.l	(sp)+,a0
-
-	cmpa.l	#ChillSequenceEnd,a0
-	bne		.setPtr
-	lea		ChillSequence,a0
-
-.setPtr
-	move.l	a0,ChillSequencePtr(a5)
-
-	move.b	#CHILLMODE_SEC,ChillCount(a5)
-	rts
-
 
 InitVariables:
 	move.l	#LevelTable,LevelPtr(a5)
-	move.l	#ChillSequence,ChillSequencePtr(a5)
 
 	move.l	#-1,Player0Enabled(a5)
 	move.b	#-1,FadePhase(a5)
 
 	move.b	#STATE_NOT_RUNNING,GameState(a5)
 	move.b	#USERINTENT_CHILL,UserIntentState(a5)
-	move.b	#-1,ChillCount(a5)
 
 	move.w	#1,MusicOn(a5)
 
@@ -457,7 +434,6 @@ InitVariables:
 	include	's/data/text.asm'
 	include	's/data/audio.asm'
 	include	's/data/files.asm'
-	include	's/data/screens.asm'
 	include	's/data/screen/title.asm'
 	include	's/data/screen/hiscore.asm'
 

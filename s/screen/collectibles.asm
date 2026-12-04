@@ -1,8 +1,4 @@
-; In:	a6 = address to CUSTOM $dff000
-ShowPowerupscreen:
-	clr.b	FrameTick(a5)
-	move.b	#8,ChillCount(a5)
-
+InitPowerupscreen:
 	bsr		ClearBackscreen
 	move.l	GAMESCREEN_BackPtr(a5),a1
 	bsr		DrawEscButton
@@ -13,6 +9,15 @@ ShowPowerupscreen:
 	bsr		AppendPowerupBlits
 	lea		Copper_MISC,a1
 	jsr		LoadCopper
+
+	rts
+
+ShowPowerupscreen:
+	bsr		InitPowerupscreen
+
+	clr.b	Game_VblCount(a5)		; TODO: Consider regular VBL-driven loop
+	clr.b	FrameTick(a5)
+	move.b	#8,ChillCount(a5)		; Seconds
 
 .chillPowerupLoop
 	addq.b	#1,FrameTick(a5)

@@ -4,9 +4,8 @@ InitTitlescreen:
 	move.l 	#TitleRunningFrame,TitleFrameRoutinePtr(a5)
 	move.b	#10,MenuRasterOffset(a5)
 	move.l	#ScrollerAnimTable,ScrollerAnimPtr(a5)
-	rts
 
-DrawTitlescreen:
+	; Draw Titlescreen
 	move.l	GAMESCREEN_Ptr(a5),TitleBufferPtr(a5)
 	move.l	GAMESCREEN_BackPtr(a5),TitleBackbufferPtr(a5)
 
@@ -37,48 +36,23 @@ DrawTitlescreen:
 	lea		Copper_MISC,a1
 	jsr		LoadCopper
 
-	move.l	#TitleRunningFrame,TitleFrameRoutinePtr(a5)
-	move.l	#ShowTitlescreen,CurrentVisibleScreenPtr(a5)
 	rts
 
 ; Doesn't run from VBL
 ShowTitlescreen:
-	bsr		DrawTitlescreen
+	bsr		InitTitlescreen
+
+	clr.b	Game_VblCount(a5)
+	clr.b	FrameTick(a5)
+	move.b	#12,ChillCount(a5)		; Seconds
 
 	move.b	#USERINTENT_CHILL,UserIntentState(a5)
 
-.l
-	; Disable VBL interrupt to correctly set StayOnTitle
-	move.w	#$7FFF,CUSTOM+INTENA
-	move.w	#INTF_SETCLR|INTF_INTEN|INTF_EXTER|INTF_PORTS,CUSTOM+INTENA
+.titleFrame:
+	cmpi.b	#1,Game_VblCount(a5)
+	blt		.titleFrame				; Wait for VBL
+	bhi		.frameOverrun
 
-	st		StayOnTitle(a5)
-
-	move.l	#ShowTitlescreen,d0
-	sub.l	CurrentVisibleScreenPtr(a5),d0
-	bne		.checked
-	clr.b	StayOnTitle(a5)
-.checked
-	; Enable VBL interrupt
-	move.w	#$7FFF,CUSTOM+INTENA
-	move.w	#INTF_SETCLR|INTF_INTEN|INTF_EXTER|INTF_PORTS|INTF_VERTB,CUSTOM+INTENA
-
-	cmp.l	#ShowCreditsScreen,CurrentVisibleScreenPtr(a5)	; Navigate to credits?
-	bne		.skip
-
-	bsr		ShowCreditsScreen
-	bsr		DrawTitlescreen
-	clr.b	StayOnTitle(a5)
-
-.skip
-	tst.b	StayOnTitle(a5)
-	beq		.l
-
-	rts
-
-; This does run from VBL interrupt.
-; Jumps to one of the frame routines.
-UpdateTitleFrame:
 	move.l	TitleBufferPtr(a5),d1	; Swap screenbuffers
 	move.l	TitleBackbufferPtr(a5),TitleBufferPtr(a5)
 	move.l	d1,TitleBackbufferPtr(a5)
@@ -91,8 +65,39 @@ UpdateTitleFrame:
 	move.l	(sp)+,d7
 
 	move.l	TitleFrameRoutinePtr(a5),a0
-	jmp		(a0)
+	jsr		(a0)
 
+	cmp.b	#USERINTENT_PLAY,UserIntentState(a5)
+	bne		.next
+	tst.b	FadeCount(a5)
+	bls		.exitScreen
+.next
+	cmp.b	#USERINTENT_QUIT_CONFIRMED,UserIntentState(a5)
+	beq		.exitScreen
+	cmp.b	#USERINTENT_CREDITS,UserIntentState(a5)
+	beq		.exitScreen
+	tst.b	ChillCount(a5)			; Next chill screen?
+	beq		.fade
+	bpl		.frameDone
+	bmi		.exitScreen
+.fade
+	move.l	#TitleToChillFrame,TitleFrameRoutinePtr(a5)
+
+.frameDone
+	clr.b	Game_VblCount(a5)
+	IFD		RASTERMONITOR
+	move.w	#$000,$dff180
+	ENDIF
+	bra		.titleFrame
+
+.frameOverrun
+	clr.b	Game_VblCount(a5)		; Clear it to wait for next VBL interrupt
+	IFD		ENABLE_RASTERMONITOR
+	move.w	$f00,COLOR00(a6)
+	ENDIF
+	bra		.titleFrame
+
+.exitScreen
 	rts
 
 ; The regular tile frame.
@@ -116,7 +121,7 @@ TitleRunningFrame:
 	bsr		TitleToggleFireToStart
 
 	subq.b	#1,ChillCount(a5)
-	beq		.exitChill
+	beq		.exit
 
 .title
 	tst.b	KeyArray+KEY_ESCAPE		; Exit game?
@@ -174,9 +179,6 @@ TitleRunningFrame:
 	move.b	#USERINTENT_CHILL,UserIntentState(a5)
 
 	bra		.fastExit
-.exitChill
-	moveq	#USERINTENT_CHILL,d0
-	bra		.exit
 .controls
 	move.b	#USERINTENT_PLAY,UserIntentState(a5)
 
@@ -207,7 +209,19 @@ TitleToCreditsFrame:
 	bgt		.fadeStep
 
 	bsr		TitleFadeoutComplete
-	move.l	#ShowCreditsScreen,CurrentVisibleScreenPtr(a5)
+	move.b	#USERINTENT_CREDITS,UserIntentState(a5)
+	bra		.exit
+.fadeStep
+	bsr		TitleFadeoutFrame
+.exit
+	rts
+
+TitleToChillFrame:
+	tst.b	FadeCount(a5)			; Fadeout done?
+	bgt		.fadeStep
+
+	bsr		TitleFadeoutComplete
+	st		ChillCount(a5)			; done-signal
 	bra		.exit
 .fadeStep
 	bsr		TitleFadeoutFrame
@@ -224,7 +238,6 @@ SetupTitleAnimFade:
 	rts
 
 TitleFadeoutComplete:
-	bsr		ClearBackscreen
 	bsr		TitleRestoreBitplanePtrs
 
 	lea		Copper_MISC,a0
@@ -237,9 +250,6 @@ TitleFadeoutComplete:
 TitleFadeoutFrame:
 	tst.b	FadeCount(a5)			; Fadeout done?
 	bgt		.fadeStep
-
-	bsr		TitleFadeoutComplete
-	clr.l	CurrentVisibleScreenPtr(a5)
 
 	bra		.exit
 
@@ -256,8 +266,10 @@ TitleFadeoutFrame:
 
 	jsr		FadeOutStep16			; a0 = Starting fadestep from COLOR00
 
-	subq.b	#1,FadeCount(a5)
+	subq.b	#1,FadeCount(a5)		; Faster fade
+	bhi		.exit
 
+	bsr		TitleFadeoutComplete
 .exit
 	rts
 

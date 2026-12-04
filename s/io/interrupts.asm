@@ -49,7 +49,7 @@ InstallInterrupts:
 	
 
 ; Level 3 - VBL
-	move.l	#VerticalBlankInterruptHandler,intVectorLevel3(a0)
+	move.l	#VblServer,intVectorLevel3(a0)
 
 	IFD		ENABLE_DEBUG_ADDRERR
 	; Exception handler for address error
@@ -65,53 +65,25 @@ ExeptionAddressError:
 	ENDIF
 
 
-;	Consider using AddIntServer + RemIntServer instead?
-;	ori	#4,ccr			; Set Z flag
+VblServer:
+	; PUSH_ALL
 
-; CREDITS
-; Author:	???
-;		Posted by Daniel Allsop
-;		https://eab.abime.net/showpost.php?p=1538796&postcount=8
-; History: 
-;		Nov 2023 FmJ
-;		Removed usage of a0.
-VerticalBlankInterruptHandler:
 	btst	#5,$dff01f				; INTREQR +1
 	beq.s	.notvb
-	*--- do stuff here ---*
-
-	movem.l	d0-a6,-(sp)
-
-	; We don't know what was interrupted - load a5 and a6
-	lea		Variables,a5
-	lea		CUSTOM,a6
-
-	tst.b	GameState(a5)			; Running state?
-	bmi		.menu
-	beq		.game
-	bgt		.done
-
-.menu
-	cmp.l	#ShowTitlescreen,CurrentVisibleScreenPtr(a5)	; Titlescreen?
-	bne		.done
-	jsr		UpdateTitleFrame
-
-	bra		.done
-.game
-	jsr		UpdateFrame
-
-.done
-	movem.l	(sp)+,d0-a6
 
 	*--- do stuff here ---*
+
+	addq.b	#1,Game_VblCount(a5)
+
+	*--- do stuff here ---*
+
 	; moveq #$20,d0		;poll irq bit
-	move.w	#INTF_VERTB,$dff09c		; Clear VBL
-	move.w	#INTF_VERTB,$dff09c		; Clear VBL for fast machine + quick interrupt
+	move.w	#INTF_VERTB,CUSTOM+INTREQ ;$dff09c	; Clear VBL
+	move.w	#INTF_VERTB,CUSTOM+INTREQ ;$dff09c	; Clear VBL for fast CPU (040) + quick interrupt
+
+	ori		#4,ccr					; Set Z flag
 .notvb:
-
-	; ori	#4,ccr			; Set Z flag
 	rte
-
 
 RestoreInterrupts:
 	tst.l	_OLDLEVEL2INTERRUPT(a5)

@@ -1,6 +1,17 @@
-InitHiscore:
+InitHiscorescreen:
 	st		EditHiScore(a5)
 	st		DirtyInitials(a5)
+
+	bsr		ClearBackscreen
+	move.l	GAMESCREEN_BackPtr(a5),a1
+	bsr		DrawEscButton
+	bsr		DrawHiscore
+
+	jsr		AppendDisarmedSprites
+
+	lea		Copper_MISC,a1
+	jsr		LoadCopper
+
 	rts
 
 ResetHiScoreEntry:
@@ -12,62 +23,53 @@ ResetHiScoreEntry:
 	rts
 
 ShowHiscorescreen:
+	bsr		InitHiscorescreen
+
+	clr.b	Game_VblCount(a5)
 	clr.b	FrameTick(a5)
-	move.b	#6,ChillCount(a5)
-
-	bsr		ClearBackscreen
-	move.l	GAMESCREEN_BackPtr(a5),a1
-	bsr		DrawEscButton
-
-	jsr		AppendDisarmedSprites
-	lea		Copper_MISC,a1
-	jsr		LoadCopper
-
-	bsr		DrawHiscore
+	move.b	#6,ChillCount(a5)		; Seconds
 
 	tst.b	UserIntentState(a5)
 	beq.s	.doHiscore
-	bhi.s	.chillHiscoreLoop
+	bsr		DoChill
+	bra		.exit
+
 .doHiscore
 	bsr		CheckHiScores
 	clr.b	DirtyInitials(a5)
 	bsr		DrawInitials
 
-.viewHiscoreLoop
-	WAITBOVP	d0
+.postEditFrame
+	cmpi.b	#1,Game_VblCount(a5)
+	blt		.postEditFrame			; Wait for VBL
+	bhi		.frameOverrun
 
+	addq.b	#1,FrameTick(a5)
+	cmpi.b	#50,FrameTick(a5)
+	bne.s	.proceed
+	clr.b	FrameTick(a5)
+
+.proceed
 	tst.b	KeyArray+KEY_ESCAPE		; Exit hiscore on ESC?
 	bne.s	.exitHiScoreEntry
 
 	bsr		CheckFirebuttons
 	tst.b	d0						; Exit hiscore on FIRE?
-	bne.s	.viewHiscoreLoop
-	
-	bra.s	.exitHiScoreEntry
+	beq.s	.exitHiScoreEntry
 
-.chillHiscoreLoop
-	addq.b	#1,FrameTick(a5)
-	cmpi.b	#50,FrameTick(a5)
-	blo.s	.chillFrame
-	clr.b	FrameTick(a5)
+; frameDone
+	clr.b	Game_VblCount(a5)
+	IFD		RASTERMONITOR
+	move.w	#$000,$dff180
+	ENDIF
+	bra		.postEditFrame
 
-	addq.b	#1,ChillTick(a5)
-
-	bsr		ToggleBackscreenFireToStart
-
-	subq.b	#1,ChillCount(a5)
-	beq		.exitChill
-
-.chillFrame
-	WAITBOVP	d0
-
-	tst.b	KeyArray+KEY_ESCAPE		; Go to title on ESC?
-	bne.s	.exitChill
-
-	bsr		CheckAllPossibleFirebuttons
-	tst.b	d0						; Go to controls on FIRE?
-	bne.s	.chillHiscoreLoop
-	bra.s	.controls
+.frameOverrun
+	clr.b	Game_VblCount(a5)		; Clear it to wait for next VBL interrupt
+	IFD		ENABLE_RASTERMONITOR
+	move.w	$f00,COLOR00(a6)
+	ENDIF
+	bra		.postEditFrame
 
 .exitHiScoreEntry
 	lea		Copper_MISC,a0
@@ -78,15 +80,57 @@ ShowHiscorescreen:
 	jsr		ResetFadePalette
 
 	bsr		ResetHiScoreEntry
-	bra.s	.exit
+
+	move.l	Mod1Ptr(a5),a0
+	jsr		PlayTune
+
+.exit
+	rts
+
+
+DoChill:
+.chillFrame
+	cmpi.b	#1,Game_VblCount(a5)
+	blt		.chillFrame				; Wait for VBL
+	bhi		.frameOverrun
+
+	tst.b	KeyArray+KEY_ESCAPE		; Exit hiscore on ESC?
+	bne.s	.exit
+
+	bsr		CheckAllPossibleFirebuttons
+	tst.b	d0						; Go to controls on FIRE?
+	beq.s	.controls
+	
+	addq.b	#1,FrameTick(a5)
+	cmpi.b	#50,FrameTick(a5)
+	blo.s	.frameDone
+	clr.b	FrameTick(a5)
+
+	addq.b	#1,ChillTick(a5)
+
+	bsr		ToggleBackscreenFireToStart
+
+	subq.b	#1,ChillCount(a5)
+	beq		.exit
+
+.frameDone
+	clr.b	Game_VblCount(a5)
+	IFD		RASTERMONITOR
+	move.w	#$000,$dff180
+	ENDIF
+	bra		.chillFrame
+
+.frameOverrun
+	clr.b	Game_VblCount(a5)		; Clear it to wait for next VBL interrupt
+	IFD		ENABLE_RASTERMONITOR
+	move.w	$f00,COLOR00(a6)
+	ENDIF
+	bra		.chillFrame
 
 .controls
 	move.b  #USERINTENT_PLAY,UserIntentState(a5)
-	bsr		FadeoutHiscorescreen
-	bra		.exit
-.exitChill
-	bsr		FadeoutHiscorescreen
 .exit
+	bsr		FadeoutHiscorescreen
 
 	rts
 
@@ -515,6 +559,8 @@ CheckDrawHiScoreBatsAndCursorSetup:
 AddHiScoreLoop:
 	move.l	a4,-(sp)
 
+	clr.b	FrameTick(a5)
+
 	; Set / reuse players' initials
 	lea		Bat0,a4
 	bsr		FindHiScoreInitialsForBat
@@ -546,7 +592,11 @@ AddHiScoreLoop:
 .doneInitials
 	clr.b	DirtyInitials(a5)
 
-.editLoop
+.editFrame
+	cmpi.b	#1,Game_VblCount(a5)
+	blt		.editFrame				; Wait for VBL
+	bhi		.frameOverrun
+
 	addq.b	#1,FrameTick(a5)
 	cmpi.b	#25,FrameTick(a5)
 	bne.s	.edit
@@ -565,8 +615,6 @@ AddHiScoreLoop:
 	bsr		HiScoreUpdates
 
 .skip
-	WAITBOVP	d0
-
 	tst.l	CursorPlayer0Y(a5)		; .l = all players done?
 	bne.s	.continueEdit
 	move.b	#-1,EditHiScore(a5)
@@ -576,13 +624,25 @@ AddHiScoreLoop:
 	tst.b	DirtyInitials(a5)
 	bne.s	.noUpdate
 
-	WAITBOVP	d0
 	bsr		DrawInitials
 
 .noUpdate
 	tst.b	EditHiScore(a5)
 	bne.s	.done
-	bra.w	.editLoop
+
+; frameDone
+	clr.b	Game_VblCount(a5)
+	IFD		RASTERMONITOR
+	move.w	#$000,$dff180
+	ENDIF
+	bra		.editFrame
+
+.frameOverrun
+	clr.b	Game_VblCount(a5)		; Clear it to wait for next VBL interrupt
+	IFD		ENABLE_RASTERMONITOR
+	move.w	$f00,COLOR00(a6)
+	ENDIF
+	bra		.editFrame
 
 .done
 	move.l	(sp)+,a4

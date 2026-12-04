@@ -24,9 +24,8 @@ CopperMiscEndPtr:				so.l	1	; -"-
 ; ------------------ Counters & gamestate ------------------ 
 GameTick:           			so.b    1	; Used to avoid soft-locking, reset on bat-collision.
 BoreTick:						so.b	1
-;--- DUMMY
-Dummy1:							so.b	1	; EVEN
-;--- DUMMY
+
+Game_VblCount					so.b	1
 FrameTick:						so.b    1	; Syncs to PAL 50 Hz ; TODO: Count downwards instead
 GameState:						so.b	1		
 UserIntentState: 				so.b 	1
@@ -140,9 +139,6 @@ ExplosionAnimMap:				so.b	BobAnimStruct_SizeOf*ENEMY_EXPLOSIONCOUNT
 GAMESCREEN_Ptr:					so.l	1
 GAMESCREEN_BackPtr:				so.l	1
 GAMESCREEN_PristinePtr:			so.l	1
-
-CurrentVisibleScreenPtr:		so.l	1
-ChillSequencePtr:				so.l	1
 
 FadePhase:						so.b	1
 FadeCount:						so.b	1
