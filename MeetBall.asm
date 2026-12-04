@@ -387,6 +387,7 @@ START:
 .error
 	moveq	#-1,d0
 	POP_ALL
+	bra.s	.out
 	IFD		ENABLE_SANITYCHECK
 .sanityError
 	POP_ALL

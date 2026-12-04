@@ -256,8 +256,9 @@ BlitDigit:
 	move.l	a3,a4					; Assume next blit destination remain the same
 	moveq	#DEFAULT_MASK,d2		; Assume single word blit
 
+	; m68k-lint-disable-next-line suspicious/partial-register-write
 	move.w	d3,d1
-	and.l	#$0000000F,d1			; Get remainder for X position
+	and.l	#$0000000F,d1			; Get remainder for X position - also clearing upper word
 
 	move.w	#RL_SIZE-2,d5
 	move.w	#(64*6*4)+1,d6

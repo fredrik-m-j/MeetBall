@@ -10,7 +10,7 @@
 
 ; Keyboard handler routine.
 Level2IntHandler:	
-	movem.l	d0-a6,-(sp)
+	PUSH_ALL
 
 	lea		CUSTOM,a6
 	move.w	INTREQR(a6),d0
@@ -50,7 +50,7 @@ Level2IntHandler:
 .end
 	move.w	#INTF_PORTS,INTREQ(a6)
 	tst.w	INTREQR(a6)
-	movem.l	(sp)+,d0-a6
+	POP_ALL
 	rte
 
 
