@@ -17,7 +17,14 @@ ResetPlayers:
 	move.w	d0,hSprBobTopLeftXPos(a0)
 	add.w	hSprBobWidth(a0),d0
 	move.w	d0,hSprBobBottomRightXPos(a0)
-	move.w	#DISP_HEIGHT/2-BAT_VERT_DEFAULTHEIGHT/2,d0
+	
+	tst.b	UserIntentState(a5)		; Demo?
+	bgt		.demo0
+	move.w	#DISP_HEIGHT/2-BAT_VERT_DEFAULTHEIGHT/2,d0	; Middle Y
+	bra		.bat0StartPos
+.demo0
+	move.w	#DISP_HEIGHT-BAT_VERT_DEFAULTHEIGHT-BAT_VERTICAL_BOARDMARGIN,d0	; Hardcode bottom Y
+.bat0StartPos
 	move.w	d0,hSprBobTopLeftYPos(a0)
 	add.w	hSprBobHeight(a0),d0
 	move.w	d0,hSprBobBottomRightYPos(a0)
@@ -27,6 +34,7 @@ ResetPlayers:
 	clr.w	hBatEffects(a0)
 	clr.w	hBatGunCooldown(a0)
 
+	
 	lea		Bat1,a0
 	clr.l	hSize(a0)
 	move.w	#BAT_VERT_DEFAULTHEIGHT,hSprBobHeight(a0)
@@ -34,7 +42,14 @@ ResetPlayers:
 	move.w	d0,hSprBobTopLeftXPos(a0)
 	add.w	hSprBobWidth(a0),d0
 	move.w	d0,hSprBobBottomRightXPos(a0)
-	move.w	#DISP_HEIGHT/2-BAT_VERT_DEFAULTHEIGHT/2,d0
+	
+	tst.b	UserIntentState(a5)		; Demo?
+	bgt		.demo1
+	move.w	#DISP_HEIGHT/2-BAT_VERT_DEFAULTHEIGHT/2,d0	; Middle Y
+	bra		.bat1StartPos
+.demo1
+	move.w	#DISP_HEIGHT-BAT_VERT_DEFAULTHEIGHT-BAT_VERTICAL_BOARDMARGIN,d0	; Hardcode bottom Y
+.bat1StartPos
 	move.w	d0,hSprBobTopLeftYPos(a0)
 	add.w	hSprBobHeight(a0),d0
 	move.w	d0,hSprBobBottomRightYPos(a0)
@@ -323,9 +338,6 @@ InitialBlitPlayers:
 
 	move.l	GAMESCREEN_BackPtr(a5),a4
 	move.l	GAMESCREEN_Ptr(a5),a2
-
-	tst.b	UserIntentState(a5)
-	bgt		.exit
 
 	tst.b	Player3Enabled(a5)
 	bmi.s	.isPlayer2Enabled

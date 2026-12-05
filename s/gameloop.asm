@@ -54,6 +54,7 @@ RestoreBackingScreen:
 	rts
 
 InitGameScreen:
+	bsr		DisarmAllSprites
 	bsr		RestoreGamescreen
 
 	tst.b	UserIntentState(a5)
@@ -63,7 +64,6 @@ InitGameScreen:
 
 	; Initialize game
 .initNormalGame
-	bsr		DisarmAllSprites
 	bsr		RestoreBackingScreen
 
 	IFEQ	ENABLE_USERINTENT		; DEBUG
@@ -74,11 +74,10 @@ InitGameScreen:
 	; move.b	#CONTROL_JOYSTICK,Player0Enabled(a5)
 	; move.l	#Bat1,hPlayerBat(a0)
 	; move.b	#CONTROL_KEYBOARD,Player1Enabled(a5)
-	move.l	#Bat2,hPlayerBat(a0)
-	move.b	#CONTROL_KEYBOARD,Player2Enabled(a5)
+	; move.l	#Bat2,hPlayerBat(a0)
+	; move.b	#CONTROL_KEYBOARD,Player2Enabled(a5)
 	; move.l	#Bat3,hPlayerBat(a0)
 	; move.b	#CONTROL_KEYBOARD,Player3Enabled(a5)
-	bsr		ResetBalls
 	ENDIF
 
 	lea		Copper_GAME,a1

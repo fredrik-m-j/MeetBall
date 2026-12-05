@@ -158,7 +158,7 @@ GAMEOVER_BLITSIZE				=	(64*14*4)+8
 GAMEOVER_TEXTDEST				=	(RL_SIZE*118*4)+15
 LEVEL_TEXTDEST					=	(RL_SIZE*118*4)+14
 
-DEMO_DEST						=	(RL_SIZE*240*4)+16
+DEMO_DEST						=	(RL_SIZE*230*4)+16
 DEMO_MODULO						=	RL_SIZE-8
 
 ; ------------------ Buttons ------------------ 
@@ -172,6 +172,7 @@ BAT_VERTICAL_MODULO				=	RL_SIZE-2	; [16px] 16 bits / 8 = 2 bytes to blit per li
 BAT_HORIZONTAL_MODULO			=	RL_SIZE-BAT_HORIZONTAL_BYTEWIDTH		: [96px] 96 bits / 8 = 12 bytes to blit per line
 BAT_DEFAULTSPEED				=	2
 BAT_VERTICALMARGIN				=	10	; Number of pixels
+BAT_VERTICAL_BOARDMARGIN		=	8*3	; 8px GAMEAREA cell * 3
 BAT_HORIZONTAL_BYTEWIDTH		=	12	; Number of bytes/line to blit
 
 BAT_VERT_DEFAULTHEIGHT			=	33
