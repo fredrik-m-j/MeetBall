@@ -649,7 +649,7 @@ RestoreBackgroundGfx:
 	movem.l	d2/a2-a4,-(sp)
 
 	bsr		GetCoordsFromGameareaPtr	; Find byte to restore on game/back screens
-	move.w	d0,d2
+	move.l	d0,d2
 	lsr.w	#3,d2					; Convert to byte
 	mulu.w	#(RL_SIZE*4),d1			; TODO dynamic handling of no. of bitplanes
 	add.l	d2,d1					; Add byte (x pos) to longword (y pos)
