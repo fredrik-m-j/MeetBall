@@ -31,19 +31,17 @@ If you have a harddrive then extract the contents of the lha file wherever you w
 * Compression: PRO-PACK 2.08.
 * exe2adf: http://www.exe2adf.com
 * Amiga sprite editor: https://amigafonteditor.ozzyboshi.com/index_sprite.html
+* In 2026, M68k Lint: https://github.com/grahambates/m68k-tools/tree/main/packages/m68k-lint
 
 ## Credits
 
-* Source structure, asset system and PTPLAYER-wrapper is largely based on Amiga Game Dev series: 
+* Source structure, was largely based on Amiga Game Dev series heavily revised from there:
         Graeme Cowie (Mcgeezer)
 	https://mcgeezer.itch.io
 	https://www.amigagamedev.com
 * Keyboard interrupt: 
 	? - posted by Graeme Cowie (Mcgeezer)
 	https://eab.abime.net/showpost.php?p=1411387&postcount=8
-* Vertical blank interrupt: 
-	? - posted by Daniel Allsop
-	https://eab.abime.net/showpost.php?p=1538796&postcount=8
 * PRINCE-PHAZE101 & RANDY-RAMJAM: 
         STREAMS AND TUTORIALS FROM THE BOOK BY RANDY.
         Some system routines + JOY0 & JOY1 reading is based on RamJam assembly course by Prince of Phaze101: 
@@ -100,8 +98,9 @@ If you have a harddrive then extract the contents of the lha file wherever you w
 * DJH0FFMAN:
         Wav2Amiga conversion tool.
         X shifts + cookie-cut minterm lookup: 
-        djh0ffman - Knightmare
+        Inspiration from djh0ffman - Knightmare and Twitch streams
         https://github.com/djh0ffman/KnightmareAmiga
+        https://www.twitch.tv/djh0ffman
 * NAOKI SHIBATA:
         SSRC High Quality Audio Sampling Rate Converter. Sample dithering/noise reduction.
         http://shibatch.sourceforge.net/
