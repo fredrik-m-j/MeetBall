@@ -105,6 +105,9 @@ START:
 	lea		Variables,a5			; Variables in a5
 
 	IFD		ENABLE_SANITYCHECK
+	; moveq	#MEMF_CHIP,d1			; Check CHIP constraints in d0. CHIP bss currently around: 49012 bytes
+	; CALLEXEC	AvailMem
+
 	move.w	#Variables_SizeOf,d0
 	btst.l	#0,d0					; Variables space is word-sized?
 	beq		.doneSanitycheck
@@ -443,23 +446,23 @@ InitVariables:
 	section	Sfx, data_c
 	even
 SFX_BOUNCE:
-	incbin	"Resource/knap.raw"
+	incbin	"asset/knap.raw"
 SFX_BOUNCEMETAL:
-	incbin	"Resource/newtonhit.raw"
+	incbin	"asset/newtonhit.raw"
 SFX_BRICKDROP:
-	incbin	"Resource/stonedrop.raw"
+	incbin	"asset/stonedrop.raw"
 SFX_BRICKSMASH:
-	incbin	"Resource/tsip.raw"
+	incbin	"asset/tsip.raw"
 SFX_SHOT:
-	incbin	"Resource/shot1.raw"
+	incbin	"asset/shot1.raw"
 SFX_POWERUP:
-	incbin	"Resource/powerup3.raw"
+	incbin	"asset/powerup3.raw"
 SFX_EXPLODE:
-	incbin	"Resource/Exp55.raw"
+	incbin	"asset/Exp55.raw"
 SFX_SELECT:
-	incbin	"Resource/Select4.raw"
+	incbin	"asset/Select4.raw"
 FONT:
-	incbin	"Resource/Font/Pyrotechnics8.raw"
+	incbin	"asset/Font/Pyrotechnics8.raw"
 	even
 
 	section	Sprites, data_c
@@ -467,18 +470,18 @@ FONT:
 
 	section	Buttons, data_c			; Buttons in raw interleaved format
 BTN_ESC_SM:
-	incbin	'Resource/Buttons/ESC.bsh'
+	incbin	'asset/Buttons/ESC.bsh'
 BTN_F1:
-	incbin	'Resource/Buttons/F1.bsh'
+	incbin	'asset/Buttons/F1.bsh'
 BTN_F2:
-	incbin	'Resource/Buttons/F2.bsh'
+	incbin	'asset/Buttons/F2.bsh'
 BTN_F3:
-	incbin	'Resource/Buttons/F3.bsh'
+	incbin	'asset/Buttons/F3.bsh'
 BTN_F4:
-	incbin	'Resource/Buttons/F4.bsh'
+	incbin	'asset/Buttons/F4.bsh'
 BTN_F5_SM:
-	incbin	'Resource/Buttons/F5.bsh'
+	incbin	'asset/Buttons/F5.bsh'
 BTN_F6_SM:
-	incbin	'Resource/Buttons/F6.bsh'
+	incbin	'asset/Buttons/F6.bsh'
 BTN_F8_SM:
-	incbin	'Resource/Buttons/F8.bsh'
+	incbin	'asset/Buttons/F8.bsh'

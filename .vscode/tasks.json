@@ -33,23 +33,65 @@
 				"isDefault": true
 			},
 			"dependsOn": [
-				"Copy resources",
-				"Copy script and icon",
-				"Copy executable for exe2adf",
-				"Copy resources for exe2adf"
+				"Copy startup-sequence to output dir",
+				"Copy assets from staging to output dir"
 			]
 		},
 		{
-			"label": "Copy resources",
-			"type": "shell",
-			"command": "xcopy /y ${workspaceFolder}\\Resource\\ ${workspaceFolder}\\uae\\dh0\\Resource\\ /d /e",
-			"detail": "Copies all files (if newer) from Resources to the UAE disk."
+			"label": "Stage assets for 512kb chip",
+			"type": "process",
+			"command": "powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"${workspaceFolder}/script/Stage-Assets.ps1",
+				"-Variant",
+				"chip512kb"
+			],
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			}
 		},
 		{
-			"label": "Copy script and icon",
+			"label": "Stage assets for 2mb chip",
+			"type": "process",
+			"command": "powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"${workspaceFolder}/script/Stage-Assets.ps1",
+				"-Variant",
+				"chip2mb"
+			],
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			}
+		},
+		{
+			"label": "Copy startup-sequence to output dir",
+			"type": "shell",
+			"command": "xcopy ${workspaceFolder}\\script\\s\\ ${workspaceFolder}\\uae\\dh0\\s\\ /d /e /y",
+			"detail": "Copies start script and icon file."
+		},
+		{
+			"label": "Copy icon to output dir",
 			"type": "shell",
 			"command": "xcopy ${workspaceFolder}\\wb\\ ${workspaceFolder}\\uae\\dh0\\ /d /e",
 			"detail": "Copies start script and icon file."
+		},
+		{
+			"label": "Copy assets from staging to output dir",
+			"type": "shell",
+			"command": "xcopy ${workspaceFolder}\\asset\\ ${workspaceFolder}\\uae\\dh0\\asset\\ /d /e /y",
+			"detail": "Copies asset files that sits in staging area."
 		},
 		{
 			"label": "Copy executable for exe2adf",
@@ -58,36 +100,28 @@
 			"detail": "Copies executable for exe2adf"
 		},
 		{
-			"label": "Copy resources for exe2adf",
+			"label": "Copy assets for exe2adf",
 			"type": "shell",
-			"command": "xcopy ${workspaceFolder}\\uae\\dh0\\Resource\\ ${workspaceFolder}\\exe2adf\\Resource\\Resource\\ /d /e /i",
-			"detail": "Copies resources for exe2adf"
+			"command": "xcopy ${workspaceFolder}\\asset ${workspaceFolder}\\exe2adf\\asset\\ /d /e /i /y",
+			"detail": "Copies assets for exe2adf"
 		},
 		{
 			"label": "Create MeetBall ADF",
 			"type": "shell",
 			"command": "exe2adf",
 			"args": [
-				"-i${workspaceFolder}\\exe2adf\\MeetBall",
+				"-i${workspaceFolder}\\uae\\dh0\\MeetBall",
 				"-a'MeetBall.adf'",
 				"-l'MeetBall'",
 				"--add21k",
-				"-d${workspaceFolder}\\exe2adf\\Resource"
+				"-d${workspaceFolder}\\exe2adf"
 			],
-			"detail": "Creates MeetBall ADF file"
-		},
-		{
-			"label": "Create MeetBall ADF - NO MUSIC",
-			"type": "shell",
-			"command": "exe2adf",
-			"args": [
-				"-i${workspaceFolder}\\exe2adf\\MeetBall",
-				"-a'MeetBallNOMUSIC.adf'",
-				"-l'MeetBall'",
-				"--add21k",
-				"-d${workspaceFolder}\\exe2adf\\Resource"
-			],
-			"detail": "Creates MeetBall ADF file - the executable ignores music files"
+			"detail": "Creates MeetBall ADF file",
+			"dependsOn": [
+				"Copy assets for exe2adf",
+				"amigaassembly: build",
+				"Copy icon to output dir",
+			]
 		}
 	]
 }
