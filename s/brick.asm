@@ -779,10 +779,11 @@ CheckBrickHit:
 	bsr		PlaySample
 
 ; Add dirty row
+	bsr		GetRowColFromGameareaPtr
+
 	tst.l	CopperUpdatesCachePtr	; In the middle of drawing a GAMEAREA row?
 	beq		.noRedraw
 
-	bsr		GetRowColFromGameareaPtr
     cmp.b   AbandonedGameareaRow(a5),d1
 	bne		.noRedraw
 
