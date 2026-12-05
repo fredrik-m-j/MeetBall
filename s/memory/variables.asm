@@ -256,9 +256,6 @@ SortedNewHiScoreEntriesPtr:		so.b	HiscoreEntryStruct_SizeOf*4
 LogoBitmapbasePtr:				so.l	1
 LogoPtr:						so.l	1 ; Shares palette
 
-Bitmap1IffPtr:					so.l	1
-Bitmap1PalettePtr:				so.l	1
-Bitmap1DataPtr:					so.l	1
 Bitmap2IffPtr:					so.l	1
 Bitmap2PalettePtr:				so.l	1
 Bitmap2DataPtr:					so.l	1

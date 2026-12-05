@@ -134,16 +134,7 @@ START:
 	move.l	hAddress(a0),a0
 	move.l	a0,LogoBitmapbasePtr(a5)	; Save pointer to asset!
 	nop
-
-	lea		MENU_BKG_FILENAME,a0
-	moveq	#0,d0
-	moveq	#MEMF_CHIP,d1
-	jsr		agdLoadPackedAsset		; hAsset = amgLoadPackedAsset(*name[a0], memtype[d1])
-	tst.l	d0
-	bmi		.error
-	move.l	d0,Bitmap1IffPtr(a5)	; Save pointer to asset!
-	nop
-
+	
 	lea		GAME_BKG_FILENAME,a0
 	moveq	#0,d0
 	moveq	#MEMF_CHIP,d1
@@ -179,12 +170,6 @@ START:
 	nop
 
 ; Create a Bitmap Handle and work out dimensions
-	move.l	Bitmap1IffPtr(a5),a1
-	move.l	hAddress(a1),a1
-	jsr		agdGetBitmapDimensions
-	move.l	d0,Bitmap1DataPtr(a5)
-	nop
-
 	move.l	Bitmap2IffPtr(a5),a1
 	move.l	hAddress(a1),a1
 	jsr		agdGetBitmapDimensions
@@ -233,12 +218,6 @@ START:
 	nop
 
 ; Get the palette of the Bitmap
-	move.l	Bitmap1IffPtr(a5),a1
-	move.l	hAddress(a1),a1
-	jsr		agdGetBitmapPalette
-	move.l	d0,Bitmap1PalettePtr(a5)
-	nop
-
 	move.l	Bitmap2IffPtr(a5),a1
 	move.l	hAddress(a1),a1
 	jsr		agdGetBitmapPalette
@@ -255,6 +234,9 @@ START:
 	bmi		.error
 	move.l	d0,Mod1Ptr(a5)			; Save pointer to asset!
 	nop
+
+	; moveq	#MEMF_CHIP,d1			; Check CHIP constraints in d0. CHIP bss currently around: 49012 bytes
+	; CALLEXEC	AvailMem
 
 	lea		END_MUSIC_FILENAME,a0
 	moveq	#0,d0
@@ -361,8 +343,6 @@ START:
 
 ; Deallocate memory
 	move.l	LogoPtr(a5),a0
-	jsr		FreeMemoryForHandle
-	move.l	Bitmap1IffPtr(a5),a0
 	jsr		FreeMemoryForHandle
 	move.l	Bitmap2IffPtr(a5),a0
 	jsr		FreeMemoryForHandle
