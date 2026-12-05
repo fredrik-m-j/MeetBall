@@ -499,7 +499,6 @@ FillBoxBlit:
 
 ; Simple copyblit routine.
 ; In:	a0 = address to bob struct marking the area to be restored
-; In:	a6 = address to CUSTOM $dff000
 CopyRestoreFromBobPosToScreen:
 	moveq	#0,d0
 	moveq	#0,d1

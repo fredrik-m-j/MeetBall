@@ -231,7 +231,7 @@ PwrExtraPointsValue:			so.l	1
 PowerupFrameCount:				so.b	1
 ; Bullets
 BulletCount:            		so.b    1
-Bullet:							so.l	1
+BulletPtr:						so.l	1
 
 ; ------------------ Shop ------------------ 
 IsShopOpenForBusiness:			so.b	1
