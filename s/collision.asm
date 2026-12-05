@@ -335,7 +335,7 @@ CheckBulletCollision:
 	moveq		#BULLET_MAXSLOTS-1,d7
 	lea			AllBullets,a2
 .bulletLoop
-	move.l		(a2)+,Bullet(a5)
+	move.l		(a2)+,BulletPtr(a5)
 	beq.w		.nextBullet
 
 	move.w		ENEMY_Count(a5),d6
@@ -344,7 +344,7 @@ CheckBulletCollision:
 	subq.w		#1,d6
 	lea			ENEMY_Stack(a5),a4
 .enemyLoop
-	move.l		Bullet(a5),a0
+	move.l		BulletPtr(a5),a0
 	move.l		(a4)+,a1
 
     cmpi.w      #ENEMYSTATE_SPAWNED,hEnemyState(a1)
@@ -386,7 +386,7 @@ CheckBulletCollision:
     ; Check bullet to brick collision
 	moveq		#0,d0
 	moveq		#0,d1
-	move.l		Bullet(a5),a0
+	move.l		BulletPtr(a5),a0
 
 	; Calculate pixel samplepoint for Y
 	tst.w		hSprBobYCurrentSpeed(a0)
@@ -426,7 +426,7 @@ CheckBulletCollision:
 	lsr.w		#3,d0				; What GAMEAREA column?
 	add.l		d0,a3				; Byte found
 
-	tst.b		(a3)				; Collision?
+	tst.b		(a3)				; Bullet-brick collision?
 	beq.s		.checkBats
 
 	movem.l		a0/a2,-(sp)
@@ -444,7 +444,7 @@ CheckBulletCollision:
 
     ; Check bullet to bat collision (might need to redraw bat)
 .checkBats
-	move.l		Bullet(a5),a0		; Bullet in a0 now
+	move.l		BulletPtr(a5),a0	; Bullet in a0 now
 
 	tst.b		Player0Enabled(a5)
 	bmi			.bat1
