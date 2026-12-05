@@ -197,6 +197,7 @@ AllowUglyUpdate:				so.b	1	; Allow copperglitch
 Dummy2							so.b	1	; EVEN
 ;--- DUMMY
 
+; On certainty of frame overrun when updating brick COLOR00-words, these carry bare essentials to resume updates.
 AbandonedRowCopperPtr:			so.l	1
 AbandonedNextRasterline:		so.w	1
 AbandonedGameareaRowPtr:		so.l	1
