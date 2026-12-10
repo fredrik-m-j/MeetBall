@@ -175,14 +175,14 @@ CheckBallBoxCollision:
 
 ; TODO: consolidate point-to-circle collision code
 ; Checks for ball - suck area collision.
-; In:	a1 = adress to bat structure
+; In:	a1 = adress to sucker structure
 ; In:	a2 = adress to ball structure
 ; Out:	d1.b = Returns 0 if collision, -1 if not
 CheckBallSuckerCollision:
 	moveq		#-1,d1				; Assume collision
 
 	move.l		hSprBobTopLeftXPos(a2),d0
-	move.l		hSprBobTopLeftXPos(a1),d2	 ; Shop x,y coord-pairs
+	move.l		hSprBobTopLeftXPos(a1),d2	 ; Sucker x,y coord-pairs
 
 	lsr.w		#VC_POW,d0			; Translate Y to screen-coords
 	addq.w		#BALL_DIAMETER/2,d0	; add radius to get center

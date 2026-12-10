@@ -446,7 +446,7 @@ UpdateFrame:
 	subq.b	#1,BoreTick(a5)
 	bne.s	.blink
 
-	bsr		SpiceItUp
+	bsr		SpiceItUp				; Too boring
 .blink
 	bsr		TriggerUpdateBlinkBrick
 
