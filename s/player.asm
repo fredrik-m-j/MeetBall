@@ -530,8 +530,7 @@ CpuUpdates:
 CpuVerticalUpdate:
 	lea		AllBalls+hAllBallsBall0,a0
 	move.l	(a0),a0
-	move.w	hSprBobTopLeftYPos(a0),d0
-	lsr.w	#VC_POW,d0				; Translate to screen coords
+	move.w	A_Y(a0),d0
 
 	move.w	hSprBobHeight(a4),d1	; Try to catch at middle of bat
 	lsr.w	d1
@@ -574,8 +573,7 @@ CpuVerticalUpdate:
 CpuHorizontalUpdate:
 	lea		AllBalls+hAllBallsBall0,a0
 	move.l	(a0),a0
-	move.w	hSprBobTopLeftXPos(a0),d0
-	lsr.w	#VC_POW,d0				; Translate to screen coords
+	move.w	A_X(a0),d0
 
 	move.w	hSprBobWidth(a4),d1		; Try to catch at middle of bat
 	lsr.w	d1
@@ -653,6 +651,7 @@ UpdatePlayerVerticalPos:
 	bls		.setBottom
 .update
 	move.w	d0,hSprBobYCurrentSpeed(a4)
+	beq		.exit
 	add.w	d0,hSprBobTopLeftYPos(a4)
 	add.w	d0,hSprBobBottomRightYPos(a4)
 
@@ -680,37 +679,35 @@ UpdatePlayerVerticalPos:
 CheckVerticalPlayerMove:
 	movem.l	d2-d3/d7/a2,-(sp)
 
-	lsl.w	#VC_POW,d0				; Translate to virtual coords
 	lea		AllBalls+hAllBallsBall0,a1
 .ballLoop
 	move.l	(a1)+,d7				; Found ball?
 	beq		.exit
 	move.l	d7,a0
 
-	tst.l	hSprBobXCurrentSpeed(a0)	; Stationary?
-	bne		.ballLoop
-	cmpa.l	hPlayerBat(a0),a4		; ... on this bat?
+	tst.w	A_State(a0)				; Stationary?
+	bpl		.ballLoop
+	cmpa.l	A_OwnerPtr(a0),a4		; ... on this bat?
 	bne		.ballLoop
 
-	add.w	d0,hSprBobTopLeftYPos(a0)	; ... then follow this bat.
-	add.w	d0,hSprBobBottomRightYPos(a0)
+	add.w	d0,A_Y(a0)				; ... then follow this bat.
+	add.w	d0,B_Y_Bottom(a0)
 
 	; Ball getting sqashed? Check upper wall first.
-	
 	moveq	#0,d1
 	moveq	#0,d2
-	move.l	hSprBobTopLeftXPos(a0),d3	; Keep ball X & Y
+	move.w	A_Y(a0),d3				; Ball leaving right side of screen?
 	move.w	d3,d2
 	swap	d3
+	move.w	A_X(a0),d3
 	move.w	d3,d1
-	bpl		.xOk					; Ball leaving right side of screen?
+	bpl		.xOk
+
 	move.w	#0,d1
 	move.w	#0,d3
-.xOk
 
-	lsr.w	#VC_POW,d1				; To screen coord + GAMEAREA column
-	lsr.w	#VC_POW,d2				; To screen coord + GAMEAREA row
-	addq.w	#3,d1					; Middle ball X
+.xOk
+	addq.w	#BALL_DIAMETER/2,d1		; Middle ball X
 
 	lsr.w	#3,d1					; To GAMEAREA column
 	lsr.w	#3,d2					; To GAMEAREA row
@@ -728,16 +725,14 @@ CheckVerticalPlayerMove:
 	tst.b	(a2,d1.w)				; Collision?
 	beq		.checkLowerWall
 
-	move.w	#3*VC_FACTOR,d3			; For better looks - adjust Y
-	add.w	d3,hSprBobTopLeftYPos(a0)
-	add.w	d3,hSprBobBottomRightYPos(a0)
+	addq.w	#BALL_DIAMETER/2,A_Y(a0)	; For better looks - adjust Y
+	addq.w	#BALL_DIAMETER/2,B_Y_Bottom(a0)
 
 	bra		.moveBallX
 
 .checkLowerWall
 	swap	d3						; Restore Y
 	move.w	d3,d2
-	lsr.w	#VC_POW,d2				; To screen coord
 	addq.w	#BALL_DIAMETER,d2		; Bottom ball
 	lsr.w	#3,d2					; To GAMEAREA row
 
@@ -748,11 +743,10 @@ CheckVerticalPlayerMove:
 	move.l	(a2),a2					; Row found
 
 	tst.b	(a2,d1.l)				; Collision?
-	beq		.ballLoop
+	beq		.nextBall
 
-	move.w	#3*VC_FACTOR,d3			; For better looks - adjust Y
-	sub.w	d3,hSprBobTopLeftYPos(a0)
-	sub.w	d3,hSprBobBottomRightYPos(a0)
+	subq.w	#BALL_DIAMETER/2,A_Y(a0)	; For better looks - adjust Y
+	subq.w	#BALL_DIAMETER/2,B_Y_Bottom(a0)
 
 .moveBallX
 	cmpa.l	#Bat0,a4				; Set new ball X
@@ -762,10 +756,13 @@ CheckVerticalPlayerMove:
 .player1
 	move.w	#8,d3
 .moveBallAtLower
-	lsl.w	#VC_POW,d3				; Translate to virtual coords
-	move.w	d3,hSprBobTopLeftXPos(a0)
-	add.w	#BALL_DIAMETER*VC_FACTOR,d3
-	move.w	d3,hSprBobBottomRightXPos(a0)
+	move.w	d3,A_X(a0)
+	addq.w	#BALL_DIAMETER,d3
+	move.w	d3,B_X_Right(a0)
+
+.nextBall
+	move.l	a0,a2					; It was held on the bat - update sprite
+	bsr		MoveSprite
 
 	bra		.ballLoop
 .exit
@@ -789,6 +786,8 @@ UpdatePlayerHorizontalPos:
 	bra		.leftConfirmed
 
 .something
+	; Following btst.l are in range of .b
+	; m68k-lint-disable-next-line suspicious/partial-register-write
 	move.b	d3,d7
 	and.b	#$0f,d7
 
@@ -815,6 +814,7 @@ UpdatePlayerHorizontalPos:
 
 .update
 	move.w	d0,hSprBobXCurrentSpeed(a4)
+	beq		.exit
 	add.w	d0,hSprBobTopLeftXPos(a4)
 	add.w	d0,hSprBobBottomRightXPos(a4)
 
@@ -844,78 +844,80 @@ UpdatePlayerHorizontalPos:
 CheckHorizontalPlayerMove:
 	movem.l	d2-d3/d7/a2,-(sp)
 
-	lsl.w	#VC_POW,d0				; Translate to virtual coords
 	lea		AllBalls+hAllBallsBall0,a1
 .ballLoop
 	move.l	(a1)+,d7				; Found ball?
 	beq		.exit
 	move.l	d7,a0
 
-	tst.l	hSprBobXCurrentSpeed(a0)	; Stationary?
+	tst.w	A_State(a0)				; Stationary?
+	bpl		.ballLoop
+	cmpa.l	A_OwnerPtr(a0),a4		; ... on this bat?
 	bne		.ballLoop
-	cmpa.l	hPlayerBat(a0),a4		; ... on this bat?
-	bne		.ballLoop
 
-	add.w	d0,hSprBobTopLeftXPos(a0)	; ... then follow this bat.
-	add.w	d0,hSprBobBottomRightXPos(a0)
+	add.w	d0,A_X(a0)				; ... then follow this bat.
+	add.w	d0,B_X_Right(a0)
 
 
-	; Ball getting sqashed? Check left wall first.
+; TODO: !!!
+
+
+; 	; Ball getting sqashed? Check left wall first.
 	
-	moveq	#0,d1
-	moveq	#0,d2
-	move.l	hSprBobTopLeftXPos(a0),d3	; Keep ball X & Y
-	move.w	d3,d2
-	bpl		.yOk					; Ball leaving top of screen?
-	move.w	#0,d2
-	move.w	#0,d3
-.yOk
-	swap	d3
-	move.w	d3,d1
+; 	moveq	#0,d1
+; 	moveq	#0,d2
+; 	move.l	hSprBobTopLeftXPos(a0),d3	; Keep ball X & Y
+; 	move.w	d3,d2
+; 	bpl		.yOk					; Ball leaving top of screen?
+; 	move.w	#0,d2
+; 	move.w	#0,d3
+; .yOk
+; 	swap	d3
+; 	move.w	d3,d1
 
-	lsr.w	#VC_POW,d1				; To screen coord + GAMEAREA column
-	lsr.w	#VC_POW,d2				; To screen coord + GAMEAREA row
-	addq.w	#3,d2					; Middle ball Y
+; 	lsr.w	#VC_POW,d1				; To screen coord + GAMEAREA column
+; 	lsr.w	#VC_POW,d2				; To screen coord + GAMEAREA row
+; 	addq.w	#3,d2					; Middle ball Y
 
-	lsr.w	#3,d1					; To GAMEAREA column
-	lsr.w	#3,d2					; To GAMEAREA row
+; 	lsr.w	#3,d1					; To GAMEAREA column
+; 	lsr.w	#3,d2					; To GAMEAREA row
 
-	cmp.b	#$1f,d2					; Check upper bound
-	bls		.upperBoundOk
-	moveq	#$1f,d2
-.upperBoundOk
-	lea		GAMEAREA_ROW_LOOKUP,a2
-	add.b	d2,d2
-	add.b	d2,d2
-	add.l	d2,a2
-	move.l	(a2),a2					; Row found
+; 	cmp.b	#$1f,d2					; Check upper bound
+; 	bls		.upperBoundOk
+; 	moveq	#$1f,d2
+; .upperBoundOk
+; 	lea		GAMEAREA_ROW_LOOKUP,a2
+; 	add.b	d2,d2
+; 	add.b	d2,d2
+; 	add.l	d2,a2
+; 	move.l	(a2),a2					; Row found
 
-	add.l	d1,a2					; Byte found
+; 	add.l	d1,a2					; Byte found
 
-	tst.b	(a2)					; Collision?
-	beq		.checkRightWall
+; 	tst.b	(a2)					; Collision?
+; 	beq		.checkRightWall
 
-	move.w	#2*VC_FACTOR,d3			; For better looks - adjust X
-	add.w	d3,hSprBobTopLeftXPos(a0)
-	add.w	d3,hSprBobBottomRightXPos(a0)
+; 	move.w	#2*VC_FACTOR,d3			; For better looks - adjust X
+; 	add.w	d3,hSprBobTopLeftXPos(a0)
+; 	add.w	d3,hSprBobBottomRightXPos(a0)
 
-	bra		.moveBallY
+; 	bra		.moveBallY
 
-.checkRightWall
-	sub.l	d1,a2					; Still on same row
+; .checkRightWall
+; 	sub.l	d1,a2					; Still on same row
 
-	move.w	d3,d1					; Restore X
-	lsr.w	#VC_POW,d1				; To screen coord
-	addq.w	#BALL_DIAMETER,d1		; Right side of ball
-	lsr.w	#3,d1					; To GAMEAREA row
+; 	move.w	d3,d1					; Restore X
+; 	lsr.w	#VC_POW,d1				; To screen coord
+; 	addq.w	#BALL_DIAMETER,d1		; Right side of ball
+; 	lsr.w	#3,d1					; To GAMEAREA row
 
-	tst.b	(a2,d1.l)				; Collision?
-	beq		.ballLoop
+; 	tst.b	(a2,d1.l)				; Collision?
+; 	beq		.nextBall
 
 
-	move.w	#4*VC_FACTOR,d3			; For better looks - adjust X
-	sub.w	d3,hSprBobTopLeftXPos(a0)
-	sub.w	d3,hSprBobBottomRightXPos(a0)
+; 	move.w	#4*VC_FACTOR,d3			; For better looks - adjust X
+; 	sub.w	d3,hSprBobTopLeftXPos(a0)
+; 	sub.w	d3,hSprBobBottomRightXPos(a0)
 
 .moveBallY
 	cmpa.l	#Bat2,a4				; Set new ball Y
@@ -925,10 +927,13 @@ CheckHorizontalPlayerMove:
 .player3
 	move.w	#8,d3
 .moveBallAtUpper
-	lsl.w	#VC_POW,d3				; Translate to virtual coords
-	move.w	d3,hSprBobTopLeftYPos(a0)
-	add.w	#BALL_DIAMETER*VC_FACTOR,d3
-	move.w	d3,hSprBobBottomRightYPos(a0)
+	move.w	d3,A_Y(a0)
+	addq.w	#BALL_DIAMETER,d3
+	move.w	d3,B_Y_Bottom(a0)
+
+.nextBall
+	move.l	a0,a2					; It was held on the bat - update sprite
+	bsr		MoveSprite
 
 	bra		.ballLoop
 .exit
@@ -946,13 +951,14 @@ CheckBallRelease:
 	beq.s	.exit
 	move.l	d7,a0
 
-	tst.l	hSprBobXCurrentSpeed(a0)	; Stationary?
-	bne.s	.glueBallLoop
-	cmpa.l	hPlayerBat(a0),a4		; ... on this bat?
+	tst.w	A_State(a0)				; Stationary?
+	bpl.s	.glueBallLoop
+	cmpa.l	A_OwnerPtr(a0),a4		; ... on this bat?
 	bne.s	.glueBallLoop
 
-	move.w	hSprBobXSpeed(a0),hSprBobXCurrentSpeed(a0)	; ... then release it.
-	move.w	hSprBobYSpeed(a0),hSprBobYCurrentSpeed(a0)
+	move.l	A_X_Speed(a0),A_X_CurrentSpeed(a0)	; ... then release it.
+	move.l	A_Y_Speed(a0),A_Y_CurrentSpeed(a0)
+	move.w	#BALL_MOVING,A_State(a0)
 
 	st		Paused(a5)				; TODO: Any way to do this only once?
 
@@ -1157,40 +1163,40 @@ CheckPlayer0Spin:
 	cmpi.b	#JOY_NOTHING,d3
 	beq		.done
 
-	lsr.b	#2,d6
+	; lsl.w	#8,d6 -	stack-word-shift-eight
+	move.b	d6,-(sp)
+	move.w	(sp)+,d6
+	clr.b	d6
+
 	move.l	Player0AfterHitBall(a5),a0	; a0 is a ball that bounced off of Bat0
 
 ; Up	
 	btst.l	#JOY_UP_BIT,d3
 	bne		.down
 
-	move.w	hSprBobTopLeftXPos(a0),d2	; Spin ball upwards
-	lsr.w	#VC_POW,d2
+	move.w	A_X(a0),d2				; Spin ball upwards
 	addq.w	#BALL_DIAMETER/2,d2
-	move.w	hSprBobBottomRightYPos(a0),d3	; "Grab" ball from bottom
-	lsr.w	#VC_POW,d3
+	move.w	B_Y_Bottom(a0),d3		; "Grab" ball from bottom
 
-	sub.w	d6,hSprBobYCurrentSpeed(a0)
+	sub.l	d6,A_Y_CurrentSpeed(a0)
 	bmi		.ballUpJoyUp
-	sub.w	d6,hSprBobXCurrentSpeed(a0)
+	sub.l	d6,A_X_CurrentSpeed(a0)
 	bra		.saveLineCoords
 .ballUpJoyUp
-	add.w	d6,hSprBobXCurrentSpeed(a0)
+	add.l	d6,A_X_CurrentSpeed(a0)
 	bra		.saveLineCoords
 
 .down
-	move.w	hSprBobTopLeftXPos(a0),d2	; Spin ball downwards
-	lsr.w	#VC_POW,d2
+	move.w	A_X(a0),d2				; Spin ball downwards
 	addq.w	#BALL_DIAMETER/2,d2
-	move.w	hSprBobTopLeftYPos(a0),d3	; "Grab" ball from top
-	lsr.w	#VC_POW,d3
+	move.w	A_Y(a0),d3				; "Grab" ball from top
 
-	add.w	d6,hSprBobYCurrentSpeed(a0)
+	add.l	d6,A_Y_CurrentSpeed(a0)
 	bmi		.ballUpJoyDown
-	add.w	d6,hSprBobXCurrentSpeed(a0)
+	add.l	d6,A_X_CurrentSpeed(a0)
 	bra		.saveLineCoords
 .ballUpJoyDown
-	sub.w	d6,hSprBobXCurrentSpeed(a0)
+	sub.l	d6,A_X_CurrentSpeed(a0)
 
 .saveLineCoords
 	move.w	hSprBobTopLeftXPos(a4),d0	; Let "grabpoint" be middle of bat
@@ -1213,46 +1219,46 @@ CheckPlayer1Spin:
 	cmpi.b	#JOY_NOTHING,d3
 	beq		.done
 
-	lsr.b	#2,d6
+	; lsl.w	#8,d6 -	stack-word-shift-eight
+	move.b	d6,-(sp)
+	move.w	(sp)+,d6
+	clr.b	d6
+
 	move.l	Player1AfterHitBall(a5),a0	; a0 is a ball that bounced off of Bat1
 
 ; Up
 	btst.l	#JOY_UP_BIT,d3
 	bne		.down
 
-	move.w	hSprBobBottomRightXPos(a0),d2	; Spin ball upwards
-	lsr.w	#VC_POW,d2
+	move.w	B_X_Right(a0),d2		; Spin ball upwards
 	subq.w	#BALL_DIAMETER/2,d2
 	bpl		.validUpX				; Check for negative value
 	moveq	#0,d2
 .validUpX
-	move.w	hSprBobBottomRightYPos(a0),d3	; "Grab" ball from bottom
-	lsr.w	#VC_POW,d3
+	move.w	B_Y_Bottom(a0),d3		; "Grab" ball from bottom
 
-	sub.w	d6,hSprBobYCurrentSpeed(a0)
+	sub.l	d6,A_Y_CurrentSpeed(a0)
 	bmi		.ballUpJoyUp
-	add.w	d6,hSprBobXCurrentSpeed(a0)
+	add.l	d6,A_X_CurrentSpeed(a0)
 	bra		.saveLineCoords
 .ballUpJoyUp
-	sub.w	d6,hSprBobXCurrentSpeed(a0)
+	sub.l	d6,A_X_CurrentSpeed(a0)
 	bra		.saveLineCoords
 
 .down
-	move.w	hSprBobBottomRightXPos(a0),d2	; Spin ball downwards
-	lsr.w	#VC_POW,d2
+	move.w	B_X_Right(a0),d2		; Spin ball downwards
 	subq.w	#BALL_DIAMETER/2,d2
 	bpl		.validDownX				; Check for negative value
 	moveq	#0,d2
 .validDownX
-	move.w	hSprBobTopLeftYPos(a0),d3	; "Grab" ball from top
-	lsr.w	#VC_POW,d3
+	move.w	A_Y(a0),d3				; "Grab" ball from top
 
-	add.w	d6,hSprBobYCurrentSpeed(a0)
+	add.l	d6,A_Y_CurrentSpeed(a0)
 	bmi		.ballUpJoyDown
-	sub.w	d6,hSprBobXCurrentSpeed(a0)
+	sub.l	d6,A_X_CurrentSpeed(a0)
 	bra		.saveLineCoords
 .ballUpJoyDown
-	add.w	d6,hSprBobXCurrentSpeed(a0)
+	add.l	d6,A_X_CurrentSpeed(a0)
 
 .saveLineCoords
 	move.w	hSprBobBottomRightXPos(a4),d0	; Let "grabpoint" be middle of bat
@@ -1275,40 +1281,39 @@ CheckPlayer2Spin:
 	cmpi.b	#JOY_NOTHING,d3
 	beq		.done
 
-	lsr.b	#2,d6
+	move.b	d6,-(sp)
+	move.w	(sp)+,d6
+	clr.b	d6
+
 	move.l	Player2AfterHitBall(a5),a0	; a0 is a ball that bounced off of Bat2
 
 ; Left
 	btst.l	#JOY_LEFT_BIT,d3
 	bne		.right
 
-	move.w	hSprBobBottomRightXPos(a0),d2	; "Grab" ball from right side
-	lsr.w	#VC_POW,d2
-	move.w	hSprBobBottomRightYPos(a0),d3	; Spin ball leftwards
-	lsr.w	#VC_POW,d3
+	move.w	B_X_Right(a0),d2		; "Grab" ball from right side
+	move.w	B_Y_Bottom(a0),d3		; Spin ball leftwards
 	subq.w	#BALL_DIAMETER/2,d3
 
-	sub.w	d6,hSprBobXCurrentSpeed(a0)
+	sub.l	d6,A_X_CurrentSpeed(a0)
 	bmi		.ballLeftJoyLeft
-	sub.w	d6,hSprBobYCurrentSpeed(a0)
+	sub.l	d6,A_Y_CurrentSpeed(a0)
 	bra		.saveLineCoords
 .ballLeftJoyLeft
-	add.w	d6,hSprBobYCurrentSpeed(a0)
+	add.l	d6,A_Y_CurrentSpeed(a0)
 	bra		.saveLineCoords
 
 .right
-	move.w	hSprBobTopLeftXPos(a0),d2	; "Grab" ball from left side
-	lsr.w	#VC_POW,d2
-	move.w	hSprBobBottomRightYPos(a0),d3	; Spin ball rightwards
-	lsr.w	#VC_POW,d3
+	move.w	A_X(a0),d2				; "Grab" ball from left side
+	move.w	B_Y_Bottom(a0),d3		; Spin ball rightwards
 	subq.w	#BALL_DIAMETER/2,d3
 
-	add.w	d6,hSprBobXCurrentSpeed(a0)
+	add.l	d6,A_X_CurrentSpeed(a0)
 	bmi		.ballLeftJoyRight
-	add.w	d6,hSprBobYCurrentSpeed(a0)
+	add.l	d6,A_Y_CurrentSpeed(a0)
 	bra		.saveLineCoords
 .ballLeftJoyRight
-	sub.w	d6,hSprBobYCurrentSpeed(a0)
+	sub.l	d6,A_Y_CurrentSpeed(a0)
 
 .saveLineCoords
 	move.w	hSprBobWidth(a4),d0		; Let "grabpoint" be middle of bat
@@ -1331,46 +1336,45 @@ CheckPlayer3Spin:
 	cmpi.b	#JOY_NOTHING,d3
 	beq		.done
 
-	lsr.b	#2,d6
+	move.b	d6,-(sp)
+	move.w	(sp)+,d6
+	clr.b	d6
+
 	move.l	Player3AfterHitBall(a5),a0	; a0 is a ball that bounced off of Bat3
 
 ; Left
 	btst.l	#JOY_LEFT_BIT,d3
 	bne		.right
 
-	move.w	hSprBobBottomRightXPos(a0),d2	; "Grab" ball from right side
-	lsr.w	#VC_POW,d2
-	move.w	hSprBobBottomRightYPos(a0),d3	; Spin ball leftwards
-	lsr.w	#VC_POW,d3
+	move.w	B_X_Right(a0),d2		; "Grab" ball from right side
+	move.w	B_Y_Bottom(a0),d3		; Spin ball leftwards
 	subq.w	#BALL_DIAMETER/2,d3
 	bpl		.validLeftY				; Check for negative value
 	moveq	#0,d3
 .validLeftY
 
-	sub.w	d6,hSprBobXCurrentSpeed(a0)
+	sub.l	d6,A_X_CurrentSpeed(a0)
 	bmi		.ballLeftJoyLeft
-	add.w	d6,hSprBobYCurrentSpeed(a0)
+	add.l	d6,A_Y_CurrentSpeed(a0)
 	bra		.saveLineCoords
 .ballLeftJoyLeft
-	sub.w	d6,hSprBobYCurrentSpeed(a0)
+	sub.l	d6,A_Y_CurrentSpeed(a0)
 	bra		.saveLineCoords
 
 .right
-	move.w	hSprBobTopLeftXPos(a0),d2	; "Grab" ball from left side
-	lsr.w	#VC_POW,d2
-	move.w	hSprBobBottomRightYPos(a0),d3	; Spin ball rightwards
-	lsr.w	#VC_POW,d3
+	move.w	A_X(a0),d2				; "Grab" ball from left side
+	move.w	B_Y_Bottom(a0),d3		; Spin ball rightwards
 	subq.w	#BALL_DIAMETER/2,d3
 	bpl		.validRightY			; Check for negative value
 	moveq	#0,d3
 .validRightY
 	
-	add.w	d6,hSprBobXCurrentSpeed(a0)
+	add.l	d6,A_X_CurrentSpeed(a0)
 	bmi		.ballLeftJoyRight
-	sub.w	d6,hSprBobYCurrentSpeed(a0)
+	sub.l	d6,A_Y_CurrentSpeed(a0)
 	bra		.saveLineCoords
 .ballLeftJoyRight
-	add.w	d6,hSprBobYCurrentSpeed(a0)
+	add.l	d6,A_Y_CurrentSpeed(a0)
 
 .saveLineCoords
 	move.w	hSprBobWidth(a4),d0		; Let "grabpoint" be middle of bat

@@ -103,3 +103,95 @@ GameAreaRowCopper_SizeOf:		so.w	0
 	so.l	1						; Gfx data
 	so.l	1						; Mask
 ShopAnimMapStruct_SizeOf:		so.w	0
+
+
+; --- Actors ---
+	SETSO	0
+; Sprite metadata
+Spr_Handle          	so.l    1	; Address to sprite control words.       
+Spr_CopSpritePtr		so.l	1	; Address into copperlist
+Spr_Col1				so.w	1
+Spr_Col2				so.w	1
+Spr_Col3				so.w	1
+; Spr_DataR				so.l	1	; Address to raw pixel data
+; Spr_DataL				so.l	1	; -"-
+Sprstruct_Sizeof    	so.w    0
+
+	SETSO	0
+Bob_Gfx					so.l	1	; Address to chipmem
+Bob_Mask				so.l	1	; Address to chipmem
+Bob_Blitmasks			so.l	1
+Bob_X_LeftOffset		so.w	1
+Bob_X_RightOffset		so.w	1
+Bob_Y_TopOffset			so.w	1
+Bob_Y_BottomOffset		so.w	1
+Bob_SrcModulo			so.w	1
+Bob_DestModulo			so.w	1
+Bob_Blitsize			so.w	1
+Bobstruct_sizeof		so.w	0
+
+	SETSO	0
+A_Id					so.b	1
+A_Type					so.b	1
+A_Enabled				so.w	1
+A_State					so.w	1
+A_OwnerPtr				so.l	1	; Usually address to a bat
+A_X						so.w	1	; 16:16, fraction in lower word.
+A_X_fraction			so.w	1
+A_Y						so.w	1	; 16:16, fraction in lower word.
+A_Y_fraction			so.w	1
+A_Width					so.w	1
+A_Height   		       	so.w    1
+; A_HBWidth				so.w	1
+; A_HBHeight			so.w	1
+; A_XOffset				so.w	1
+; A_YOffset				so.w	1
+; A_HB_X				so.w	1	; 16:16, fraction in lower word.
+; A_HB_X_fraction		so.w	1
+; A_HB_Y				so.w	1	; 16:16, fraction in lower word.
+; A_HB_Y_fraction		so.w	1
+; A_HB_XOffset			so.w	1
+; A_HB_YOffset			so.w	1
+; A_FlipSprXShift			so.w	1	; Amount of pixels to shift for correct X pos.
+; A_FlipHBXShift			so.w	1	; -"-
+A_X_Speed				so.l	1	; 16:16, fraction in lower word.
+A_Y_Speed				so.l	1
+A_X_CurrentSpeed 		so.w	1	; 16:16
+A_X_CurrentSpeedFrac	so.w	1	
+A_Y_CurrentSpeed 		so.w	1
+A_Y_CurrentSpeedFrac	so.w	1
+
+A_AnimMap				so.l	1
+A_Index					so.b	1	; Offset into animation map. -1 = ANIMATION OFF
+A_LastIndex				so.b	1
+Actorstruct_sizeof		so.w	0
+
+	SETSO	0
+; Ball
+B_Actor					so.b	Actorstruct_sizeof
+B_Spr					so.b	Sprstruct_Sizeof
+B_X_Right				so.w	1	; 16:16, fraction in lower word.
+B_X_RightFraction		so.w	1
+B_Y_Bottom				so.w	1	; 16:16, fraction in lower word.
+B_Y_BottomFraction		so.w	1
+B_Effects				so.w	1
+;P_Fadestruct			so.b	Fadestruct_Sizeof
+;LP_Moved					so.b	Tostruct_sizeof
+Ballstruct_Sizeof		so.w    0
+
+	SETSO	0
+; Powerup
+Pow_Actor				so.b	Actorstruct_sizeof
+Pow_Spr					so.b	Sprstruct_Sizeof
+Pow_SpriteAnimMap		so.l	1
+Pow_Index				so.b	1	; Offset into animation map. -1 = ANIMATION OFF
+Pow_LastIndex			so.b	1	
+Pow_RoutinePtr			so.l	1
+Powerupstruct_Sizeof	so.w    0
+
+	SETSO	0
+Bullet_Actor			so.b	Actorstruct_sizeof
+Bullet_Bob				so.b	Bobstruct_sizeof
+Bullet_X_Right			so.w	1
+Bullet_Y_Bottom			so.w	1
+Bulletstruct_Sizeof		so.w	0

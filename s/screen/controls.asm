@@ -13,7 +13,6 @@ InitControlscreen:
 
 	jsr		ResetPlayers
 	bsr		ResetBalls
-	move.l	#Spr_Ball0,Ball0
 	bsr		MoveBall0ToOwner
 
 	bsr		ClearBackscreen
@@ -49,8 +48,8 @@ ShowControlscreen:
 	bsr		CheckBallspeedKey
 	bsr		CheckBallspeedIncreaseKey
 
-	lea		Ball0,a2
-	jsr		MoveBallSprite
+	lea		Ball0(a5),a2
+	jsr		MoveSprite
 	bsr		MenuPlayerUpdates
 	bsr		CheckFirebuttons
 	tst.b	d0						; Start game?
@@ -1047,10 +1046,10 @@ MenuPlayerUpdates:
 
 ; In:	a1 = address to bat to enable in menu.
 EnableMenuBat:
-	lea		Ball0,a0
+	lea		Ball0(a5),a0
 	bsr		SetBallColor
 
-	move.l	a1,hPlayerBat(a0)
+	move.l	a1,A_OwnerPtr(a0)
 	rts
 
 ; Assign ball to a bat that is enabled or disarm ball sprite.

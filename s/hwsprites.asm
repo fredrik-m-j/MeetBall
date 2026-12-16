@@ -138,83 +138,34 @@ AppendDisarmedSprites:
 
 ; In:	a2 = sprite handle
 DoSpriteAnim:
-	tst.b	hIndex(a2)				; Anything to animate?
+	tst.b	A_Index(a2)				; Anything to animate?
 	bmi.s	.exit
 
 	moveq	#0,d0
-	move.b	hIndex(a2),d0
+	move.b	A_Index(a2),d0
 	add.b	d0,d0					; Look up sprite struct
 	add.b	d0,d0
-	move.l	hSpriteAnimMap(a2),a0
+	move.l	A_AnimMap(a2),a0
 	add.l	d0,a0
 
-	move.l	(a0),hAddress(a2)
+	move.l	(a0),Actorstruct_sizeof+Spr_Handle(a2)	; Same offset to reach spritestruct by convention
 
-	move.l	hSpritePtr(a2),a1
+	move.l	Actorstruct_sizeof+Spr_CopSpritePtr(a2),a1	; Same offset to reach spritestruct by convention
 
 	move.l	(a0),d1
 	move.w	d1,(a1)					; New sprite pointers
 	swap	d1
 	move.w	d1,4(a1)
 
-	move.b	hIndex(a2),d0
-	cmp.b	hLastIndex(a2),d0		; Reset anim?
+	move.b	A_Index(a2),d0
+	cmp.b	A_LastIndex(a2),d0		; Reset anim?
 	bne.s	.incAnim
 
-	st		d0						; Reset to 0
+	st		d0						; Resets to 0 below
 
 .incAnim
 	addq.b	#1,d0
-	move.b	d0,hIndex(a2)
-.exit
-	rts
-
-
-; In:	a2 = sprite handle
-MoveBallSprite:
-; Calculate X position
-	move.l	hSprBobTopLeftXPos(a2),d1	; X & Y coordinates
-
-	; Suspicious - but it works
-	lsr.l	#VC_POW,d1				; Convert X and Y virtual coords to screen-coords
-	move.w	d1,d2
-	swap	d1
-
-	move.l	hAddress(a2),a0			; Point to the sprite in CHIP ram
-
-	addi.w	#DISP_XSTRT-1,d1		; Translate to sprite coordinate using offset
-	btst	#0,d1					; bit basso della coordinata X azzerato?
-	beq.s	.clearHStartControlBit
-	bset.b	#0,hControlBits(a0)		; Settiamo il bit basso di HSTART
-	bra.s	.setHSTART
-
-.clearHStartControlBit
-	bclr.b	#0,hControlBits(a0)		; Azzeriamo il bit basso di HSTART
-.setHSTART
-	lsr.w	#1,d1					; SHIFTIAMO, ossia spostiamo di 1 bit a destra
-									; il valore di HSTART, per "trasformarlo" nel
-									; valore fa porre nel byte HSTART, senza cioe'
-									; il bit basso.
-	move.b	d1,hHStart(a0)			; Set HSTART
-
-; Calculate Y position
-	addi.w	#DISP_YSTRT,d2			; Translate to sprite coordinate using offset
-	move.b	d2,hVStart(a0)			; Set VSTART
-	btst	#8,d2
-	beq.s	.clearVStartControlBit
-	bset.b	#2,hControlBits(a0)
-	bra.s	.checkVStop
-.clearVStartControlBit
-	bclr.b	#2,hControlBits(a0)
-.checkVStop
-	addq.w	#BALL_DIAMETER,d2
-	move.b	d2,hVStop(a0)			; Set VSTOP
-	btst	#8,d2
-	beq.s	.clearVStopControlBit
-	bset.b	#1,hControlBits(a0)
-	bra.s	.exit
-.clearVStopControlBit
-	bclr.b	#1,hControlBits(a0)
+	move.b	d0,A_Index(a2)
 .exit
 	rts
 
@@ -222,13 +173,11 @@ MoveBallSprite:
 ; In:	a2 = sprite handle
 MoveSprite:
 ; Calculate X position
-	moveq	#0,d0
+	move.w	A_Height(a2),d0
+	move.w	A_X(a2),d1
+	move.w	A_Y(a2),d2
 
-	move.w	hSprBobHeight(a2),d0	; Grab height and x,y coordinates
-	move.w	hSprBobTopLeftXPos(a2),d1
-	move.w	hSprBobTopLeftYPos(a2),d2
-
-	move.l	hAddress(a2),a0			; Point to the sprite in CHIP ram
+	move.l	B_Spr+Spr_Handle(a2),a0	; Point to the sprite in CHIP ram
 
 	addi.w	#DISP_XSTRT-1,d1		; Translate to sprite coordinate using offset
 	btst	#0,d1					; bit basso della coordinata X azzerato?

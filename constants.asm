@@ -6,8 +6,8 @@ ENABLE_SANITYCHECK
 ; ENABLE_DEBUGLEVEL		        ; Load specific level
 ; ENABLE_DEBUG_BRICKDROP	    ; Short time between brickdrops
 ; ENABLE_DEBUG_BALL			    ; Repeated insanoballz - check for escaping balls
-; ENABLE_DEBUG_ENEMYCOLLISION	; Repeated ballrelease against target enemy
-; ENABLE_DEBUG_BOUNCE_REPT	    ; Repeated ballrelease against target area
+; ENABLE_DEBUG_ENEMYCOLLISION	; Repeated ballrelease against target enemy	; broken
+; ENABLE_DEBUG_BOUNCE_REPT	    ; Repeated ballrelease against target area	; broken
 ; ENABLE_DEBUG_INSANO			; Activate insanoballz
 ; ENABLE_DEBUG_PLAYERS		    ; Bat0 human. Bat1-3 CPU
 ; ENABLE_DEBUG_GLUE			    ; Release ball at glue bat
@@ -131,6 +131,12 @@ INSANOSTATE_PHAZE101OUT			=	3
 
 LASTPOWERUPINDEX				=	8
 
+; Actor states
+BALL_MOVING						=	0
+BALL_HELD						=	-1	; Held by bat or something 
+BULLET_MOVING					=	0
+BULLET_OFF						=	-1
+
 ; ------------------ Screen ------------------ 
 ; Fades
 FADE_MUSICSTEPS					=	127
@@ -232,7 +238,6 @@ DEFAULT_INSANODROPS				=	12
 INSANOTICKS						=	18
 
 BULLET_MAXSLOTS					=	12
-BULLET_STRUCTSIZE				=	70	; bytes
 
 ; ------------------ Shop ------------------ 
 SHOP_TEXTHEIGHT					=	RL_SIZE*7*4
@@ -265,11 +270,12 @@ ANTIBOREDOM_SEC					=	8	; Seconds until something should happen on the GAMEAREA
 BALL_DIAMETER					=	7
 VC_FACTOR						=	64	; Virtual coordinates have 2^6 times resolution
 VC_POW							=	6	; Exponent/power (base = 2), giving 2^6 times resolution
+SPEED_FACTOR					=	6	; for increasing ballspeeds 16:16
 
 BALL_BLITSIZE					=	(64*7*4)+2	; hBobBlitSize
 BALL_MODULO						=	RL_SIZE-4
 
-MIN_BALLSPEED					=	8
+MIN_BALLSPEED					=	$2000
 DEFAULT_BALLSPEED				=	50
 USERMAX_BALLSPEED				=	84
 
@@ -280,7 +286,8 @@ MAX_RAMPUP						=	255
 BALLEFFECTBIT_BREACH			=	1
 
 ; Buggy collision detection above this speed
-BALL_MAXSPEED					=	2*VC_FACTOR
+; BALL_MAXSPEED					=	2*VC_FACTOR
+BALL_MAXSPEED					=	2
 
 ; ------------------ Brick ------------------ 
 GAMEAREA_ROWS					=	32	; Number of visible GAMEAREA rows
@@ -321,3 +328,5 @@ JOY2_FIRE0						=	$FB	; %1111 1011 - SELECT=0
 JOY2_FIRE0_BIT					=	2
 JOY3_FIRE0						=	$FE	; %1111 1110 - BUSY=0
 JOY3_FIRE0_BIT					=	0
+
+ACTORTYPE_BALL					=	1

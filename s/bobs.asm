@@ -146,13 +146,14 @@ DrawBobs:
 
 	move.l	GAMESCREEN_BackPtr(a5),a4
 	moveq	#BULLET_MAXSLOTS-1,d7
-	lea		AllBullets,a0
+	lea		Bulletstructs(a5),a3
+	lea		-Bulletstruct_Sizeof(a3),a3
 .bulletLoop					; TODO: consider using free bob stack
-	move.l	(a0)+,d0
-	beq.s	.nextBulletSlot
+	lea		Bulletstruct_Sizeof(a3),a3
+	tst.w	A_State(a3)
+	bmi.s	.nextBulletSlot
 
-	move.l	d0,a3
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 .nextBulletSlot
 	dbf		d7,.bulletLoop
 
@@ -206,8 +207,8 @@ DrawBobs:
 .ballLoop
 	move.l	(a3)+,a2
 
-	tst.l	hSprBobXCurrentSpeed(a2)	; Ball stationary/glued?
-	beq		.doneBall
+	tst.l	A_State(a2)				; Ball held?
+	bmi		.doneBall
 
 	tst.l	hSprBobXCurrentSpeed(a1)	; Enemy stationary?
 	beq		.checkSucker
@@ -534,6 +535,44 @@ CopyRestoreFromBobPosToScreen:
 .outOfBounds
 	rts
 
+; Simple copyblit routine.
+; In:	a0 = address to bob struct marking the area to be restored
+CopyRestoreFromBobPosToScreenNEW:
+	moveq	#0,d0
+	moveq	#0,d1
+
+	move.w	A_X(a0),d1
+	; Using Actorstruct_sizeof to reach bobstruct (convention)
+	sub.w	Actorstruct_sizeof+Bob_X_LeftOffset(a0),d1
+	bmi.s	.outOfBounds			; Prevent bad blits
+	lsr.w	#3,d1					; In which bitplane byte is this X position?
+
+	move.w	A_Y(a0),d0
+	sub.w	Actorstruct_sizeof+Bob_Y_TopOffset(a0),d0
+	mulu.w	#(RL_SIZE*4),d0
+
+	add.l	d0,d1					; Offset into gfx is now calculated
+
+	move.l	GAMESCREEN_BackPtr(a5),d0
+	add.l	d1,d0					; Add offset to get blit Source
+
+	add.l	GAMESCREEN_Ptr(a5),d1	; Add offset to get blit Destination
+
+	WAITBLIT
+
+	move.l	#$09f00000,BLTCON0(a6)
+	move.l 	#DEFAULT_MASK,BLTAFWM(a6)
+	move.l	d0,BLTAPTH(a6)
+	move.l	d1,BLTDPTH(a6)
+
+	move.w	Actorstruct_sizeof+Bob_DestModulo(a0),d0
+	move.w	d0,BLTAMOD(a6)			; Using screen modulo for Source/Destination
+	move.w	d0,BLTDMOD(a6)
+	move.w 	Actorstruct_sizeof+Bob_Blitsize(a0),BLTSIZE(a6)
+	
+.outOfBounds
+	rts
+
 
 ; Cookie-cut blit routine.
 ; In:	a2 = address to blit Destination
@@ -609,6 +648,60 @@ BltConLookUp:
 	dc.l	$dfcad000
 	dc.l	$efcae000
 	dc.l	$ffcaf000
+
+; Cookie-cut blit routine.
+; In:	a2 = address to blit Destination
+; In:	a3 = address to actor-bob struct to be blitted
+; In:	a4 = address to background
+; In:	a6 = address to CUSTOM $dff000
+CookieBlitToScreenNEW:
+	moveq	#0,d0
+	moveq	#0,d1
+
+	move.w	A_X(a3),d0
+	; Using Actorstruct_sizeof to reach bobstruct (convention)
+	sub.w	Actorstruct_sizeof+Bob_X_LeftOffset(a3),d0
+	bmi.s	.outOfBounds			; Prevent bad blits
+
+	move.w	d0,d1					; Calculate SHIFT for A and B
+	and.w	#$000F,d1				; Get remainder for X position
+	add.w	d1,d1
+	add.w	d1,d1
+	lea		(BltConLookUp,pc,d1),a1
+
+	lsr.w	#3,d0					; In which bitplane byte is this X position?
+
+	move.w	A_Y(a3),d1
+	sub.w	Actorstruct_sizeof+Bob_Y_TopOffset(a3),d1
+	mulu.w	#(RL_SIZE*4),d1
+
+	add.w	d0,d1					; Add calculated byte (x pos) to get offset
+
+	move.l	a4,d0					; Background gfx
+	add.l	d1,d0
+
+	add.l	a2,d1					; Destination
+
+	WAITBLIT
+
+	move.l	(a1),BLTCON0(a6)
+	move.l 	Actorstruct_sizeof+Bob_Blitmasks(a3),BLTAFWM(a6)
+	move.l	Actorstruct_sizeof+Bob_Mask(a3),BLTAPTH(a6)
+	move.l	Actorstruct_sizeof+Bob_Gfx(a3),BLTBPTH(a6)
+	move.l	d0,BLTCPTH(a6)
+	move.l	d1,BLTDPTH(a6)
+
+	move.w	Actorstruct_sizeof+Bob_SrcModulo(a3),d0
+	move.w	Actorstruct_sizeof+Bob_DestModulo(a3),d1
+	move.w	d0,BLTAMOD(a6)
+	move.w	d0,BLTBMOD(a6)
+	move.w	d1,BLTCMOD(a6)
+	move.w	d1,BLTDMOD(a6)
+
+	move.w 	Actorstruct_sizeof+Bob_Blitsize(a3),BLTSIZE(a6)
+
+.outOfBounds
+	rts
 
 ; Cookie-cut blit routine for brick gfx.
 ; In:	d0.l = BLTCON0 and BLTCON1

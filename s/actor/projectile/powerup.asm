@@ -1,40 +1,39 @@
 ; TODO: Create sprite system
 InitPowerup:
-	; Override/set sprite colors - Sprite 6-7
-	lea		CUSTOM+COLOR29,a0 
-	move.l	#$05110933,(a0)+
-	move.w	#$d88,(a0)
-
-	lea		Powerup,a0
-	move.l	Copper_SPR7PTL(a5),hSpritePtr(a0)
+	lea		Powerup(a5),a0
+	move.l	Copper_SPR7PTL(a5),Pow_Spr+Spr_CopSpritePtr(a0)
+	move.l	#PowerupMap,A_AnimMap(a0)
+	st		A_Index(a0)
+	move.b	#LASTPOWERUPINDEX,A_LastIndex(a0)
+	clr.l	Pow_RoutinePtr(a0)
 
 	rts
 
 
 PowerupUpdates:
-	tst.l	Powerup
+	tst.l	Powerup+Pow_Spr+Spr_Handle(a5)
 	beq		.exit
 	
-	lea		Powerup,a2
+	lea		Powerup(a5),a2
 
 ; movePowerupX
-	move.w	hSprBobXCurrentSpeed(a2),d0
+	move.w	A_X_CurrentSpeed(a2),d0
 	beq		.movePowerupY
-	add.w	d0,hSprBobTopLeftXPos(a2)
+	add.w	d0,A_X(a2)
 	bra		.checkBounds
 .movePowerupY
-	move.w	hSprBobYCurrentSpeed(a2),d0
-	add.w	d0,hSprBobTopLeftYPos(a2)
+	move.w	A_Y_CurrentSpeed(a2),d0
+	add.w	d0,A_Y(a2)
 
 .checkBounds
-	move.w	hSprBobTopLeftXPos(a2),d0	; Powerup moved out of gamearea?
+	move.w	A_X(a2),d0				; Powerup moved out of gamearea?
 	cmpi.w	#-15,d0
 	ble		.powerupOutOfBounds
 	
 	cmpi.w	#DISP_WIDTH,d0
 	bgt		.powerupOutOfBounds
 
-	move.w	hSprBobTopLeftYPos(a2),d0
+	move.w	A_Y(a2),d0
 	cmpi.w	#-7,d0
 	ble		.powerupOutOfBounds
 
@@ -63,7 +62,7 @@ PowerupUpdates:
 ; In:   a2 = address to ball structure
 ; In:	a3 = pointer to brick in GAMEAREA
 CheckAddPowerup:
-	tst.l	Powerup
+	tst.l	Powerup+Pow_Spr+Spr_Handle(a5)
 	bne		.fastExit
 	tst.b	InsanoState(a5)
 	bpl		.fastExit
@@ -127,33 +126,32 @@ CheckAddPowerup:
 	bsr		SetInsanoballzPowerupSprite
 
 .createPowerup
-	lea		Powerup,a1
-	move.l	d2,hPowerupRoutine(a1)
-	move.l  #Spr_Powerup0,hAddress(a1)	; Display it
-	clr.b	hIndex(a1)
-
+	lea		Powerup(a5),a1
+	move.l	d2,Pow_RoutinePtr(a1)
 	bsr		GetCoordsFromGameareaPtr
-	move.w  d0,hSprBobTopLeftXPos(a1)
-	move.w  d1,hSprBobTopLeftYPos(a1)
+	move.w	d0,A_X(a1)				; Prepare for display
+	move.w	d1,A_Y(a1)
+	clr.b	A_Index(a1)				; Start animating from frame 0
+	move.l  #Spr_Powerup0,Pow_Spr+Spr_Handle(a1)
 
-	move.l	hPlayerBat(a2),d0
+	move.l	A_OwnerPtr(a2),d0
 
 	cmp.l	#Bat0,d0
 	bne.s	.bat1
-	move.w  #1,hSprBobXCurrentSpeed(a1)
+	move.w	#1,A_X_CurrentSpeed(a1)
 	bra.s	.exit
 .bat1
 	cmp.l	#Bat1,d0
 	bne.s	.bat2
-	move.w  #-1,hSprBobXCurrentSpeed(a1)
+	move.w	#-1,A_X_CurrentSpeed(a1)
 	bra.s	.exit
 .bat2
 	cmp.l	#Bat2,d0
 	bne.s	.bat3
-	move.w  #1,hSprBobYCurrentSpeed(a1)
+	move.w	#1,A_Y_CurrentSpeed(a1)
 	bra.s	.exit
 .bat3
-	move.w  #-1,hSprBobYCurrentSpeed(a1)
+	move.w	#-1,A_Y_CurrentSpeed(a1)
 .exit
 	move.l	(sp)+,d2
 .fastExit
@@ -161,14 +159,17 @@ CheckAddPowerup:
 
 
 ClearPowerup:
-	lea		Powerup,a0
-	tst.l	(a0)
+	lea		Powerup(a5),a0
+	tst.l	Pow_Spr+Spr_Handle(a0)
 	beq.s	.exit
 	
-	clr.l	hSprBobXCurrentSpeed(a0)	; Clear X.w and Y.w speeds
-	move.l	hAddress(a0),a0
+	clr.l	A_X_CurrentSpeed(a0)
+	clr.l	A_Y_CurrentSpeed(a0)
+
+	st		A_Index(a0)				; Animation OFF
+	move.l	Pow_Spr+Spr_Handle(a0),a0
 	clr.l	(a0)					; Disarm sprite
-	clr.l	Powerup					; Remove sprite
+	clr.l	Powerup+Pow_Spr+Spr_Handle(a5)	; Remove sprite
 .exit
 	rts
 
@@ -186,7 +187,7 @@ ClearActivePowerupEffects:
 CollectPowerup:
 	move.l	a2,-(sp)
 
-	move.l	hPowerupRoutine(a0),a2
+	move.l	Pow_RoutinePtr(a0),a2
 	jsr		(a2)
 	bsr		ClearPowerup
 	
@@ -200,24 +201,24 @@ CollectPowerup:
 PwrStartMultiball:
 	movem.l	a2-a5,-(sp)
 
-	lea		Ball0,a3
-	lea		Ball1,a4
-	lea		Ball2,a5
+	lea		Ball0(a5),a3
+	lea		Ball1(a5),a4
+	lea		Ball2(a5),a5
 
 	move.l	hPlayerScore(a1),a2		; Update score
 	addq.l	#5,(a2)
 
-	move.l	a1,hPlayerBat(a3)		; Set ballowner
-	move.l	a1,hPlayerBat(a4)
-	move.l	a1,hPlayerBat(a5)
+	move.l	a1,A_OwnerPtr(a3)		; Set ballowner
+	move.l	a1,A_OwnerPtr(a4)
+	move.l	a1,A_OwnerPtr(a5)
 
-	move.l	hAddress(a3),a0			; Find active ball
+	move.l	B_Spr+Spr_Handle(a3),a0	; Find active ball
 	tst.l	(a0)					; ... by checking if current sprite is enabled
 	beq.s	.ball1
 	move.l	a3,a0
 	bra.s	.releaseBalls
 .ball1
-	move.l	hAddress(a4),a0
+	move.l	B_Spr+Spr_Handle(a4),a0
 	tst.l	(a0)
 	beq.s	.ball2
 	move.l	a4,a0
@@ -233,38 +234,53 @@ PwrStartMultiball:
 	move.l	a4,hAllBallsBall1(a2)
 	move.l	a5,hAllBallsBall2(a2)
 
-	move.l	hSprBobTopLeftXPos(a0),d1	; Copy Top X,Y position of active ball
-	move.l	d1,hSprBobTopLeftXPos(a3)
-	move.l	d1,hSprBobTopLeftXPos(a4)
-	move.l	d1,hSprBobTopLeftXPos(a5)
-	move.l	hSprBobBottomRightXPos(a0),d1	; Copy Bottom X,Y position
-	move.l	d1,hSprBobBottomRightXPos(a3)
-	move.l	d1,hSprBobBottomRightXPos(a4)
-	move.l	d1,hSprBobBottomRightXPos(a5)
+	move.l	A_X(a0),d1				; Copy Top X position of active ball
+	move.l	d1,A_X(a3)
+	move.l	d1,A_X(a4)
+	move.l	d1,A_X(a5)
+	move.l	A_Y(a0),d1				; Copy Top Y position of active ball
+	move.l	d1,A_Y(a3)
+	move.l	d1,A_Y(a4)
+	move.l	d1,A_Y(a5)
+
+	move.l	B_X_Right(a0),d1		; Copy Bottom X position
+	move.l	d1,B_X_Right(a3)
+	move.l	d1,B_X_Right(a4)
+	move.l	d1,B_X_Right(a5)
+	move.l	B_Y_Bottom(a0),d1		; Copy Bottom Y position
+	move.l	d1,B_Y_Bottom(a3)
+	move.l	d1,B_Y_Bottom(a4)
+	move.l	d1,B_Y_Bottom(a5)
 
 	; Punish any glue-playing bastard and release ball sitting on bat
-	move.w	hSprBobXSpeed(a0),hSprBobXCurrentSpeed(a0)	; TODO: verify that .l works
-	move.w	hSprBobYSpeed(a0),hSprBobYCurrentSpeed(a0)	; TODO: verify that .l works
+	move.l	A_X_Speed(a0),A_X_CurrentSpeed(a0)
+	move.l	A_Y_Speed(a0),A_Y_CurrentSpeed(a0)
 
-	move.w	hSprBobXCurrentSpeed(a0),d1	; Set other speeds
-	move.w	d1,hSprBobXCurrentSpeed(a3)	; ... but copy the speed from active ball to ball0
-	move.w	d1,hSprBobXSpeed(a3)
-	move.w	d1,hSprBobXCurrentSpeed(a4)
-	move.w	d1,hSprBobXSpeed(a4)
-	neg.w	d1
-	move.w	d1,hSprBobXCurrentSpeed(a5)
-	move.w	d1,hSprBobXSpeed(a5)
+	move.l	A_X_CurrentSpeed(a0),d0	; Set other speeds
+	move.l	d0,A_X_CurrentSpeed(a3)	; ... but copy the speed from active ball to ball0
+	move.l	d0,A_X_Speed(a3)
+	move.l	A_Y_CurrentSpeed(a0),d1
+	move.l	d1,A_Y_CurrentSpeed(a3)
+	move.l	d1,A_Y_Speed(a3)
 
-	move.w	hSprBobYCurrentSpeed(a0),d1
-	move.w	d1,hSprBobYCurrentSpeed(a3)
-	move.w	d1,hSprBobYSpeed(a3)
-	move.w	d1,hSprBobYCurrentSpeed(a5)
-	move.w	d1,hSprBobYSpeed(a5)
-	neg.w	d1
-	move.w	d1,hSprBobYCurrentSpeed(a4)
-	move.w	d1,hSprBobYSpeed(a4)
+	neg.l	d0
+	move.l	d0,A_X_CurrentSpeed(a4)
+	move.l	d0,A_X_Speed(a4)
+	move.l	d1,A_Y_CurrentSpeed(a4)
+	move.l	d1,A_Y_Speed(a4)
+
+	neg.l	d0
+	neg.l	d1
+	move.l	d0,A_X_CurrentSpeed(a5)
+	move.l	d0,A_X_Speed(a5)
+	move.l	d1,A_Y_CurrentSpeed(a5)
+	move.l	d1,A_Y_Speed(a5)
 
 	bsr		Set3BallColor
+
+	clr.w	A_State(a3)				; #BALL_MOVING
+	clr.w	A_State(a4)				; #BALL_MOVING
+	clr.w	A_State(a5)				; #BALL_MOVING
 
 	movem.l	(sp)+,a2-a5
 	rts
@@ -288,11 +304,11 @@ PwrStartBreachball:
 	beq.s	.exit
 
 	move.l	d1,a3
-	clr.b	hIndex(a3)				; Turn animation ON
+	clr.b	A_Index(a3)				; Turn animation ON
 
-	move.w	hBallEffects(a3),d1
+	move.w	B_Effects(a3),d1
 	or.w	#1<<BALLEFFECTBIT_BREACH,d1	; bset
-	move.w	d1,hBallEffects(a3)
+	move.w	d1,B_Effects(a3)
 
 	bra.s	.ballLoop
 .exit
@@ -494,15 +510,17 @@ PwrWidenHoriz:
 PwrStartInsanoballz:
 	clr.b	Paused(a5)				; Pause while ongoing
 
+	; Make sure to initiate powerup from Ball0
 	lea		AllBalls+hAllBallsBall0,a0	; Remove any ball effect
 	move.l	(a0),a0
-	move.l	hSprBobXCurrentSpeed(a0),d2
-	move.w	hBallSpeedLevel(a0),d3
-
+	move.l	A_X_CurrentSpeed(a0),d2
+	move.l	A_Y_CurrentSpeed(a0),d3
+	; move.w	B_SpeedLevel(a0),d3
 	bsr		ResetBallStruct
-
-	move.l	d2,hSprBobXCurrentSpeed(a0)	; Preserve speed
-	move.w	d3,hBallSpeedLevel(a0)
+	move.l	d2,A_X_CurrentSpeed(a0)	; Preserve these
+	move.l	d3,A_X_CurrentSpeed(a0)
+	move.w	#BALL_MOVING,A_State(a0)
+	; move.w	d3,hBallSpeedLevel(a0)
 
 	; Add protective tiles
 	move.l	AddTileQueuePtr(a5),a0

@@ -74,7 +74,7 @@ _main:
 	include	's/hwsprites.asm'
 	include	's/bobs.asm'
 	include	's/player.asm'
-	include	's/balls.asm'
+	include	's/actor/projectile/balls.asm'
 	include	's/score.asm'
 	include	's/gamearea.asm'
 	include	's/gameloop.asm'
@@ -378,6 +378,7 @@ START:
 .out
 	rts
 
+; One-time initializations
 InitVariables:
 	move.l	#LevelTable,LevelPtr(a5)
 
@@ -397,12 +398,53 @@ InitVariables:
 	move.l	#PWR_EXTRAPOINTS_BASEVALUE,PwrExtraPointsValue(a5)
 	move.b	#INSANOTICKS,InsanoTick(a5)
 
-	move.w	#DEFAULT_BALLSPEED,BallspeedBase(a5)
+	move.l	#DEFAULT_BALLSPEED<<16,BallspeedBase(a5)
 	move.b	#DEFAULT_RAMPUP,BallspeedFrameCount(a5)
 	move.b	#DEFAULT_RAMPUP,BallspeedFrameCountCopy(a5)
-	move.w	#1*DEFAULT_BALLSPEED,BallSpeedx1(a5)
-	move.w	#2*DEFAULT_BALLSPEED,BallSpeedx2(a5)
-	move.w	#3*DEFAULT_BALLSPEED,BallSpeedx3(a5)
+	move.l	#1*DEFAULT_BALLSPEED<<16,BallSpeedx1(a5)
+	move.l	#2*DEFAULT_BALLSPEED<<16,BallSpeedx2(a5)
+	move.l	#3*DEFAULT_BALLSPEED<<16,BallSpeedx3(a5)
+
+	; --- Actors ---
+	; Projectiles
+	; Ball
+	move.b	#0,Ball0+A_Id(a5)
+	move.b	#1,Ball1+A_Id(a5)
+	move.b	#2,Ball2+A_Id(a5)
+	move.b	#3,Ball3+A_Id(a5)
+	move.b	#4,Ball4+A_Id(a5)
+	move.b	#5,Ball5+A_Id(a5)
+	move.b	#6,Ball6+A_Id(a5)
+	move.b	#7,Ball7+A_Id(a5)
+	move.b	#ACTORTYPE_BALL,Ball0+A_Type(a5)
+	move.b	#ACTORTYPE_BALL,Ball1+A_Type(a5)
+	move.b	#ACTORTYPE_BALL,Ball2+A_Type(a5)
+	move.b	#ACTORTYPE_BALL,Ball3+A_Type(a5)
+	move.b	#ACTORTYPE_BALL,Ball4+A_Type(a5)
+	move.b	#ACTORTYPE_BALL,Ball5+A_Type(a5)
+	move.b	#ACTORTYPE_BALL,Ball6+A_Type(a5)
+	move.b	#ACTORTYPE_BALL,Ball7+A_Type(a5)
+	move.w	#BALL_DIAMETER,Ball0+A_Width(a5)
+	move.w	#BALL_DIAMETER,Ball1+A_Width(a5)
+	move.w	#BALL_DIAMETER,Ball2+A_Width(a5)
+	move.w	#BALL_DIAMETER,Ball3+A_Width(a5)
+	move.w	#BALL_DIAMETER,Ball4+A_Width(a5)
+	move.w	#BALL_DIAMETER,Ball5+A_Width(a5)
+	move.w	#BALL_DIAMETER,Ball6+A_Width(a5)
+	move.w	#BALL_DIAMETER,Ball7+A_Width(a5)
+	move.w	#BALL_DIAMETER,Ball0+A_Height(a5)
+	move.w	#BALL_DIAMETER,Ball1+A_Height(a5)
+	move.w	#BALL_DIAMETER,Ball2+A_Height(a5)
+	move.w	#BALL_DIAMETER,Ball3+A_Height(a5)
+	move.w	#BALL_DIAMETER,Ball4+A_Height(a5)
+	move.w	#BALL_DIAMETER,Ball5+A_Height(a5)
+	move.w	#BALL_DIAMETER,Ball6+A_Height(a5)
+	move.w	#BALL_DIAMETER,Ball7+A_Height(a5)
+
+	; Powerup
+	move.w	#11,Powerup+A_Width(a5)
+	move.w	#11,Powerup+A_Height(a5)
+
 	rts
 
 

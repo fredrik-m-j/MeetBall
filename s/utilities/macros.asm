@@ -441,18 +441,20 @@ CLRENEMY MACRO
 
 ; In:   = \1 Adress to an BulletStruct
 CLRBULLET MACRO
-	clr.l	hSprBobXCurrentSpeed(\1)	; .l to clear both X & Y
+	clr.w	A_X_CurrentSpeed(\1)
+	clr.w	A_Y_CurrentSpeed(\1)
+	move.w	#BULLET_OFF,A_State(\1)
 	ENDM
 
 ; Copies most vital ball data to another ball struct
 ; In:   = \1 Adress to source BallStruct
 ; In:   = \2 Adress to target BallStruct
 REASGNBL MACRO
-	move.l	hPlayerBat(\1),hPlayerBat(\2)
-	move.l	hSprBobTopLeftXPos(\1),hSprBobTopLeftXPos(\2)
-	move.l	hSprBobBottomRightXPos(\1),hSprBobBottomRightXPos(\2)
-	move.l	hSprBobXCurrentSpeed(\1),hSprBobXCurrentSpeed(\2)
-	move.l	hSprBobXSpeed(\1),hSprBobXSpeed(\2)
+	move.l	A_OwnerPtr(\1),A_OwnerPtr(\2)
+	move.l	A_X(\1),A_X(\2)
+	move.l	B_X_Right(\1),B_X_Right(\2)
+	move.l	A_X_CurrentSpeed(\1),A_X_CurrentSpeed(\2)
+	move.l	A_X_Speed(\1),A_X_Speed(\2)
 	ENDM
 
 

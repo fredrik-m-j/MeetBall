@@ -5,7 +5,6 @@
 	include	's/data/powerup.asm'
 	include	's/data/shop.asm'
 	include	's/data/enemies.asm'
-	include	's/data/bullet.asm'
 
 	include	'Level/x.dat'
 	include	'Level/y.dat'
@@ -26,11 +25,11 @@
 	include	's/brickrow.asm'
 	include	's/brickdrop.asm'
 	; include	's/tilecolor.asm'
-	include	's/collision.asm'
-	include	's/powerup.asm'
+	include	's/actor/collision.asm'
+	include	's/actor/projectile/powerup.asm'
+	include	's/actor/projectile/bullet.asm'
 	include	's/shop.asm'
 	include	's/enemies.asm'
-	include	's/bullet.asm'
 
 RestoreBackingScreen:
 	move.l  GAMESCREEN_PristinePtr(a5),a0
@@ -68,15 +67,15 @@ InitGameScreen:
 
 	IFEQ	ENABLE_USERINTENT		; DEBUG
 	move.l	#-1,Player0Enabled(a5)	; Disable all
-	lea		Ball0,a0
+	lea		Ball0(a5),a0
 
-	; move.l	#Bat0,hPlayerBat(a0)
+	; move.l	#Bat0,A_OwnerPtr(a0)
 	; move.b	#CONTROL_JOYSTICK,Player0Enabled(a5)
-	; move.l	#Bat1,hPlayerBat(a0)
+	; move.l	#Bat1,A_OwnerPtr(a0)
 	; move.b	#CONTROL_KEYBOARD,Player1Enabled(a5)
-	; move.l	#Bat2,hPlayerBat(a0)
+	; move.l	#Bat2,A_OwnerPtr(a0)
 	; move.b	#CONTROL_KEYBOARD,Player2Enabled(a5)
-	; move.l	#Bat3,hPlayerBat(a0)
+	; move.l	#Bat3,A_OwnerPtr(a0)
 	; move.b	#CONTROL_KEYBOARD,Player3Enabled(a5)
 	ENDIF
 
@@ -204,8 +203,8 @@ ShowGameScreen:
 
 .chillOrNewGameIntent
 	move.l	PlayersEnabledCopy(a5),Player0Enabled(a5)	; Restore control choices
-	lea		Ball0,a0
-	move.l	BallOwnerCopy(a5),hPlayerBat(a0)
+	lea		Ball0(a5),a0
+	move.l	BallOwnerCopy(a5),A_OwnerPtr(a0)
 	clr.b	EnableSfx(a5)
 	bsr		GameareaRestoreDemo
 
@@ -281,8 +280,10 @@ UpdateFrame:
 
 	bsr		PlayerUpdates
 .bulletUpdates
-
+	tst.b	BulletCount(a5)
+	beq		.drawBobs
 	bsr		BulletUpdates
+.drawBobs
 	moveq	#1,d0
 	bsr		DrawBobs
 
@@ -506,8 +507,8 @@ TransitionToNextLevel:
 	bsr		InitialBlitPlayers
 	bsr		ResetBalls
 	bsr		MoveBall0ToOwner
-	lea		Ball0,a2
-	bsr		MoveBallSprite
+	lea		Ball0(a5),a2
+	bsr		MoveSprite
 	bsr		ResetDropClock
 	bsr		ResetBricksAndTiles
 
@@ -520,7 +521,7 @@ TransitionToNextLevel:
 	IFD		ENABLE_DEBUG_BRICKS
 	move.b	#99,BrickDropMinutes(a5)
 
-	lea		Ball0,a3
+	lea		Ball0(a5),a3
 	clr.b	hIndex(a3)				; Turn animation ON
 
 	moveq	#0,d1
@@ -551,27 +552,27 @@ TransitionToNextLevel:
 	IFD		ENABLE_DEBUG_GLUE
 	bsr		DebugGlueBats
 
-	; lea		Ball0,a0
-	; move.w	#-2*VC_FACTOR,d0
-	; ; move.w	#109*VC_FACTOR,d1
-	; move.w	#(109+BAT_VERT_DEFAULTHEIGHT+BALL_DIAMETER)*VC_FACTOR,d1
-	; move.w	#INITDEBUGBALLSPEEDX,d2
-	; move.w	#INITDEBUGBALLSPEEDY,d3
+	; lea		Ball0(a5),a0
+	; move.w	#-2,d0
+	; ; move.w	#109,d1
+	; move.w	#(109+BAT_VERT_DEFAULTHEIGHT+BALL_DIAMETER),d1
+	; move.l	#INITDEBUGBALLSPEEDX<<16,d2
+	; move.l	#INITDEBUGBALLSPEEDY<<16,d3
 
 	; move.w  d0,hSprBobTopLeftXPos(a0)
 	; move.w  d1,hSprBobTopLeftYPos(a0)
-	; add.w	#BALL_DIAMETER*VC_FACTOR,d0		; Translate to virtual pos
-	; add.w	#BALL_DIAMETER*VC_FACTOR,d1
+	; add.w	#BALL_DIAMETER,d0		; Translate to virtual pos
+	; add.w	#BALL_DIAMETER,d1
 	; move.w  d0,hSprBobBottomRightXPos(a0)
 	; move.w  d1,hSprBobBottomRightYPos(a0)
 	; move.w  d2,hSprBobXCurrentSpeed(a0)
 	; move.w  d3,hSprBobYCurrentSpeed(a0)
 
-	move.w	#260*VC_FACTOR,d0
-	move.w	#200*VC_FACTOR,d1
-	move.w	#INITDEBUGBALLSPEEDX,d2
-	move.w	#INITDEBUGBALLSPEEDY,d3
-	lea		Ball0,a0
+	move.w	#260,d0
+	move.w	#200,d1
+	move.l	#INITDEBUGBALLSPEEDX<<16,d2
+	move.l	#INITDEBUGBALLSPEEDY<<16,d3
+	lea		Ball0(a5),a0
 	bsr		OneshotReleaseBall
 	ENDIF
 	IFD		ENABLE_DEBUG_GUN
@@ -594,17 +595,17 @@ TransitionToNextLevel:
 	move.w	d0,hBatEffects(a0)
 	ENDIF
 	IFD		ENABLE_DEBUG_PLAYERS
-	; move.w	#180*VC_FACTOR,d0 ; bad miss 1 blink
-	; move.w	#194*VC_FACTOR,d1
-	; move.w	#179*VC_FACTOR,d0 ; bad miss 1 blink
-	; move.w	#194*VC_FACTOR,d1
+	; move.w	#180,d0 ; bad miss 1 blink
+	; move.w	#194,d1
+	; move.w	#179,d0 ; bad miss 1 blink
+	; move.w	#194,d1
 
-	move.w	#185*VC_FACTOR,d0
-	move.w	#194*VC_FACTOR,d1
+	move.w	#185,d0
+	move.w	#194,d1
 
-	move.w	#INITDEBUGBALLSPEEDX,d2
-	move.w	#INITDEBUGBALLSPEEDY,d3
-	lea		Ball0,a0
+	move.l	#INITDEBUGBALLSPEEDX<<16,d2
+	move.l	#INITDEBUGBALLSPEEDY<<16,d3
+	lea		Ball0(a5),a0
 	bsr		OneshotReleaseBall
 	ENDIF
 
@@ -620,10 +621,10 @@ TransitionToNextLevel:
 InitDemoGame:
 	move.b	#$ff,EnableSfx(a5)		; No sfx when chillin'
 	move.l	Player0Enabled(a5),PlayersEnabledCopy(a5)	; Keep menu choices
-	lea		Ball0,a0
-	move.l	hPlayerBat(a0),BallOwnerCopy(a5)
+	lea		Ball0(a5),a0
+	move.l	A_OwnerPtr(a0),BallOwnerCopy(a5)
 
-	move.l	#Bat2,hPlayerBat(a0)	; Let bat2 be ball-owner.
+	move.l	#Bat2,A_OwnerPtr(a0)	; Let bat2 be ball-owner.
 
 	; Enable all players, but respect selected controls on menuscreen
 	; to be able to check for fire using keyboard or joystick.

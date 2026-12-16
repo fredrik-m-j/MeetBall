@@ -764,7 +764,7 @@ CheckBrickHit:
 
 .normalScore
 	move.l	a3,-(sp)
-	move.l	hPlayerBat(a2),a3
+	move.l	A_OwnerPtr(a2),a3
 	move.l	hPlayerScore(a3),a3
 	add.l	d0,(a3)					; add point(s)
 	bsr		SetDirtyScore

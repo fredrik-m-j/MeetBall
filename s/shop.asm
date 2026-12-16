@@ -121,7 +121,7 @@ CreateShopPool:
 	bra.s	.clearLoop
 
 .fillPool
-	move.l	hPlayerBat(a0),a0
+	move.l	A_OwnerPtr(a0),a0
 	lea		ShopItems,a4
 	lea		ShopPool,a2
 .fillLoop
@@ -180,7 +180,7 @@ EnterShop:
 	move.l	#MonBob,Shopkeep(a5)
 
 .enter
-	move.l	hPlayerBat(a0),a1
+	move.l	A_OwnerPtr(a0),a1
 	lea		Bat0,a3
 	cmpa.l	a3,a1
 	bne.w	.bat1
@@ -204,7 +204,7 @@ EnterShop:
 	bra		.exit
 	ENDIF
 
-	move.l	hPlayerBat(a0),a1
+	move.l	A_OwnerPtr(a0),a1
 	lea		Bat1,a3
 	cmpa.l	a3,a1
 	bne.w	.bat2
