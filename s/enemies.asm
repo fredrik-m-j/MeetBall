@@ -28,7 +28,7 @@ InitEnemyBobs:
 	addi.l 	#RL_SIZE*14*4+(5*2),ENEMY_1SpawnMask(a5)
 
 	lea		Enemy_1SpawnAnimMap(a5),a0
-	lea		Variables+ENEMY_1AnimMap,a1
+	lea		ENEMY_1AnimMap(a5),a1
 	moveq	#3,d7
 .enemyLoop
 	move.l	d0,(a0)+
@@ -50,7 +50,7 @@ InitEnemyBobs:
 	addq.l	#2,d0
 	move.l	d0,ENEMY_SuckSpawnMask(a5)
 
-	lea		Variables+ENEMY_SuckSpawnAnimMap,a1
+	lea		ENEMY_SuckSpawnAnimMap(a5),a1
 	move.l	ENEMY_SuckOffGfx(a5),BobAnimGfx(a1)
 	move.l	ENEMY_SuckSpawnMask(a5),BobAnimMask(a1)
 

@@ -5,7 +5,7 @@ InitClock:
 	move.l	BobsBitmapbasePtr(a5),d0
 	addi.l	#RL_SIZE*30*4+1,d0		; +1 to skip first unlit digit
 
-	lea		Variables+ClockDigitBasePtr,a0	; Set up digit bobs
+	lea		ClockDigitBasePtr(a5),a0	; Set up digit bobs
 	move.l	d0,(a0)
 
 	move.l	BobsBitmapbasePtr(a5),d0
