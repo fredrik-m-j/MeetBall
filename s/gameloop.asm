@@ -103,6 +103,14 @@ InitGameScreen:
 	bsr		DrawAvailableBalls
 	bsr		TransitionToNextLevel
 
+	IFD		ENABLE_ONESHOT_RELEASE
+	move.w	#INITDEBUGBALLSTARTX,d0	; Starting X pos
+	move.w	#INITDEBUGBALLSTARTY,d1	; Starting Y pos
+	move.l	#INITDEBUGBALLSPEEDX,d2	; Starting X speed
+	move.l	#INITDEBUGBALLSPEEDY,d3	; Starting Y speed
+	lea		Ball0(a5),a0
+	bsr		OneshotReleaseBall
+	ENDIF
 	IFD		ENABLE_BALLRELEASE
 	; lea	Bat2,a1
 	; bsr	PwrStartWideBat
@@ -556,8 +564,8 @@ TransitionToNextLevel:
 	; move.w	#-2,d0
 	; ; move.w	#109,d1
 	; move.w	#(109+BAT_VERT_DEFAULTHEIGHT+BALL_DIAMETER),d1
-	; move.l	#INITDEBUGBALLSPEEDX<<16,d2
-	; move.l	#INITDEBUGBALLSPEEDY<<16,d3
+	; move.l	#INITDEBUGBALLSPEEDX,d2
+	; move.l	#INITDEBUGBALLSPEEDY,d3
 
 	; move.w  d0,hSprBobTopLeftXPos(a0)
 	; move.w  d1,hSprBobTopLeftYPos(a0)
@@ -570,8 +578,8 @@ TransitionToNextLevel:
 
 	move.w	#260,d0
 	move.w	#200,d1
-	move.l	#INITDEBUGBALLSPEEDX<<16,d2
-	move.l	#INITDEBUGBALLSPEEDY<<16,d3
+	move.l	#INITDEBUGBALLSPEEDX,d2
+	move.l	#INITDEBUGBALLSPEEDY,d3
 	lea		Ball0(a5),a0
 	bsr		OneshotReleaseBall
 	ENDIF
@@ -603,8 +611,8 @@ TransitionToNextLevel:
 	move.w	#185,d0
 	move.w	#194,d1
 
-	move.l	#INITDEBUGBALLSPEEDX<<16,d2
-	move.l	#INITDEBUGBALLSPEEDY<<16,d3
+	move.l	#INITDEBUGBALLSPEEDX,d2
+	move.l	#INITDEBUGBALLSPEEDY,d3
 	lea		Ball0(a5),a0
 	bsr		OneshotReleaseBall
 	ENDIF

@@ -7,7 +7,8 @@ ENABLE_SANITYCHECK
 ; ENABLE_DEBUG_BRICKDROP	    ; Short time between brickdrops
 ; ENABLE_DEBUG_BALL			    ; Repeated insanoballz - check for escaping balls
 ; ENABLE_DEBUG_ENEMYCOLLISION	; Repeated ballrelease against target enemy	; broken
-; ENABLE_DEBUG_BOUNCE_REPT	    ; Repeated ballrelease against target area	; broken
+; ENABLE_DEBUG_BOUNCE_ONE		; Oneshot ballrelease against target area
+ENABLE_DEBUG_BOUNCE_REPT	    ; Repeated ballrelease against target area
 ; ENABLE_DEBUG_INSANO			; Activate insanoballz
 ; ENABLE_DEBUG_PLAYERS		    ; Bat0 human. Bat1-3 CPU
 ; ENABLE_DEBUG_GLUE			    ; Release ball at glue bat
@@ -26,11 +27,18 @@ ENABLE_TESTCASES
 	IFD		ENABLE_DEBUG_GLUE
 ENABLE_BALLDEBUG
 ENABLE_TESTCASES
+ENABLE_RELEASE_ONESHOT
 	ENDIF
 	IFD		ENABLE_DEBUG_BALL
 ENABLE_BALLDEBUG
 ENABLE_DEBUG_GAMEAREA
 ENABLE_BALLRELEASE
+	ENDIF
+	IFD		ENABLE_DEBUG_BOUNCE_ONE
+ENABLE_BALLDEBUG
+ENABLE_DEBUG_GAMEAREA
+ENABLE_TESTCASES
+ENABLE_ONESHOT_RELEASE
 	ENDIF
 	IFD		ENABLE_DEBUG_BOUNCE_REPT
 ENABLE_BALLDEBUG
