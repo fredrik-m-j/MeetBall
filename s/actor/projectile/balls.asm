@@ -467,7 +467,9 @@ ResetBallStruct:
 
 .continue
 	st		A_Index(a0)				; Animation OFF
+	IFND	ENABLE_BALLRELEASE
 	move.w	#BALL_HELD,A_State(a0)
+	ENDIF
 	clr.l	A_X_CurrentSpeed(a0)
 	clr.l	A_Y_CurrentSpeed(a0)
 	clr.w	B_Effects(a0)
