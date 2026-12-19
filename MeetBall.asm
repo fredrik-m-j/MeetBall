@@ -19,7 +19,7 @@
 
 	section	GameCode, code_p
 
-VERSION_STR:	dc.b    "V0.89",0
+VERSION_STR:	dc.b    "V0.90",0
 	even
 
 ; INCLUDES
@@ -383,9 +383,8 @@ InitVariables:
 	move.l	#LevelTable,LevelPtr(a5)
 
 	move.l	#-1,Player0Enabled(a5)
-	move.b	#-1,FadePhase(a5)
-
-	move.b	#STATE_NOT_RUNNING,GameState(a5)
+	st		FadePhase(a5)
+	st		GameState(a5)			; #STATE_NOT_RUNNING
 	move.b	#USERINTENT_CHILL,UserIntentState(a5)
 
 	move.w	#1,MusicOn(a5)
@@ -394,7 +393,7 @@ InitVariables:
 	move.b	#15,ENEMY_SpawnCount(a5)
 	move.l	#Variables+ENEMY_Stack,ENEMY_StackPtr(a5)
 
-	move.b	#INSANOSTATE_INACTIVE,InsanoState(a5)
+	st		InsanoState(a5)			; #INSANOSTATE_INACTIVE
 	move.l	#PWR_EXTRAPOINTS_BASEVALUE,PwrExtraPointsValue(a5)
 	move.b	#INSANOTICKS,InsanoTick(a5)
 

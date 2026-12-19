@@ -115,18 +115,14 @@ AllBullets						rs.l    BULLET_MAXSLOTS
 Bulletstructs					rs.b	Bulletstruct_Sizeof*BULLET_MAXSLOTS
 
 ; ------------------ Balls ------------------
-CollisionRetries:				rs.b	1
+CollisionRetry:					rs.b	1
 BallsMovingFlag:				rs.b	1
 BallsLeft:						rs.b    1
 BallspeedTick:					rs.b	1
 
-; BallspeedBase:					rs.w    1
 BallspeedBase:					rs.l    1
 BallspeedFrameCount:			rs.b	1	; Increase speed every frame/x times
 BallspeedFrameCountCopy:		rs.b	1
-; BallSpeedx1:					rs.w	1
-; BallSpeedx2:					rs.w	1
-; BallSpeedx3:					rs.w	1
 BallSpeedx1:					rs.l	1	; 16:16
 BallSpeedx2:					rs.l	1
 BallSpeedx3:					rs.l	1

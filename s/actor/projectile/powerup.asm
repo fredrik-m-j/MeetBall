@@ -511,17 +511,15 @@ PwrStartInsanoballz:
 	clr.b	Paused(a5)				; Pause while ongoing
 
 	; Make sure to initiate powerup from Ball0
-	lea		AllBalls+hAllBallsBall0,a0	; Remove any ball effect
-	move.l	(a0),a0
-	move.l	A_X_CurrentSpeed(a0),d2
-	move.l	A_Y_CurrentSpeed(a0),d3
-	; move.w	B_SpeedLevel(a0),d3
-	bsr		ResetBallStruct
-	move.l	d2,A_X_CurrentSpeed(a0)	; Preserve these
-	move.l	d3,A_X_CurrentSpeed(a0)
-	move.w	#BALL_MOVING,A_State(a0)
-	; move.w	d3,hBallSpeedLevel(a0)
+	move.l  AllBalls+hAllBallsBall0,a1
+	clr.w	B_Effects(a1)			; No ball-effect allowed
+	cmpa.l	#Variables+Ball0,a1
+	beq		.walls
+	; Reassign active ball to Ball0
+	lea		Ball0(a5),a0
+	REASGNBL	a1,a0
 
+.walls
 	; Add protective tiles
 	move.l	AddTileQueuePtr(a5),a0
 	move.b	#6,d0					; DarkGreyCol

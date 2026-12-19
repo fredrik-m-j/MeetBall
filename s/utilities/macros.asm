@@ -450,11 +450,17 @@ CLRBULLET MACRO
 ; In:   = \1 Adress to source BallStruct
 ; In:   = \2 Adress to target BallStruct
 REASGNBL MACRO
+	move.w	A_State(\1),A_State(\2)
+	move.w	#BALL_HELD,A_State(\1)
 	move.l	A_OwnerPtr(\1),A_OwnerPtr(\2)
 	move.l	A_X(\1),A_X(\2)
 	move.l	B_X_Right(\1),B_X_Right(\2)
+	move.l	A_Y(\1),A_Y(\2)
+	move.l	B_Y_Bottom(\1),B_Y_Bottom(\2)
 	move.l	A_X_CurrentSpeed(\1),A_X_CurrentSpeed(\2)
+	move.l	A_Y_CurrentSpeed(\1),A_Y_CurrentSpeed(\2)
 	move.l	A_X_Speed(\1),A_X_Speed(\2)
+	move.l	A_Y_Speed(\1),A_Y_Speed(\2)
 	ENDM
 
 

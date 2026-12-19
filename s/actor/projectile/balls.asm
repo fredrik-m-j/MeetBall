@@ -242,20 +242,21 @@ ReassignAndEndInsanoBallz:
 	movem.l	a2/a3,-(sp)
 
 	lea		AllBalls+hAllBallsBall0,a3
-	moveq	#2,d1
+	moveq	#3-1,d1
 .l
 	move.l	(a3)+,d0				; Slot empty?
 	beq		.insanoOff
 
-	cmp.l	#Variables+Ball0,d0		; Is slot occupied by ball 3-7?
+	cmp.l	#Variables+Ball0,d0		; Does one of the first 3 slots already contain Ball0-2?
 	beq		.setColor
 	cmp.l	#Variables+Ball1,d0
 	beq		.setColor
 	cmp.l	#Variables+Ball2,d0
 	beq		.setColor
 
+	; Need to reassign sprite for ball in d0
 	lea		Ball0(a5),a0	
-	move.l	Ball0+B_Spr+Spr_Handle(a5),a2	; Find available multiball - check sprite pointer
+	move.l	Ball0+B_Spr+Spr_Handle(a5),a2	; Find available ball - check sprite pointer
 	tst.l	(a2)
 	beq		.checkAvailableBall
 	lea		Ball1(a5),a0
@@ -267,7 +268,7 @@ ReassignAndEndInsanoBallz:
 	tst.l	(a2)
 	beq		.checkAvailableBall
 
-	sub.l	a0,a0
+	sub.l	a0,a0					; None available
 
 .checkAvailableBall
 	cmpa.w	#0,a0					; None available? Word operand is sign-extended.
@@ -315,51 +316,51 @@ GetAvailableMultiball:
 	rts
 
 ; Used for resolving inconclusive collision detection.
-; Moves ball back 1/8 th towards the coordinates (where ball was in previous frame).
+; Moves ball 1/2 distance back from where ball was in previous frame.
 ; In:   a2 = address to ball structure
 MoveBallBack:
 	move.l	d2,-(sp)
 
 	; X values
-	move.w  hSprBobTopLeftXPos(a2),d0
-	move.w  hSprBobBottomRightXPos(a2),d1
+	move.w	A_X(a2),d0
+	move.w	B_X_Right(a2),d1
 
-	move.w  hSprBobXCurrentSpeed(a2),d2
+	move.w	A_X_CurrentSpeed(a2),d2
 	bpl.s	.positiveX
 
 	neg.w	d2
-	lsr.w	#3,d2
+	lsr.w	d2
 	add.w	d2,d0
 	add.w	d2,d1
 	bra.s	.setX
 .positiveX
-	lsr.w	#3,d2
+	lsr.w	d2
 	sub.w	d2,d0
 	sub.w	d2,d1
 .setX
-	move.w  d0,hSprBobTopLeftXPos(a2)
-	move.w  d1,hSprBobBottomRightXPos(a2)
+	move.w	d0,A_X(a2)
+	move.w	d1,B_X_Right(a2)
 
 	; Y values
-	move.w  hSprBobTopLeftYPos(a2),d0
-	move.w  hSprBobBottomRightYPos(a2),d1
+	move.w	A_Y(a2),d0
+	move.w	B_Y_Bottom(a2),d1
 
-	move.w  hSprBobYCurrentSpeed(a2),d2
+	move.w	A_Y_CurrentSpeed(a2),d2
 	bpl.s	.positiveY
 
 	neg.w	d2
-	lsr.w	#3,d2
+	lsr.w	d2
 	add.w	d2,d0
 	add.w	d2,d1
 	bra.s	.setY
 .positiveY
-	lsr.w	#3,d2
+	lsr.w	d2
 
 	sub.w	d2,d0
 	sub.w	d2,d1
 .setY
-	move.w  d0,hSprBobTopLeftYPos(a2)
-	move.w  d1,hSprBobBottomRightYPos(a2)
+	move.w	d0,A_Y(a2)
+	move.w	d1,B_Y_Bottom(a2)
 
 	move.l	(sp)+,d2
 	rts
@@ -467,11 +468,13 @@ ResetBallStruct:
 
 .continue
 	st		A_Index(a0)				; Animation OFF
-	IFND	ENABLE_BALLRELEASE
+	IFND	ENABLE_BALLRELEASE		; Don't hold ball for these 2 cases
+	IFND	ENABLE_ONESHOT_RELEASE
 	move.w	#BALL_HELD,A_State(a0)
-	ENDIF
 	clr.l	A_X_CurrentSpeed(a0)
 	clr.l	A_Y_CurrentSpeed(a0)
+	ENDC
+	ENDC
 	clr.w	B_Effects(a0)
 
 	move.l	B_Spr+Spr_CopSpritePtr(a0),a2
@@ -598,289 +601,104 @@ ResetBallspeeds:
 
 ; Increases current speed of all balls.
 IncreaseBallspeed:
-	movem.l	d2/d4-d6,-(sp)
+	movem.l	d4/d6,-(sp)
 
-	move.l	BallSpeedx1(a5),d1
-	cmp.l	#BALL_MAXSPEED<<16,d1	; Are we getting into buggy territory?
-	bhi.s	.resetRampup			; At max - no need to try this as often
-	move.l	BallSpeedx2(a5),d2
+	move.l	Ball0+A_X_CurrentSpeed(a5),d0
+	bpl		.plusXSpeed
+	neg.l	d0
+.plusXSpeed
+	move.l	Ball0+A_Y_CurrentSpeed(a5),d1
+	bpl		.plusYSpeed
+	neg.l	d1
+.plusYSpeed
+	add.l	d0,d1
+	swap	d1
+	cmp.w	#7,d1					; Are we getting into buggy territory?
+	bhi		.resetRampup
 
 	lea		AllBalls,a1
-	move.l	(a1)+,d6				; a1 = hAllBallsBall0
+	move.l	(a1)+,d6				; d6 = activeballs-1
 .ballLoop
 	move.l	(a1)+,a0
 
+	tst.w	A_State(a0)
+	bmi		.doneBall				; Ball held?
+
+
+
 	move.l	A_X_CurrentSpeed(a0),d4
-	move.l	A_Y_CurrentSpeed(a0),d5
-	beq		.doneBall				; Glued?
-	bsr		IncreaseBallspeedXY
-
-	; move.w  d4,hSprBobYCurrentSpeed(a0)
-	; move.w	d4,hSprBobYSpeed(a0)
-	; swap	d4
-	; move.w  d4,hSprBobXCurrentSpeed(a0)
-	; move.w	d4,hSprBobXSpeed(a0)
-
-	; moveq	#0,d5					; Adaptation to legacy 10:6
-	; move.w	d4,d5
-	; swap	d5
-	; lsr.l	#VC_POW,d5
-
-	; swap	d4
-	; moveq	#0,d5					; Adaptation to legacy 10:6
-	; move.w	d4,d5
-	; swap	d5
-	; ; lsr.l	#VC_POW,d5
-	; move.l  d5,hSprBobXCurrentSpeed(a0)
-	; move.l	d5,hSprBobXSpeed(a0)
-
+	move.l	d4,d1
+	asr.l	#SPEEDUP_FACTOR,d1
+	add.l	d1,d4
 	move.l	d4,A_X_CurrentSpeed(a0)
 	move.l	d4,A_X_Speed(a0)
-	move.l	d5,A_Y_CurrentSpeed(a0)
-	move.l	d5,A_Y_Speed(a0)
 
+	move.l	A_Y_CurrentSpeed(a0),d4
+	move.l	d4,d1
+	asr.l	#SPEEDUP_FACTOR,d1
+	add.l	d1,d4
+	move.l	d4,A_Y_CurrentSpeed(a0)
+	move.l	d4,A_Y_Speed(a0)
 .doneBall
 	dbf		d6,.ballLoop
 
-	add.l	#1<<9,BallSpeedx1(a5)
-	add.l	#2<<9,BallSpeedx2(a5)
-	add.l	#3<<9,BallSpeedx3(a5)
+	move.l	BallSpeedx1(a5),d1
+	asr.l	#SPEEDUP_FACTOR,d1
+	move.l	d1,d0
+	add.l	d0,BallSpeedx1(a5)
+	add.l	d0,d0
+	add.l	d0,BallSpeedx2(a5)
+	add.l	d1,d0
+	add.l	d0,BallSpeedx3(a5)
 	bra		.exit
 
 .resetRampup
 	move.b  BallspeedFrameCountCopy(a5),BallspeedFrameCount(a5)
 .exit
-	movem.l	(sp)+,d2/d4-d6
+	movem.l	(sp)+,d4/d6
 	rts
 
 ; Decreases current speed of all balls.
 DecreaseBallspeed:
-	movem.l	d1/d2,-(sp)
+	movem.l	d6/d4,-(sp)
 
-	move.l	BallSpeedx1(a5),d1
-	cmp.w	#MIN_BALLSPEED,d1
-	blo.s	.exit
-	move.l	BallSpeedx2(a5),d2
 
 	lea		AllBalls,a1
-	move.l	(a1)+,d6				; a1 = hAllBallsBall0
+	move.l	(a1)+,d6				; d6 = activeballs-1
 .ballLoop
 	move.l	(a1)+,a0
 
 	move.l	A_X_CurrentSpeed(a0),d4
 	beq		.decY					; Glued?
-	bsr		DecreaseBallspeedXY
+	move.l	d4,d1
+	asr.l	#SPEEDDOWN_FACTOR,d1
+	sub.l	d1,d4
+	beq.s	.doneBall
 	move.l	d4,A_X_CurrentSpeed(a0)
 	move.l	d4,A_X_Speed(a0)
 .decY
-	move.w	A_Y_CurrentSpeed(a0),d4
+	move.l	A_Y_CurrentSpeed(a0),d4
 	beq		.doneBall				; Glued?
-	bsr		DecreaseBallspeedXY
-	move.w	d4,A_Y_CurrentSpeed(a0)
-	move.w	d4,A_Y_Speed(a0)
+	beq		.decY					; Glued?
+	move.l	d4,d1
+	asr.l	#SPEEDDOWN_FACTOR,d1
+	sub.l	d1,d4
+	beq.s	.doneBall
+	move.l	d4,A_Y_CurrentSpeed(a0)
+	move.l	d4,A_Y_Speed(a0)
 .doneBall
 	dbf		d6,.ballLoop
 
-	sub.l	#3<<9,BallSpeedx1(a5)
-	sub.l	#6<<9,BallSpeedx2(a5)
-	sub.l	#9<<9,BallSpeedx3(a5)
-.exit
-	movem.l	(sp)+,d1/d2
-	rts
-
-; In:	d1.l = speedcomponent 1
-; In:	d2.l = speedcomponent 2
-; In:	d4.l = Ball X.l speed
-; In:	d5.l = Ball Y.l speed
-; Out:	d4.l = Updated values for X and Y speeds
-IncreaseBallspeedXY:
-	; moveq	#-1,d0
-; .start
-; 	tst.w	d4						; Y
-; 	bmi.s	.negative
-
-; 	cmp.w	d4,d1
-; 	bne		.tryPos2
-; 	addq.w	#1,d4
-; 	bra		.done
-; .tryPos2
-; 	cmp.w	d4,d2
-; 	bne		.doPos3
-; 	addq.w	#2,d4
-; 	bra		.done
-; .doPos3
-; 	addq.w	#3,d4
-; 	bra		.done
-
-; .negative
-; 	neg.w	d4
-
-; 	cmp.w	d4,d1
-; 	bne		.try2
-; 	addq.w	#1,d4
-; 	bra		.doneNeg
-; .try2
-; 	cmp.w	d4,d2
-; 	bne		.do3
-; 	addq.w	#2,d4
-; 	bra		.doneNeg
-; .do3
-; 	addq.w	#3,d4
-; .doneNeg
-
-; 	neg.w	d4
-; .done
-	
-; 	swap	d4
-
-; 	tst.b	d0
-; 	beq		.doneDone
-; 	clr.b	d0
-; 	bra		.start
-
-; .doneDone
-
-	tst.l	d4						; X
-	bmi.s	.negativeX
-
-	cmp.l	d4,d1
-	bne		.tryPos2X
-	add.l	#1<<SPEED_FACTOR,d4
-	bra		.doneX
-.tryPos2X
-	cmp.l	d4,d2
-	bne		.doPos3X
-	add.l	#2<<SPEED_FACTOR,d4
-	bra		.doneX
-.doPos3X
-	add.l	#3<<SPEED_FACTOR,d4
-	bra		.doneX
-
-.negativeX
-	neg.l	d4
-
-	cmp.l	d4,d1
-	bne		.try2X
-	add.l	#1<<SPEED_FACTOR,d4
-	bra		.doneXNegative
-.try2X
-	cmp.l	d4,d2
-	bne		.do3X
-	add.l	#2<<SPEED_FACTOR,d4
-	bra		.doneXNegative
-.do3X
-	add.l	#3<<SPEED_FACTOR,d4
-.doneXNegative
-	neg.l	d4
-.doneX
-	
-	tst.l	d5						; Y
-	bmi.s	.negativeY
-
-	cmp.l	d5,d1
-	bne		.tryPos2Y
-	add.l	#1<<SPEED_FACTOR,d5
-	bra		.doneX
-.tryPos2Y
-	cmp.l	d5,d2
-	bne		.doPos3Y
-	add.l	#2<<SPEED_FACTOR,d5
-	bra		.doneY
-.doPos3Y
-	add.l	#3<<SPEED_FACTOR,d5
-	bra		.doneY
-
-.negativeY
-	neg.l	d5
-
-	cmp.l	d5,d1
-	bne		.try2Y
-	add.l	#1<<SPEED_FACTOR,d5
-	bra		.doneYNegative
-.try2Y
-	cmp.l	d5,d2
-	bne		.do3Y
-	add.l	#2<<SPEED_FACTOR,d5
-	bra		.doneYNegative
-.do3Y
-	add.l	#3<<SPEED_FACTOR,d5
-.doneYNegative
-
-	neg.l	d5
-.doneY
-
-	rts
-
-; ; In:	d1.w = speedcomponent 1
-; ; In:	d2.w = speedcomponent 2
-; ; In:	d4.w = X or Y speed
-; ; Out:	d4.w = Updated value for X or Y speed
-; DecreaseBallspeedXY:
-; 	tst.w	d4
-; 	bmi.s	.negative
-
-; 	bsr		GetDecreasedSpeedXY
-; 	bra.s	.done
-; .negative
-; 	neg.w	d4
-; 	bsr		GetDecreasedSpeedXY
-; 	neg.w	d4
-; .done
-; 	rts
-
-; In:	d1.l = speedcomponent 1
-; In:	d2.l = speedcomponent 2
-; In:	d4.l = X or Y speed
-; Out:	d4.l = Updated value for X or Y speed
-DecreaseBallspeedXY:
-	tst.l	d4
-	bmi.s	.negative
-
-	bsr		GetDecreasedSpeedXY
-	bra.s	.done
-.negative
-	neg.l	d4
-	bsr		GetDecreasedSpeedXY
-	neg.l	d4
-.done
-	rts
-
-; ; In:	d1.w = speedcomponent 1
-; ; In:	d2.w = speedcomponent 2
-; ; In:	d4.w = X or Y speed
-; ; Out:	d4.w = Updated value for X or Y speed
-; GetDecreasedSpeedXY:
-; 	cmp.w	d4,d1
-; 	bne.s	.try2
-; 	subq.w	#3,d4
-; 	bra.s	.done
-; .try2
-; 	cmp.w	d4,d2
-; 	bne.s	.do3
-; 	subq.w	#6,d4
-; 	bra.s	.done
-; .do3
-; 	sub.w	#9,d4
-; .done
-; 	rts
-
-; In:	d1.l = speedcomponent 1
-; In:	d2.l = speedcomponent 2
-; In:	d4.l = X or Y speed
-; Out:	d4.l = Updated value for X or Y speed
-GetDecreasedSpeedXY:
-	cmp.l	d4,d1
-	bne.s	.try2
-	sub.l	#3<<SPEED_FACTOR,d4
-	bra.s	.done
-.try2
-	cmp.l	d4,d2
-	bne.s	.do3
-	sub.l	#6<<SPEED_FACTOR,d4
-	bra.s	.done
-.do3
-	sub.l	#9<<SPEED_FACTOR,d4
-.done
+	move.l	BallSpeedx1(a5),d1
+	asr.l	#SPEEDDOWN_FACTOR,d1
+	move.l	d1,d0
+	sub.l	d0,BallSpeedx1(a5)
+	add.l	d0,d0
+	sub.l	d0,BallSpeedx2(a5)
+	add.l	d1,d0
+	sub.l	d0,BallSpeedx3(a5)
+; .exit
+	movem.l	(sp)+,d6/d4
 	rts
 
 
@@ -979,12 +797,24 @@ Insanoballz:
 	; tst.b   d0
 	; beq     .exit
 
+	move.l	Ball0+A_X_CurrentSpeed(a5),d0
+	bpl.s	.plusXSpeed
+	neg.l	d0
+.plusXSpeed
+	move.l	Ball0+A_Y_CurrentSpeed(a5),d1
+	bpl.s	.plusYSpeed
+	neg.l	d1
+.plusYSpeed
+	add.l	d0,d1
+	swap	d1
+	tst.w	d1
+	beq		.speeddownComplete
+
 	bsr		DecreaseBallspeed
+	bra		.exit
 
-	move.l	BallSpeedx1(a5),d1
-	cmp.l	#MIN_BALLSPEED,d1
-	bhi		.exit
 
+.speeddownComplete
 	; Reached min ball speed - set neutral ball color for all sprites
 	lea		CUSTOM+COLOR17,a2
 	move.l	#$04440999,(a2)+
@@ -999,17 +829,7 @@ Insanoballz:
 	move.l	#$04440999,(a2)+
 	move.w	#$fff,(a2)
 
-	move.l  AllBalls+hAllBallsBall0,a2
-
-	cmpa.l	#Variables+Ball0,a2
-	beq		.populateAllBalls
-
-	; Reassign active ball to Ball0
-	lea		Ball0(a5),a0
-	REASGNBL	a2,a0
-
-.populateAllBalls
-	; Add more balls
+	; Add all balls
 	lea		Ball0(a5),a0
 	lea		Ball1(a5),a1
 	lea		Ball2(a5),a2
@@ -1017,7 +837,7 @@ Insanoballz:
 
 	lea		AllBalls,a4
 	moveq	#8-1,d0
-	move.l	d0,hAllBallsActive(a4)
+	move.l	d0,hAllBallsActive(a4)	; 8 active balls
 	move.l	a0,hAllBallsBall0(a4)
 	move.l	a1,hAllBallsBall1(a4)
 	move.l	a2,hAllBallsBall2(a4)
@@ -1029,15 +849,23 @@ Insanoballz:
 
 	move.l	a0,a4					; Copy Ball0
 
+	clr.w	A_State(a0)				; Set #BALL_MOVING
+	clr.w	A_State(a1)
+	clr.w	A_State(a2)
+	clr.w	A_State(a3)
 	move.l	A_OwnerPtr(a4),d0
 	move.l	d0,A_OwnerPtr(a0)		; Set ballowner
 	move.l	d0,A_OwnerPtr(a1)
 	move.l	d0,A_OwnerPtr(a2)
 	move.l	d0,A_OwnerPtr(a3)
-	lea		Ball4(a5),a0
+	lea		Ball4(a5),a0			; Same for rest of balls
 	lea		Ball5(a5),a1
 	lea		Ball6(a5),a2
 	lea		Ball7(a5),a3
+	clr.w	A_State(a0)
+	clr.w	A_State(a1)
+	clr.w	A_State(a2)
+	clr.w	A_State(a3)
 	move.l	d0,A_OwnerPtr(a0)
 	move.l	d0,A_OwnerPtr(a1)
 	move.l	d0,A_OwnerPtr(a2)
@@ -1079,7 +907,6 @@ Insanoballz:
 	move.l	d1,B_X_Right(a1)
 	move.l	d1,B_X_Right(a2)
 	move.l	d1,B_X_Right(a3)
-
 	move.l	A_Y(a4),d1				; Copy Top Y position of active ball
 	move.l	d1,A_Y(a0)
 	move.l	d1,A_Y(a1)
@@ -1118,10 +945,10 @@ Insanoballz:
 	move.l	d1,A_Y_Speed(a2)
 	move.l	d1,A_X_Speed(a3)
 	move.l	d3,A_Y_Speed(a3)
-	lea		Ball4,a0
-	lea		Ball5,a1
-	lea		Ball6,a2
-	lea		Ball7,a3
+	lea		Ball4(a5),a0
+	lea		Ball5(a5),a1
+	lea		Ball6(a5),a2
+	lea		Ball7(a5),a3
 	move.l	d4,A_X_CurrentSpeed(a0)	; /     A lot downwards to the left
 	move.l	d3,A_Y_CurrentSpeed(a0)
 	move.l	d6,A_X_CurrentSpeed(a1)	; /-    Little downwards to the left
@@ -1174,8 +1001,10 @@ Insanoballz:
 .resetting
 	bsr		DecreaseBallspeed	
 
-	move.w	BallSpeedx1(a5),d1		; Slowdown to level-start speed
-	cmp.w	BallspeedBase(a5),d1
+	move.l	BallSpeedx1(a5),d1		; Slowdown to level-start speed
+	move.l	BallspeedBase(a5),d0
+	lsr.l	#VC_POW,d0				; Adaptation to legacy 10:6
+	cmp.l	d0,d1
 	bhi		.exit
 
 	st		IsDroppingBricks(a5)	; One final drop

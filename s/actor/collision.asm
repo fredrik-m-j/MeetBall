@@ -66,7 +66,7 @@ CheckCollisions:
 	; tst.w		A_State(a2)
 	; bmi			.nextBall
 
-	move.b		#6,CollisionRetries(a5)	; No point retrying after moving ball back > 7 times
+	clr.b		CollisionRetry(a5)
 .retry
 	bsr			CheckBallToBrickCollision
 	tst.b		d0
@@ -561,9 +561,12 @@ CheckBallToBrickCollision:
 
 	moveq		#0,d0
 	moveq		#0,d1
-	moveq		#0,d2				; Precaution
+	moveq		#0,d2
 	moveq		#0,d3
 	moveq		#0,d4
+	moveq		#0,d5
+	sub.l		a0,a0
+	sub.l		a1,a1
 
 ; Check X movement
 	tst.l		A_X_CurrentSpeed(a2)
@@ -572,12 +575,19 @@ CheckBallToBrickCollision:
 	move.w		B_X_Right(a2),d0
 	move.w		d0,d2
 	subq.w		#BALL_DIAMETER/2,d2	; Where is ball x middle?
+
+	move.w		d0,a0
+	subq.w		#BALL_DIAMETER,a0	; Where is ball x behind?
 	bra.s		.checkYMovement
+
 .movingLeft
 	move.w		A_X(a2),d0			; Leaving GAMEAREA?
 	bmi.w		.exit
 	move.w		d0,d2
 	addq.w		#BALL_DIAMETER/2,d2	; Where is ball x middle?
+
+	move.w		d0,a0
+	addq.w		#BALL_DIAMETER,a0	; Where is ball x behind?
 
 .checkYMovement
 	tst.l		A_Y_CurrentSpeed(a2)
@@ -586,22 +596,29 @@ CheckBallToBrickCollision:
 	move.w		B_Y_Bottom(a2),d1
 	move.w		d1,d3
 	subq.w		#BALL_DIAMETER/2,d3	; Where is ball y middle?
+
+	move.w		d1,a1
+	subq.w		#BALL_DIAMETER,a1	; Where is ball y behind?
 	bra.s		.checkForCollision
+
 .movingUp
 	move.w		A_Y(a2),d1			; Leaving GAMEAREA?
 	bmi.w		.exit
 	move.w		d1,d3
 	addq.w		#BALL_DIAMETER/2,d3	; Where is ball y middle?
 
+	move.w		d1,a1
+	addq.w		#BALL_DIAMETER,a1	; Where is ball y behind?
+
 .checkForCollision
-	move.w		d0,d5				; Save x,y coordinates for later
+	move.w		d0,d5				; Save x front for later
 	bmi.w		.exit				; Outside GAMEAREA
-	move.w		d1,d6
+	move.w		d1,d6				; Save y front for later
 	bmi.w		.exit				; Outside GAMEAREA
 
-	lsr.w		#3,d0				; Which game area column is extreme ball x?
+	lsr.w		#3,d0				; Which game area column is front ball x?
 	lsr.w		#3,d2				; Which game area column is middle ball x?
-	lsr.w		#3,d1				; Which game area row is extreme ball y?
+	lsr.w		#3,d1				; Which game area row is front ball y?
 	lsr.w		#3,d3				; Which game area row is middle ball y?
 
 	; Lookup middle Y tile
@@ -611,16 +628,50 @@ CheckBallToBrickCollision:
 	lea			GAMEAREA_ROW_LOOKUP,a3
 	add.l		d4,a3
 	move.l		(a3),a3				; Row found
-	add.l		d0,a3				; # Add extreme x
+	add.l		d0,a3				; # Add front x
 
 	; Lookup middle X tile
-	move.w		d1,d4				; # Find row of extreme Y
+	move.w		d1,d4				; # Find row of front Y
 	add.b		d4,d4
 	add.b		d4,d4
 	lea			GAMEAREA_ROW_LOOKUP,a4
 	add.l		d4,a4
 	move.l		(a4),a4				; Row found
 	add.l		d2,a4				; Add middle X
+
+	tst.b		(a3)
+	bne.s		.checkHispeedCollision
+	tst.b		(a4)
+	bne.s		.checkHispeedCollision
+
+
+	; Did ball have an entirely clear path? This WILL FAIL on high speed > 7px per axis and frame.
+	swap		d1					; Preserve front ball y (please give me more registers)
+	move.w		a1,d1
+	lsr.w		#3,d1				; Which GAMEAREA row is frontX,behindY?
+
+	; Lookup behind Y tile
+	move.w		d1,d4				; Find frontX,behindY cell 
+	add.b		d4,d4
+	add.b		d4,d4
+	lea			GAMEAREA_ROW_LOOKUP,a3
+	add.l		d4,a3
+	move.l		(a3),a3				; Row found
+	add.l		d0,a3				; # Add front X
+
+	move.w		a0,d0
+	lsr.w		#3,d0				; Which GAMEAREA column is behind ball x?
+
+	; Lookup behind X tile
+	swap		d1					; Restore front ball y (please give me more registers)
+	move.w		d1,d4				; Find behindX,frontY cell
+	add.b		d4,d4
+	add.b		d4,d4
+	lea			GAMEAREA_ROW_LOOKUP,a4
+	add.l		d4,a4
+	move.l		(a4),a4				; Row found
+	add.l		d0,a4				; Add behind X
+
 
 	tst.b		(a3)
 	bne.s		.checkHispeedCollision
@@ -657,9 +708,9 @@ CheckBallToBrickCollision:
 	btst.l		#BrickBit_NoCollision,d1
 	bne			.exit				; Solved! No collision flag set
 
-	tst.b		CollisionRetries(a5)
+	tst.b		CollisionRetry(a5)
 	bmi.s		.resolveHispeed
-	subq.b		#1,CollisionRetries(a5)
+	subq.b		#1,CollisionRetry(a5)
 
 	moveq		#-1,d0				; INCONCLUSIVE
 	bra			.fastExit
@@ -702,7 +753,7 @@ CheckBallToBrickCollision:
 	bra			.fastExit
 
 .collision
-	tst.b		(a3)				; Extreme X, Middle Y collided?
+	tst.b		(a3)				; Front X, Middle Y collided?
 	beq.s		.yCollision
 
 	bsr			CheckBrickHit		; X collision confirmed!
@@ -739,7 +790,7 @@ CheckBallToBrickCollision:
 	sub.w		d5,B_X_Right(a2)
 
 .yCollision
-	tst.b		(a4)				; Middle X, Extreme Y collided?
+	tst.b		(a4)				; Middle X, Front Y collided?
 	beq.s		.exit
 
 	exg			a4,a3

@@ -103,14 +103,6 @@ InitGameScreen:
 	bsr		DrawAvailableBalls
 	bsr		TransitionToNextLevel
 
-	IFD		ENABLE_ONESHOT_RELEASE
-	move.w	#INITDEBUGBALLSTARTX,d0	; Starting X pos
-	move.w	#INITDEBUGBALLSTARTY,d1	; Starting Y pos
-	move.l	#INITDEBUGBALLSPEEDX,d2	; Starting X speed
-	move.l	#INITDEBUGBALLSPEEDY,d3	; Starting Y speed
-	lea		Ball0(a5),a0
-	bsr		OneshotReleaseBall
-	ENDIF
 	IFD		ENABLE_BALLRELEASE
 	; lea	Bat2,a1
 	; bsr	PwrStartWideBat
@@ -551,6 +543,15 @@ TransitionToNextLevel:
 
 	bsr		AwaitAllFirebuttonsReleased
 
+
+	IFD		ENABLE_ONESHOT_RELEASE
+	move.w	#INITDEBUGBALLSTARTX,d0	; Starting X pos
+	move.w	#INITDEBUGBALLSTARTY,d1	; Starting Y pos
+	move.l	#INITDEBUGBALLSPEEDX,d2	; Starting X speed
+	move.l	#INITDEBUGBALLSPEEDY,d3	; Starting Y speed
+	lea		Ball0(a5),a0
+	bsr		OneshotReleaseBall
+	ENDIF
 	IFD		ENABLE_INSANO
 	bsr		PwrStartInsanoballz
 	ENDIF
@@ -559,23 +560,6 @@ TransitionToNextLevel:
 	ENDIF
 	IFD		ENABLE_DEBUG_GLUE
 	bsr		DebugGlueBats
-
-	; lea		Ball0(a5),a0
-	; move.w	#-2,d0
-	; ; move.w	#109,d1
-	; move.w	#(109+BAT_VERT_DEFAULTHEIGHT+BALL_DIAMETER),d1
-	; move.l	#INITDEBUGBALLSPEEDX,d2
-	; move.l	#INITDEBUGBALLSPEEDY,d3
-
-	; move.w  d0,hSprBobTopLeftXPos(a0)
-	; move.w  d1,hSprBobTopLeftYPos(a0)
-	; add.w	#BALL_DIAMETER,d0		; Translate to virtual pos
-	; add.w	#BALL_DIAMETER,d1
-	; move.w  d0,hSprBobBottomRightXPos(a0)
-	; move.w  d1,hSprBobBottomRightYPos(a0)
-	; move.w  d2,hSprBobXCurrentSpeed(a0)
-	; move.w  d3,hSprBobYCurrentSpeed(a0)
-
 	move.w	#260,d0
 	move.w	#200,d1
 	move.l	#INITDEBUGBALLSPEEDX,d2

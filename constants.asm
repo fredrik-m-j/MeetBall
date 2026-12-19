@@ -8,7 +8,7 @@ ENABLE_SANITYCHECK
 ; ENABLE_DEBUG_BALL			    ; Repeated insanoballz - check for escaping balls
 ; ENABLE_DEBUG_ENEMYCOLLISION	; Repeated ballrelease against target enemy	; broken
 ; ENABLE_DEBUG_BOUNCE_ONE		; Oneshot ballrelease against target area
-ENABLE_DEBUG_BOUNCE_REPT	    ; Repeated ballrelease against target area
+; ENABLE_DEBUG_BOUNCE_REPT	    ; Repeated ballrelease against target area
 ; ENABLE_DEBUG_INSANO			; Activate insanoballz
 ; ENABLE_DEBUG_PLAYERS		    ; Bat0 human. Bat1-3 CPU
 ; ENABLE_DEBUG_GLUE			    ; Release ball at glue bat
@@ -31,8 +31,10 @@ ENABLE_RELEASE_ONESHOT
 	ENDIF
 	IFD		ENABLE_DEBUG_BALL
 ENABLE_BALLDEBUG
-ENABLE_DEBUG_GAMEAREA
-ENABLE_BALLRELEASE
+ENABLE_TESTCASES
+; ENABLE_DEBUG_GAMEAREA
+ENABLE_ONESHOT_RELEASE
+ENABLE_INSANO
 	ENDIF
 	IFD		ENABLE_DEBUG_BOUNCE_ONE
 ENABLE_BALLDEBUG
@@ -54,10 +56,6 @@ ENABLE_DEBUG_GAMEAREA
 	ENDIF
 	IFD		ENABLE_DEBUG_INSANO
 ENABLE_INSANO
-	ENDIF
-	IFD		ENABLE_DEBUG_BALL
-ENABLE_INSANO
-ENABLE_TESTCASES
 	ENDIF
 
 
@@ -278,7 +276,6 @@ ANTIBOREDOM_SEC					=	8	; Seconds until something should happen on the GAMEAREA
 BALL_DIAMETER					=	7
 VC_FACTOR						=	64	; Virtual coordinates have 2^6 times resolution
 VC_POW							=	6	; Exponent/power (base = 2), giving 2^6 times resolution
-SPEED_FACTOR					=	6	; for increasing ballspeeds 16:16
 
 BALL_BLITSIZE					=	(64*7*4)+2	; hBobBlitSize
 BALL_MODULO						=	RL_SIZE-4
@@ -286,6 +283,8 @@ BALL_MODULO						=	RL_SIZE-4
 MIN_BALLSPEED					=	$2000
 DEFAULT_BALLSPEED				=	50
 USERMAX_BALLSPEED				=	84
+SPEEDUP_FACTOR					=	6	; for increasing ballspeeds 16:16
+SPEEDDOWN_FACTOR				=	4
 
 DEFAULT_RAMPUP					=	120
 MIN_RAMPUP						=	10
