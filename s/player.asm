@@ -1,4 +1,16 @@
 InitPlayers:
+	lea		Bat0,a1
+	jsr		EnableMenuBat
+
+	; Default to joystick controls and player 0
+	clr.b	Player0Enabled(a5)
+
+	IFD		ENABLE_DEBUG_PLAYERS
+	clr.b	Player1Enabled(a5)		; All CONTROL_JOYSTICK
+	clr.b	Player2Enabled(a5)
+	clr.b	Player3Enabled(a5)
+	ENDIF
+
 	lea		Bat0,a0
 	move.l	#Variables+Player0Score,hPlayerScore(a0)
 	lea		Bat1,a0
@@ -693,29 +705,21 @@ CheckVerticalPlayerMove:
 	add.w	d0,A_Y(a0)				; ... then follow this bat.
 	add.w	d0,B_Y_Bottom(a0)
 
-	; Ball getting sqashed? Check upper wall first.
+	; Ball getting sqashed?
 	moveq	#0,d1
 	moveq	#0,d2
-	move.w	A_Y(a0),d3				; Ball leaving right side of screen?
+	move.w	A_Y(a0),d3
 	move.w	d3,d2
 	swap	d3
 	move.w	A_X(a0),d3
 	move.w	d3,d1
-	bpl		.xOk
 
-	move.w	#0,d1
-	move.w	#0,d3
-
-.xOk
+	; Check upper wall first.
 	addq.w	#BALL_DIAMETER/2,d1		; Middle ball X
 
 	lsr.w	#3,d1					; To GAMEAREA column
 	lsr.w	#3,d2					; To GAMEAREA row
 
-	cmp.b	#40-1,d1				; Check upper bound
-	bls		.upperBoundOk
-	moveq	#40-1,d1
-.upperBoundOk
 	lea		GAMEAREA_ROW_LOOKUP,a2
 	add.b	d2,d2
 	add.b	d2,d2
@@ -762,7 +766,9 @@ CheckVerticalPlayerMove:
 
 .nextBall
 	move.l	a0,a2					; It was held on the bat - update sprite
+	move.l	d0,-(sp)				; Save batspeed for next iteration
 	bsr		MoveSprite
+	move.l	(sp)+,d0
 
 	bra		.ballLoop
 .exit
@@ -858,66 +864,52 @@ CheckHorizontalPlayerMove:
 	add.w	d0,A_X(a0)				; ... then follow this bat.
 	add.w	d0,B_X_Right(a0)
 
+	; Ball getting sqashed?
+	moveq	#0,d1
+	moveq	#0,d2
+	move.w	A_X(a0),d3				; Keep ball X & Y
+	swap	d3
+	move.w	A_Y(a0),d3
+	move.w	d3,d2
+	bpl		.yOk					; Ball leaving top of screen?
+	moveq	#0,d2
+	moveq	#0,d3
+.yOk
+	swap	d3
+	move.w	d3,d1
 
-; TODO: !!!
+	addq.w	#BALL_DIAMETER/2,d2		; Middle ball Y
 
+	lsr.w	#3,d1					; To GAMEAREA column
+	lsr.w	#3,d2					; To GAMEAREA row
 
-; 	; Ball getting sqashed? Check left wall first.
-	
-; 	moveq	#0,d1
-; 	moveq	#0,d2
-; 	move.l	hSprBobTopLeftXPos(a0),d3	; Keep ball X & Y
-; 	move.w	d3,d2
-; 	bpl		.yOk					; Ball leaving top of screen?
-; 	move.w	#0,d2
-; 	move.w	#0,d3
-; .yOk
-; 	swap	d3
-; 	move.w	d3,d1
+	cmp.b	#3,d1					; Check left bound
+	bhi		.leftBoundOk
+	moveq	#3,d1
+.leftBoundOk
+	lea		GAMEAREA_ROW_LOOKUP,a2
+	add.b	d2,d2
+	add.b	d2,d2
+	add.l	d2,a2
+	move.l	(a2),a2					; Row found
 
-; 	lsr.w	#VC_POW,d1				; To screen coord + GAMEAREA column
-; 	lsr.w	#VC_POW,d2				; To screen coord + GAMEAREA row
-; 	addq.w	#3,d2					; Middle ball Y
+	tst.b	(a2,d1.w)				; Collision?
+	beq		.checkRightWall
 
-; 	lsr.w	#3,d1					; To GAMEAREA column
-; 	lsr.w	#3,d2					; To GAMEAREA row
+	addq.w	#BALL_DIAMETER/2,A_X(a0)	; For better looks - adjust X
+	addq.w	#BALL_DIAMETER/2,B_X_Right(a0)
 
-; 	cmp.b	#$1f,d2					; Check upper bound
-; 	bls		.upperBoundOk
-; 	moveq	#$1f,d2
-; .upperBoundOk
-; 	lea		GAMEAREA_ROW_LOOKUP,a2
-; 	add.b	d2,d2
-; 	add.b	d2,d2
-; 	add.l	d2,a2
-; 	move.l	(a2),a2					; Row found
+	bra		.moveBallY
 
-; 	add.l	d1,a2					; Byte found
+.checkRightWall
+	sub.l	d1,a2					; Still on same row
 
-; 	tst.b	(a2)					; Collision?
-; 	beq		.checkRightWall
+	moveq	#40+1+1-4,d1			; Right wall column
+	tst.b	(a2,d1.w)				; Collision?
+	beq		.nextBall
 
-; 	move.w	#2*VC_FACTOR,d3			; For better looks - adjust X
-; 	add.w	d3,hSprBobTopLeftXPos(a0)
-; 	add.w	d3,hSprBobBottomRightXPos(a0)
-
-; 	bra		.moveBallY
-
-; .checkRightWall
-; 	sub.l	d1,a2					; Still on same row
-
-; 	move.w	d3,d1					; Restore X
-; 	lsr.w	#VC_POW,d1				; To screen coord
-; 	addq.w	#BALL_DIAMETER,d1		; Right side of ball
-; 	lsr.w	#3,d1					; To GAMEAREA row
-
-; 	tst.b	(a2,d1.l)				; Collision?
-; 	beq		.nextBall
-
-
-; 	move.w	#4*VC_FACTOR,d3			; For better looks - adjust X
-; 	sub.w	d3,hSprBobTopLeftXPos(a0)
-; 	sub.w	d3,hSprBobBottomRightXPos(a0)
+	subq.w	#BALL_DIAMETER/2,A_X(a0)	; For better looks - adjust X
+	subq.w	#BALL_DIAMETER/2,B_X_Right(a0)
 
 .moveBallY
 	cmpa.l	#Bat2,a4				; Set new ball Y
@@ -933,7 +925,9 @@ CheckHorizontalPlayerMove:
 
 .nextBall
 	move.l	a0,a2					; It was held on the bat - update sprite
+	move.l	d0,-(sp)				; Save batspeed for next iteration
 	bsr		MoveSprite
+	move.l	(sp)+,d0
 
 	bra		.ballLoop
 .exit
@@ -1165,6 +1159,7 @@ CheckPlayer0Spin:
 
 	; lsl.w	#8,d6 -	stack-word-shift-eight
 	move.b	d6,-(sp)
+	; m68k-lint-disable-next-line suspicious/partial-register-write
 	move.w	(sp)+,d6
 	clr.b	d6
 
@@ -1221,6 +1216,7 @@ CheckPlayer1Spin:
 
 	; lsl.w	#8,d6 -	stack-word-shift-eight
 	move.b	d6,-(sp)
+	; m68k-lint-disable-next-line suspicious/partial-register-write
 	move.w	(sp)+,d6
 	clr.b	d6
 
@@ -1281,7 +1277,9 @@ CheckPlayer2Spin:
 	cmpi.b	#JOY_NOTHING,d3
 	beq		.done
 
+	; lsl.w	#8,d6 -	stack-word-shift-eight
 	move.b	d6,-(sp)
+	; m68k-lint-disable-next-line suspicious/partial-register-write
 	move.w	(sp)+,d6
 	clr.b	d6
 
@@ -1336,7 +1334,9 @@ CheckPlayer3Spin:
 	cmpi.b	#JOY_NOTHING,d3
 	beq		.done
 
+	; lsl.w	#8,d6 -	stack-word-shift-eight
 	move.b	d6,-(sp)
+	; m68k-lint-disable-next-line suspicious/partial-register-write
 	move.w	(sp)+,d6
 	clr.b	d6
 

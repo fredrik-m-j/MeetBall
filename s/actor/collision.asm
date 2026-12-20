@@ -1130,7 +1130,7 @@ VertBounceVeryExtraDown:
 ; In:	a1 = adress to bat
 ; In:	a2 = adress to ball
 HorizontalBatCollision:
-	move.l		a2,a0
+	move.l		a2,a0				; Save and work with ball in a0
 
 	moveq		#BALL_DIAMETER/2,d1	; Use ball centre X pos in comparisons
 
@@ -1165,6 +1165,7 @@ HorizontalBatCollision:
 	beq			.sfx
 	sub.w		d1,A_Y(a0)			; New Y position with compensation for excess speed
 	sub.w		d1,B_Y_Bottom(a0)
+	bra			.sfx
 .bat3
 	move.w		hSprBobBottomRightYPos(a1),d1		 ; Check for any excess speed/"ball inside bat"
 	sub.w		A_Y(a0),d1			; Any excess is a positive number
@@ -1187,7 +1188,7 @@ HorizontalBatCollision:
 	move.l		A_Y_CurrentSpeed(a0),A_Y_Speed(a0)
 	clr.l		A_X_CurrentSpeed(a0)	; Clear X + Y speeds
 	clr.l		A_Y_CurrentSpeed(a0)
-
+	move.w		#BALL_HELD,A_State(a0)
 .ballOwner
 	cmp.l		#2,AllBalls			; Insano?
 	bhi			.exit
@@ -1197,7 +1198,7 @@ HorizontalBatCollision:
 
 .exit
 	move.w		#SOFTLOCK_FRAMES<<8+ANTIBOREDOM_SEC,GameTick(a5)	; Reset soft-lock + boredom counters
-	move.l		a0,a2
+	move.l		a0,a2				; Restore ball
 	rts
 
 ; In:	a0 = adress to ball

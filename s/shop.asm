@@ -228,7 +228,7 @@ EnterShop:
 	bra		.exit
 	ENDIF
 
-	move.l	hPlayerBat(a0),a1
+	move.l	A_OwnerPtr(a0),a1
 	lea		Bat2,a3
 	cmpa.l	a3,a1
 	bne.s	.bat3

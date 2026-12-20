@@ -1,16 +1,4 @@
 InitControlscreen:
-	lea		Bat0,a1
-	bsr		EnableMenuBat
-
-	; Default to joystick controls and player 0
-	clr.b	Player0Enabled(a5)
-
-	IFD		ENABLE_DEBUG_PLAYERS
-	clr.b	Player1Enabled(a5)		; All CONTROL_JOYSTICK
-	clr.b	Player2Enabled(a5)
-	clr.b	Player3Enabled(a5)
-	ENDIF
-
 	jsr		ResetPlayers
 	bsr		ResetBalls
 	bsr		MoveBall0ToOwner

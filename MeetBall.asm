@@ -283,9 +283,9 @@ START:
 	move.w	#%1000001111111111,DMACON(a6) 	; Setup DMA for BPL,COP,SPR,BLT,AUD0-3
 
 	jsr		InstallMusicPlayer
+	jsr		InitBalls				; Init-order is important
 	jsr		InitPlayers
 	jsr		InitScores
-	jsr		InitBalls
 	jsr		InitBobs
 	bsr		InitPowerup
 	bsr		InitEnemies
