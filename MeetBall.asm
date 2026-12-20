@@ -297,7 +297,7 @@ START:
 .title
 	bsr		ShowTitlescreen
 
-	cmp.b	#USERINTENT_PLAY,UserIntentState(a5)
+	tst.b	UserIntentState(a5)		; #USERINTENT_PLAY ?
 	beq		.controls
 	cmp.b	#USERINTENT_CREDITS,UserIntentState(a5)
 	beq		.credits
@@ -331,7 +331,7 @@ START:
 .powerups
 	bsr		ShowPowerupscreen
 
-	cmp.b	#USERINTENT_PLAY,UserIntentState(a5)
+	tst.b	UserIntentState(a5)		; #USERINTENT_PLAY ?
 	beq		.title
 	cmp.b	#USERINTENT_QUIT,UserIntentState(a5)
 	beq		.title
@@ -407,7 +407,7 @@ InitVariables:
 	; --- Actors ---
 	; Projectiles
 	; Ball
-	move.b	#0,Ball0+A_Id(a5)
+	clr.b	Ball0+A_Id(a5)
 	move.b	#1,Ball1+A_Id(a5)
 	move.b	#2,Ball2+A_Id(a5)
 	move.b	#3,Ball3+A_Id(a5)

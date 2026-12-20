@@ -181,7 +181,7 @@ ReleaseBallFromPosition:
 	move.w	d1,B_Y_Bottom(a0)
 	move.l	d2,A_X_CurrentSpeed(a0)
 	move.l	d3,A_Y_CurrentSpeed(a0)
-	move.w	#BALL_MOVING,A_State(a0)
+	clr.w	A_State(a0)				; Set #BALL_MOVING
 
     ; Adjust Bat0
 	; lea	Bat0,a0
@@ -207,7 +207,7 @@ OneshotReleaseBall:
 	move.w	d1,B_Y_Bottom(a0)
 	move.l	d2,A_X_CurrentSpeed(a0)
 	move.l	d3,A_Y_CurrentSpeed(a0)
-	move.w	#BALL_MOVING,A_State(a0)
+	clr.w	A_State(a0)				; #BALL_MOVING
 	
 	rts
 
