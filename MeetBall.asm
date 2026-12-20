@@ -73,7 +73,7 @@ _main:
 	include	's/audio/ptplayer.asm'
 	include	's/hwsprites.asm'
 	include	's/bobs.asm'
-	include	's/player.asm'
+	include	's/actor/character/player.asm'
 	include	's/actor/projectile/balls.asm'
 	include	's/score.asm'
 	include	's/gamearea.asm'
