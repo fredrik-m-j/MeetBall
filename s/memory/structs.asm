@@ -113,8 +113,6 @@ Spr_CopSpritePtr		so.l	1	; Address into copperlist
 Spr_Col1				so.w	1
 Spr_Col2				so.w	1
 Spr_Col3				so.w	1
-; Spr_DataR				so.l	1	; Address to raw pixel data
-; Spr_DataL				so.l	1	; -"-
 Sprstruct_Sizeof    	so.w    0
 
 	SETSO	0
@@ -138,8 +136,12 @@ A_State					so.w	1
 A_OwnerPtr				so.l	1	; Usually address to a bat
 A_X						so.w	1	; 16:16, fraction in lower word.
 A_X_fraction			so.w	1
-A_Y						so.w	1	; 16:16, fraction in lower word.
+A_X_Right				so.w	1	; 16:16
+A_X_RightFraction		so.w	1
+A_Y						so.w	1	; 16:16
 A_Y_fraction			so.w	1
+A_Y_Bottom				so.w	1	; 16:16
+A_Y_BottomFraction		so.w	1
 A_Width					so.w	1
 A_Height   		       	so.w    1
 ; A_HBWidth				so.w	1
@@ -167,13 +169,21 @@ A_LastIndex				so.b	1
 Actorstruct_sizeof		so.w	0
 
 	SETSO	0
+P_Actor					so.b	Actorstruct_sizeof
+P_Bob					so.b	Bobstruct_sizeof
+P_BatZonesPtr			so.l	1	; Pointer to LUT
+P_Score					so.l	1
+P_BatEffects			so.w	1
+P_Batsize				so.l	1	; TODO: could be .w or .b
+P_BatGunCooldown		so.w	1
+P_AccentCol1			so.w	1
+P_AccentCol2			so.w	1
+Playerstruct_Sizeof		so.w	1
+
+	SETSO	0
 ; Ball
 B_Actor					so.b	Actorstruct_sizeof
 B_Spr					so.b	Sprstruct_Sizeof
-B_X_Right				so.w	1	; 16:16, fraction in lower word.
-B_X_RightFraction		so.w	1
-B_Y_Bottom				so.w	1	; 16:16, fraction in lower word.
-B_Y_BottomFraction		so.w	1
 B_Effects				so.w	1
 ;P_Fadestruct			so.b	Fadestruct_Sizeof
 ;LP_Moved					so.b	Tostruct_sizeof
@@ -192,6 +202,4 @@ Powerupstruct_Sizeof	so.w    0
 	SETSO	0
 Bullet_Actor			so.b	Actorstruct_sizeof
 Bullet_Bob				so.b	Bobstruct_sizeof
-Bullet_X_Right			so.w	1
-Bullet_Y_Bottom			so.w	1
 Bulletstruct_Sizeof		so.w	0

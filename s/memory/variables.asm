@@ -38,15 +38,17 @@ MusicOldFilter:     			rs.b    1 	; 0 = enabled. 1 = disabled
 EnableSfx:      				rs.b    1	; -1 = disabled. 0 = enabled
 
 ; ------------------ Players ------------------ 
+Player0:						rs.b	Playerstruct_Sizeof
+Player1:						rs.b	Playerstruct_Sizeof
+Player2:						rs.b	Playerstruct_Sizeof
+Player3:						rs.b	Playerstruct_Sizeof
+
 Player0Enabled:					rs.b	1
 Player1Enabled:					rs.b	1
 Player2Enabled:					rs.b	1
 Player3Enabled:					rs.b	1
+PlayersEnabledCopy:				rs.l	1
 
-Player0Score:					rs.l	1
-Player1Score:					rs.l	1
-Player2Score:					rs.l	1
-Player3Score:					rs.l	1
 DirtyPlayer0Score:				rs.b	1
 DirtyPlayer1Score:				rs.b	1
 DirtyPlayer2Score:				rs.b	1
@@ -62,7 +64,6 @@ Bat2BobMaskPtr:					rs.l	1
 Bat3BobPtr:						rs.l	1
 Bat3BobMaskPtr:					rs.l	1
 
-PlayersEnabledCopy:				rs.l	1
 BallOwnerCopy:					rs.l	1
 
 Player0AfterHitCount:			rs.b	1

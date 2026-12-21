@@ -1,5 +1,142 @@
+; Bat0:
+; 	dc.l	0			; hAddress
+; 	dc.l	0			; hSize +/- height/width
+; 	dc.l	tBob		; hType
+; 	dc.l	VerticalBatZones	; hFunctionlistAddress - bounce routines
+; 	dc.l	0			; hPlayerScore
+; 	dc.l	0			; hPlayerBat
+; 	dc.l	0			; hSprBobMaskAddress
+; 	dc.l	DEFAULT_MASK	; hBobBlitMasks
+
+; 	dc.w	0			; hSprBobTopLeftXPos
+; 	dc.w	0			; hSprBobTopLeftYPos
+; 	dc.w	0			; hSprBobBottomRightXPos
+; 	dc.w	0			; hSprBobBottomRightYPos
+; 	dc.w    0			; hSprBobXCurrentSpeed
+; 	dc.w    0			; hSprBobYCurrentSpeed
+; 	dc.w    0			; hSprBobXSpeed
+; 	dc.w    BAT_DEFAULTSPEED			; hSprBobYSpeed
+; 	dc.w	BAT_VERT_DEFAULTHEIGHT	; hSprBobHeight
+; 	dc.w	7			; hSprBobWidth
+; 	dc.w	$151		; hSprBobAccentCol1
+; 	dc.w 	$393		; hSprBobAccentCol2
+; 	dc.w	0			; hBobLeftXOffset
+; 	dc.w	0			; hBobRightXOffset
+; 	dc.w	BAT_VERTICALMARGIN		; hBobTopYOffset
+; 	dc.w	BAT_VERTICALMARGIN		; hBobBottomYOffset
+; 	dc.w	0			; hBobBlitSrcModulo
+; 	dc.w	BAT_VERTICAL_MODULO	; hBobBlitDestModulo
+; 	dc.w	(64*(BAT_VERT_DEFAULTHEIGHT+BAT_VERTICALMARGIN+BAT_VERTICALMARGIN)*4)+1	; hBobBlitSize
+; 	dc.w	0			; hBatEffects
+; 	dc.w	0			; hBatGunCooldown
+
+; Bat1:
+; 	dc.l	0			; hAddress
+; 	dc.l	0			; hSize +/- height/width
+; 	dc.l	tBob		; hType
+; 	dc.l	VerticalBatZones	; hFunctionlistAddress - bounce routines
+; 	dc.l	0			; hPlayerScore
+; 	dc.l	0			; hPlayerBat
+; 	dc.l	0			; hSprBobMaskAddress
+; 	dc.l	DEFAULT_MASK		; hBobBlitMasks
+
+; 	dc.w	0			; hSprBobTopLeftXPos
+; 	dc.w	0			; hSprBobTopLeftYPos
+; 	dc.w	0			; hSprBobBottomRightXPos
+; 	dc.w	0			; hSprBobBottomRightYPos
+; 	dc.w    0			; hSprBobXCurrentSpeed
+; 	dc.w    0			; hSprBobYCurrentSpeed
+; 	dc.w    0			; hSprBobXSpeed
+; 	dc.w    BAT_DEFAULTSPEED		; hSprBobYSpeed
+; 	dc.w	BAT_VERT_DEFAULTHEIGHT	; hSprBobHeight
+; 	dc.w	7			; hSprBobWidth
+; 	dc.w	$933		; hSprBobAccentCol1
+; 	dc.w 	$d88		; hSprBobAccentCol2
+; 	dc.w	0			; hBobLeftXOffset
+; 	dc.w	0			; hBobRightXOffset
+; 	dc.w	BAT_VERTICALMARGIN		; hBobTopYOffset
+; 	dc.w	BAT_VERTICALMARGIN		; hBobBottomYOffset
+; 	dc.w	0			; hBobBlitSrcModulo
+; 	dc.w	BAT_VERTICAL_MODULO	; hBobBlitDestModulo
+; 	dc.w	(64*(BAT_VERT_DEFAULTHEIGHT+BAT_VERTICALMARGIN+BAT_VERTICALMARGIN)*4)+1	; hBobBlitSize
+; 	dc.w	0			; hBatEffects
+; 	dc.w	0			; hBatGunCooldown
+
+; Bat2:
+; 	dc.l	0			; hAddress
+; 	dc.l	0			; hSize +/- height/width
+; 	dc.l	tBob		; hType
+; 	dc.l	HorizBatZones		; hFunctionlistAddress - bounce routines
+; 	dc.l	0			; hPlayerScore
+; 	dc.l	0			; hPlayerBat
+; 	dc.l	0			; hSprBobMaskAddress
+; 	dc.l	DEFAULT_MASK		; hBobBlitMasks
+
+; 	dc.w	140			; hSprBobTopLeftXPos
+; 	dc.w	244			; hSprBobTopLeftYPos
+; 	dc.w	140+41		; hSprBobBottomRightXPos
+; 	dc.w	244+7		; hSprBobBottomRightYPos
+; 	dc.w    0			; hSprBobXCurrentSpeed
+; 	dc.w    0			; hSprBobYCurrentSpeed
+; 	dc.w    BAT_DEFAULTSPEED		; hSprBobXSpeed
+; 	dc.w    0			; hSprBobYSpeed
+; 	dc.w	7			; hSprBobHeight
+; 	dc.w	BAT_HORIZ_DEFAULTWIDTH	; hSprBobWidth
+; 	dc.w	$666		; hSprBobAccentCol1
+; 	dc.w 	$bbb		; hSprBobAccentCol2
+; 	;	dc.w	32+1			; hBobLeftXOffset, +1 to get cleaner extended bat
+; 	dc.w	BAT_HORIZ_LEFT_OFFSET	; hBobLeftXOffset, (Add +1 to get cleaner extended bat - but incorrect draw)
+; 	dc.w	20-1		; hBobRightXOffset,-1 to get cleaner extended bat
+; 	dc.w	0			; hBobTopYOffset
+; 	dc.w	0			; hBobBottomYOffset
+; 	dc.w	0			; hBobBlitSrcModulo
+; 	dc.w	BAT_HORIZONTAL_MODULO	; hBobBlitDestModulo
+; 	dc.w	BAT_HORIZONTAL_BLITSIZE	; hBobBlitSize
+; 	dc.w	0			; hBatEffects
+; 	dc.w	0			; hBatGunCooldown
+
+; Bat3:
+; 	dc.l	0			; hAddress
+; 	dc.l	0			; hSize +/- height/width
+; 	dc.l	tBob		; hType
+; 	dc.l	HorizBatZones		; hFunctionlistAddress - bounce routines
+; 	dc.l	0			; hPlayerScore
+; 	dc.l	0			; hPlayerBat
+; 	dc.l	0			; hSprBobMaskAddress
+; 	dc.l	DEFAULT_MASK		; hBobBlitMasks
+	
+; 	dc.w	140			; hSprBobTopLeftXPos
+; 	dc.w	2			; hSprBobTopLeftYPos
+; 	dc.w	140+41		; hSprBobBottomRightXPos
+; 	dc.w	2+7			; hSprBobBottomRightYPos
+; 	dc.w    0			; hSprBobXCurrentSpeed
+; 	dc.w    0			; hSprBobYCurrentSpeed
+; 	dc.w    BAT_DEFAULTSPEED		; hSprBobXSpeed
+; 	dc.w    0			; hSprBobYSpeed
+; 	dc.w	7			; hSprBobHeight
+; 	dc.w	BAT_HORIZ_DEFAULTWIDTH	; hSprBobWidth
+; 	dc.w	$339		; hSprBobAccentCol1
+; 	dc.w 	$88d		; hSprBobAccentCol2
+; 	;	dc.w	32+1			; hBobLeftXOffset, +1 to get cleaner extended bat
+; 	dc.w	BAT_HORIZ_LEFT_OFFSET	; hBobLeftXOffset, (Add +1 to get cleaner extended bat - but incorrect draw)
+; 	dc.w	20-1		; hBobRightXOffset,-1 to get cleaner extended bat
+; 	dc.w	0			; hBobTopYOffset
+; 	dc.w	0			; hBobBottomYOffset
+; 	dc.w	0			; hBobBlitSrcModulo
+; 	dc.w	BAT_HORIZONTAL_MODULO	; hBobBlitDestModulo
+; 	dc.w	BAT_HORIZONTAL_BLITSIZE	; hBobBlitSize
+; 	dc.w	0			; hBatEffects
+; 	dc.w	0			; hBatGunCooldown
+
+
+
+
+
+
+
+
 InitPlayers:
-	lea		Bat0,a1
+	lea		Player0(a5),a1
 	jsr		EnableMenuBat
 
 	; Default to joystick controls and player 0
@@ -11,24 +148,16 @@ InitPlayers:
 	clr.b	Player3Enabled(a5)
 	ENDIF
 
-	lea		Bat0,a0
-	move.l	#Variables+Player0Score,hPlayerScore(a0)
-	lea		Bat1,a0
-	move.l	#Variables+Player1Score,hPlayerScore(a0)
-	lea		Bat2,a0
-	move.l	#Variables+Player2Score,hPlayerScore(a0)
-	lea		Bat3,a0
-	move.l	#Variables+Player3Score,hPlayerScore(a0)
 	rts
 
 ResetPlayers:
-	lea		Bat0,a0
-	clr.l	hSize(a0)
-	move.w	#BAT_VERT_DEFAULTHEIGHT,hSprBobHeight(a0)
+	lea		Player0(a5),a0
+	clr.l	P_Batsize(a0)
+	move.w	#BAT_VERT_DEFAULTHEIGHT,A_Height(a0)
 	move.w	#312,d0
-	move.w	d0,hSprBobTopLeftXPos(a0)
-	add.w	hSprBobWidth(a0),d0
-	move.w	d0,hSprBobBottomRightXPos(a0)
+	move.w	d0,A_X(a0)
+	add.w	A_Width(a0),d0
+	move.w	d0,A_X_Right(a0)
 	
 	tst.b	UserIntentState(a5)		; Demo?
 	bgt		.demo0
@@ -37,23 +166,23 @@ ResetPlayers:
 .demo0
 	move.w	#DISP_HEIGHT-BAT_VERT_DEFAULTHEIGHT-BAT_VERTICAL_BOARDMARGIN,d0	; Hardcode bottom Y
 .bat0StartPos
-	move.w	d0,hSprBobTopLeftYPos(a0)
-	add.w	hSprBobHeight(a0),d0
-	move.w	d0,hSprBobBottomRightYPos(a0)
-	clr.w	hSprBobYCurrentSpeed(a0)
-	move.w	#BAT_DEFAULTSPEED,hSprBobYSpeed(a0)
-	move.l	#VerticalBatZones,hFunctionlistAddress(a0)
-	clr.w	hBatEffects(a0)
-	clr.w	hBatGunCooldown(a0)
+	move.w	d0,A_Y(a0)
+	add.w	A_Height(a0),d0
+	move.w	d0,A_Y_Bottom(a0)
+	clr.l	A_Y_CurrentSpeed(a0)
+	move.l	#BAT_DEFAULTSPEED,A_Y_Speed(a0)
+	move.l	#VerticalBatZones,P_BatZonesPtr(a0)
+	clr.w	P_BatEffects(a0)
+	clr.w	P_BatGunCooldown(a0)
 
 	
-	lea		Bat1,a0
-	clr.l	hSize(a0)
-	move.w	#BAT_VERT_DEFAULTHEIGHT,hSprBobHeight(a0)
+	lea		Player1(a5),a0
+	clr.l	P_Batsize(a0)
+	move.w	#BAT_VERT_DEFAULTHEIGHT,A_Height(a0)
 	moveq	#1,d0
-	move.w	d0,hSprBobTopLeftXPos(a0)
-	add.w	hSprBobWidth(a0),d0
-	move.w	d0,hSprBobBottomRightXPos(a0)
+	move.w	d0,A_X(a0)
+	add.w	A_Width(a0),d0
+	move.w	d0,A_X_Right(a0)
 	
 	tst.b	UserIntentState(a5)		; Demo?
 	bgt		.demo1
@@ -62,50 +191,52 @@ ResetPlayers:
 .demo1
 	move.w	#DISP_HEIGHT-BAT_VERT_DEFAULTHEIGHT-BAT_VERTICAL_BOARDMARGIN,d0	; Hardcode bottom Y
 .bat1StartPos
-	move.w	d0,hSprBobTopLeftYPos(a0)
-	add.w	hSprBobHeight(a0),d0
-	move.w	d0,hSprBobBottomRightYPos(a0)
-	clr.w	hSprBobYCurrentSpeed(a0)
-	move.w	#BAT_DEFAULTSPEED,hSprBobYSpeed(a0)
-	move.l	#VerticalBatZones,hFunctionlistAddress(a0)
-	clr.w	hBatEffects(a0)
-	clr.w	hBatGunCooldown(a0)
+	move.w	d0,A_Y(a0)
+	add.w	A_Height(a0),d0
+	move.w	d0,A_Y_Bottom(a0)
+	clr.l	A_Y_CurrentSpeed(a0)
+	move.l	#BAT_DEFAULTSPEED,A_Y_Speed(a0)
+	move.l	#VerticalBatZones,P_BatZonesPtr(a0)
+	clr.w	P_BatEffects(a0)
+	clr.w	P_BatGunCooldown(a0)
 
-	lea		Bat2,a0
-	clr.l	hSize(a0)
-	move.w	#BAT_HORIZ_DEFAULTWIDTH,hSprBobWidth(a0)
+	lea		Player2(a5),a0
+	clr.l	P_Batsize(a0)
+	move.w	#BAT_HORIZ_DEFAULTWIDTH,A_Width(a0)
 	move.w	#DISP_WIDTH/2-BAT_HORIZ_DEFAULTWIDTH/2,d0
-	move.w	d0,hSprBobTopLeftXPos(a0)
+	move.w	d0,A_X(a0)
 	add.w	#BAT_HORIZ_DEFAULTWIDTH,d0
-	move.w	d0,hSprBobBottomRightXPos(a0)
+	move.w	d0,A_X_Right(a0)
 	move.w	#248,d0
-	move.w	d0,hSprBobTopLeftYPos(a0)
-	add.w	hSprBobHeight(a0),d0
-	move.w	d0,hSprBobBottomRightYPos(a0)
-	clr.w	hSprBobXCurrentSpeed(a0)
-	move.w	#BAT_DEFAULTSPEED,hSprBobXSpeed(a0)
-	move.l	#(32<<16)|(20-1),hBobLeftXOffset(a0)	; Also sets YOffset
-	move.l	#HorizBatZones,hFunctionlistAddress(a0)
-	clr.w	hBatEffects(a0)
-	clr.w	hBatGunCooldown(a0)
+	move.w	d0,A_Y(a0)
+	add.w	A_Height(a0),d0
+	move.w	d0,A_Y_Bottom(a0)
+	clr.l	A_X_CurrentSpeed(a0)
+	move.l	#BAT_DEFAULTSPEED,A_X_Speed(a0)
+	move.w	#32,P_Bob+Bob_X_LeftOffset(a0)
+	move.w	#20-1,P_Bob+Bob_X_RightOffset(a0)
+	move.l	#HorizBatZones,P_BatZonesPtr(a0)
+	clr.w	P_BatEffects(a0)
+	clr.w	P_BatGunCooldown(a0)
 
-	lea		Bat3,a0
-	clr.l	hSize(a0)
-	move.w	#BAT_HORIZ_DEFAULTWIDTH,hSprBobWidth(a0)
+	lea		Player3(a5),a0
+	clr.l	P_Batsize(a0)
+	move.w	#BAT_HORIZ_DEFAULTWIDTH,A_Width(a0)
 	move.w	#DISP_WIDTH/2-BAT_HORIZ_DEFAULTWIDTH/2,d0
-	move.w	d0,hSprBobTopLeftXPos(a0)
+	move.w	d0,A_X(a0)
 	add.w	#BAT_HORIZ_DEFAULTWIDTH,d0
-	move.w	d0,hSprBobBottomRightXPos(a0)
+	move.w	d0,A_X_Right(a0)
 	move.w	#1,d0
-	move.w	d0,hSprBobTopLeftYPos(a0)
-	add.w	hSprBobHeight(a0),d0
-	move.w	d0,hSprBobBottomRightYPos(a0)
-	clr.w	hSprBobXCurrentSpeed(a0)
-	move.w	#BAT_DEFAULTSPEED,hSprBobXSpeed(a0)
-	move.l	#((32+1)<<16)|(20-1),hBobLeftXOffset(a0) ; Sets YOffset too, +1 to get cleaner extended bat
-	move.l	#HorizBatZones,hFunctionlistAddress(a0)
-	clr.w	hBatEffects(a0)
-	clr.w	hBatGunCooldown(a0)
+	move.w	d0,A_Y(a0)
+	add.w	A_Height(a0),d0
+	move.w	d0,A_Y_Bottom(a0)
+	clr.l	A_X_CurrentSpeed(a0)
+	move.l	#BAT_DEFAULTSPEED,A_X_Speed(a0)
+	move.w	#32+1,P_Bob+Bob_X_LeftOffset(a0)	; +1 to get cleaner extended bat
+	move.w	#20-1,P_Bob+Bob_X_RightOffset(a0)
+	move.l	#HorizBatZones,P_BatZonesPtr(a0)
+	clr.w	P_BatEffects(a0)
+	clr.w	P_BatGunCooldown(a0)
 
 	rts
 
@@ -133,12 +264,17 @@ InitPlayerBobs:
 	lea		Bat0ActiveBobMask,a4
 	bsr		CopyBlitToActiveBob
 
-	lea		Bat0,a1
-	move.l	#Bat0ActiveBob,hAddress(a1)
-	add.l	#2*4*12,hAddress(a1)
-	move.l	#Bat0ActiveBobMask,hSprBobMaskAddress(a1)
-	add.l	#2*4*12,hSprBobMaskAddress(a1)
-	move.w	#(64*(33+BAT_VERTICALMARGIN+BAT_VERTICALMARGIN)*4)+1,hBobBlitSize(a1)
+	lea		Player0(a5),a1
+	move.w	#BAT_VERTICALMARGIN,P_Bob+Bob_Y_TopOffset(a1)
+	move.w	#BAT_VERTICALMARGIN,P_Bob+Bob_Y_BottomOffset(a1)
+	move.l	#Bat0ActiveBob,P_Bob+Bob_Gfx(a1)
+	add.l	#2*4*12,P_Bob+Bob_Gfx(a1)
+	move.l	#Bat0ActiveBobMask,P_Bob+Bob_Mask(a1)
+	add.l	#2*4*12,P_Bob+Bob_Mask(a1)
+	moveq	#DEFAULT_MASK,d0
+	move.l	d0,P_Bob+Bob_Blitmasks(a1)
+	move.w	#BAT_VERTICAL_MODULO,P_Bob+Bob_DestModulo(a1)
+	move.w	#(64*(33+BAT_VERTICALMARGIN+BAT_VERTICALMARGIN)*4)+1,P_Bob+Bob_Blitsize(a1)
 
 	move.l	BobsBitmapbasePtr(a5),d1
 	addi.l 	#(RL_SIZE*(29-BAT_VERTICALMARGIN-12)*4)+34,d1		; line 30 - offsets
@@ -163,13 +299,17 @@ InitPlayerBobs:
 	move.l	#$09f00000,d0
 	bsr		CopyBlitToActiveBob
 
-	lea		Bat1,a1
-	move.l	#Bat1ActiveBob,hAddress(a1)
-	add.l	#2*4*12,hAddress(a1)
-	move.l	#Bat1ActiveBobMask,hSprBobMaskAddress(a1)
-	add.l	#2*4*12,hSprBobMaskAddress(a1)
-	move.w	#(64*(33+BAT_VERTICALMARGIN+BAT_VERTICALMARGIN)*4)+1,hBobBlitSize(a1)
-
+	lea		Player1(a5),a1
+	move.w	#BAT_VERTICALMARGIN,P_Bob+Bob_Y_TopOffset(a1)
+	move.w	#BAT_VERTICALMARGIN,P_Bob+Bob_Y_BottomOffset(a1)
+	move.l	#Bat1ActiveBob,P_Bob+Bob_Gfx(a1)
+	add.l	#2*4*12,P_Bob+Bob_Gfx(a1)
+	move.l	#Bat1ActiveBobMask,P_Bob+Bob_Mask(a1)
+	add.l	#2*4*12,P_Bob+Bob_Mask(a1)
+	moveq	#DEFAULT_MASK,d0
+	move.l	d0,P_Bob+Bob_Blitmasks(a1)
+	move.w	#BAT_VERTICAL_MODULO,P_Bob+Bob_DestModulo(a1)
+	move.w	#(64*(33+BAT_VERTICALMARGIN+BAT_VERTICALMARGIN)*4)+1,P_Bob+Bob_Blitsize(a1)
 
 	move.l	BobsBitmapbasePtr(a5),d1
 
@@ -193,10 +333,15 @@ InitPlayerBobs:
 	lea		Bat2ActiveBobMask,a4
 	bsr		CopyBlitToActiveBob
 
-	lea		Bat2,a1
-	move.l	#Bat2ActiveBob,hAddress(a1)
-	move.l	#Bat2ActiveBobMask,hSprBobMaskAddress(a1)
-
+	lea		Player2(a5),a1
+	move.w	#BAT_HORIZ_LEFT_OFFSET,P_Bob+Bob_X_LeftOffset(a1)	; Add +1 to get cleaner extended bat - but incorrect draw
+	move.w	#BAT_HORIZ_RIGHT_OFFSET,P_Bob+Bob_X_RightOffset(a1)	; ––"––
+	move.l	#Bat2ActiveBob,P_Bob+Bob_Gfx(a1)
+	move.l	#Bat2ActiveBobMask,P_Bob+Bob_Mask(a1)
+	moveq	#DEFAULT_MASK,d0
+	move.l	d0,P_Bob+Bob_Blitmasks(a1)
+	move.w	#BAT_HORIZONTAL_MODULO,P_Bob+Bob_DestModulo(a1)
+	move.w	#BAT_HORIZONTAL_BLITSIZE,P_Bob+Bob_Blitsize(a1)
 
 	move.l	BobsBitmapbasePtr(a5),d1
 	addi.l	#RL_SIZE*7*4,d1
@@ -221,9 +366,15 @@ InitPlayerBobs:
 	lea		Bat3ActiveBobMask,a4
 	bsr		CopyBlitToActiveBob
 
-	lea		Bat3,a1
-	move.l	#Bat3ActiveBob,hAddress(a1)
-	move.l	#Bat3ActiveBobMask,hSprBobMaskAddress(a1)
+	lea		Player3(a5),a1
+	move.w	#BAT_HORIZ_LEFT_OFFSET,P_Bob+Bob_X_LeftOffset(a1)	; Add +1 to get cleaner extended bat - but incorrect draw
+	move.w	#BAT_HORIZ_RIGHT_OFFSET,P_Bob+Bob_X_RightOffset(a1)	; ––"––
+	move.l	#Bat3ActiveBob,P_Bob+Bob_Gfx(a1)
+	move.l	#Bat3ActiveBobMask,P_Bob+Bob_Mask(a1)
+	moveq	#DEFAULT_MASK,d0
+	move.l	d0,P_Bob+Bob_Blitmasks(a1)
+	move.w	#BAT_HORIZONTAL_MODULO,P_Bob+Bob_DestModulo(a1)
+	move.w	#BAT_HORIZONTAL_BLITSIZE,P_Bob+Bob_Blitsize(a1)
 
 	rts
 
@@ -354,29 +505,29 @@ InitialBlitPlayers:
 	tst.b	Player3Enabled(a5)
 	bmi.s	.isPlayer2Enabled
 
-	lea		Bat3,a3
-	bsr		CookieBlitToScreen
+	lea		Player3(a5),a3
+	bsr		CookieBlitToScreenNEW
 
 .isPlayer2Enabled
 	tst.b	Player2Enabled(a5)
 	bmi.s	.isPlayer1Enabled
 
-	lea		Bat2,a3
-	bsr		CookieBlitToScreen
+	lea		Player2(a5),a3
+	bsr		CookieBlitToScreenNEW
 
 .isPlayer1Enabled
 	tst.b	Player1Enabled(a5)
 	bmi.s	.isPlayer0Enabled
 
-	lea		Bat1,a3
-	bsr		CookieBlitToScreen
+	lea		Player1(a5),a3
+	bsr		CookieBlitToScreenNEW
 
 .isPlayer0Enabled
 	tst.b	Player0Enabled(a5)
 	bmi.s	.exit
 
-	lea		Bat0,a3
-	bsr		CookieBlitToScreen
+	lea		Player0(a5),a3
+	bsr		CookieBlitToScreenNEW
 
 .exit
 	movem.l	(sp)+,a2-a4
@@ -395,7 +546,7 @@ PlayerUpdates:
 	lea		CUSTOM+JOY1DAT,a2
 	bsr		agdJoyDetectMovement
 
-	lea		Bat0,a4
+	lea		Player0(a5),a4
 	bsr		UpdatePlayerVerticalPos
 	
 	bsr		GunCooldown
@@ -428,7 +579,7 @@ PlayerUpdates:
 	lea		CUSTOM+JOY0DAT,a2
 	bsr		agdJoyDetectMovement
 .updatePlayer1
-	lea		Bat1,a4
+	lea		Player1(a5),a4
 	bsr		UpdatePlayerVerticalPos
 
 	bsr		GunCooldown
@@ -461,7 +612,7 @@ PlayerUpdates:
 .joy2	; In parallel port
 	move.b	CIAA+ciaprb,d3			; Unlike Joy0/1 these bits need no decoding
 .updatePlayer2
-	lea		Bat2,a4
+	lea		Player2(a5),a4
 	bsr		UpdatePlayerHorizontalPos	; Process Joy2
 
 	bsr		GunCooldown
@@ -494,7 +645,7 @@ PlayerUpdates:
 	move.b	CIAA+ciaprb,d3
 	lsr.b	#4,d3
 .updatePlayer3
-	lea		Bat3,a4
+	lea		Player3(a5),a4
 	bsr		UpdatePlayerHorizontalPos	; Process Joy3 in upper nibble
 
 	bsr		GunCooldown
@@ -519,7 +670,7 @@ PlayerUpdates:
 
 CpuUpdates:
 	IFND	ENABLE_DEBUG_PLAYERS
-	lea		Bat0,a4
+	lea		Player0(a5),a4
 	bsr		CpuVerticalUpdate
 
 	move.b	Player0AfterHitCount(a5),d6
@@ -530,108 +681,115 @@ CpuUpdates:
 .cpuPlayer1
 	ENDIF
 
-	lea		Bat1,a4
+	lea		Player1(a5),a4
 	bsr		CpuVerticalUpdate
-	lea		Bat2,a4
+	lea		Player2(a5),a4
 	bsr		CpuHorizontalUpdate
-	lea		Bat3,a4
+	lea		Player3(a5),a4
 	bsr		CpuHorizontalUpdate
 	rts
 
-; In:	a4 = Adress to bat struct
+; In:	a4 = Adress to player struct
 CpuVerticalUpdate:
 	lea		AllBalls+hAllBallsBall0,a0
 	move.l	(a0),a0
 	move.w	A_Y(a0),d0
 
-	move.w	hSprBobHeight(a4),d1	; Try to catch at middle of bat
+	move.w	A_Height(a4),d1			; Try to catch at middle of bat
 	lsr.w	d1
 	subq.w	#1,d1
 	sub.w	d1,d0
 
-	move.w	d0,hSprBobTopLeftYPos(a4)
-	add.w	hSprBobHeight(a4),d0
-	move.w	d0,hSprBobBottomRightYPos(a4)
+	move.w	d0,A_Y(a4)
+	add.w	A_Height(a4),d0
+	move.w	d0,A_Y_Bottom(a4)
 
 	move.w	#24,d3					; Reached the top?
-	sub.w	hSprBobTopLeftYPos(a4),d3
+	sub.w	A_Y(a4),d3
 	bpl.s	.setTop
 
 	move.w	#DISP_HEIGHT-24,d3		; Reached the bottom?
-	sub.w	hSprBobBottomRightYPos(a4),d3
+	sub.w	A_Y_Bottom(a4),d3
 	bls.s	.setBottom
 
 	bra		.exit
 
 .setTop
 	move.w	#24,d1
-	move.w	d1,hSprBobTopLeftYPos(a4)
-	add.w	hSprBobHeight(a4),d1
-	move.w	d1,hSprBobBottomRightYPos(a4)
+	move.w	d1,A_Y(a4)
+	add.w	A_Height(a4),d1
+	move.w	d1,A_Y_Bottom(a4)
 	bra.s	.exit
 .setBottom
 	move.w	#DISP_HEIGHT-24,d1
-	move.w	d1,hSprBobBottomRightYPos(a4)
-	sub.w	hSprBobHeight(a4),d1
-	move.w	d1,hSprBobTopLeftYPos(a4)
+	move.w	d1,A_Y_Bottom(a4)
+	sub.w	A_Height(a4),d1
+	move.w	d1,A_Y(a4)
 
 .exit
 	bsr		CheckBallRelease
 	bsr		CheckFireGun
-	move.w	#4,hSprBobYCurrentSpeed(a4)	; Fake speed to get redraw
+	move.w	#2,A_X_CurrentSpeed(a4)	; Fake speed to get redraw
+
 	rts
 
-; In:	a4 = Adress to bat struct
+; In:	a4 = Adress to player struct
 CpuHorizontalUpdate:
 	lea		AllBalls+hAllBallsBall0,a0
 	move.l	(a0),a0
 	move.w	A_X(a0),d0
 
-	move.w	hSprBobWidth(a4),d1		; Try to catch at middle of bat
+	move.w	A_Width(a4),d1			; Try to catch at middle of bat
 	lsr.w	d1
 	subq.w	#1,d1
 	sub.w	d1,d0
 
-	move.w	d0,hSprBobTopLeftXPos(a4)
-	add.w	hSprBobWidth(a4),d0
-	move.w	d0,hSprBobBottomRightXPos(a4)
+	move.w	d0,A_X(a4)
+	add.w	A_Width(a4),d0
+	move.w	d0,A_X_Right(a4)
 
 	move.w	#DISP_WIDTH-32,d1		; Reached the right?
-	sub.w	hSprBobBottomRightXPos(a4),d1
+	sub.w	A_X_Right(a4),d1
 	bls.s	.setRight
 
 	move.w	#32,d1
-	sub.w	hSprBobTopLeftXPos(a4),d1	; Reached the left?
+	sub.w	A_X(a4),d1				; Reached the left?
 	bpl.w	.setLeft
 
 	bra		.exit
 
 .setRight
 	move.w	#DISP_WIDTH-32,d1
-	move.w	d1,hSprBobBottomRightXPos(a4)
-	sub.w	hSprBobWidth(a4),d1
-	move.w	d1,hSprBobTopLeftXPos(a4)
+	move.w	d1,A_X_Right(a4)
+	sub.w	A_Width(a4),d1
+	move.w	d1,A_X(a4)
 	bra.s	.exit
 .setLeft
 	move.w	#32,d1
-	move.w	d1,hSprBobTopLeftXPos(a4)
-	add.w	hSprBobWidth(a4),d1
-	move.w	d1,hSprBobBottomRightXPos(a4)
+	move.w	d1,A_X(a4)
+	add.w	A_Width(a4),d1
+	move.w	d1,A_X_Right(a4)
 .exit
 	bsr		CheckBallRelease
 	bsr		CheckFireGun
-	move.w	#4,hSprBobXCurrentSpeed(a4)	; Fake speed to get redraw
+
+
+
+	; move.w	#4,hSprBobXCurrentSpeed(a4)	; Fake speed to get redraw
+	
+	
+	
 	rts
 
 
 ; Updates player position given joystick input.
 ; In:	d3 = Joystic direction bits
-; In:	a4 = Adress to bat struct
+; In:	a4 = Adress to player struct
 UpdatePlayerVerticalPos:
 	cmpi.b	#JOY_NOTHING,d3
 	bne		.checkUpDown
 
-	move.w	hSprBobYCurrentSpeed(a4),d0	; Check slowdown
+	move.w	A_Y_CurrentSpeed(a4),d0	; Check slowdown
 	beq		.exit
 	bmi		.neg
 	subq.w	#1,d0
@@ -641,7 +799,7 @@ UpdatePlayerVerticalPos:
 	bra		.upConfirmed
 
 .checkUpDown
-	move.w	hSprBobYSpeed(a4),d0
+	move.w	A_Y_Speed(a4),d0
 	btst.l	#JOY_UP_BIT,d3
 	bne		.down
 
@@ -649,7 +807,7 @@ UpdatePlayerVerticalPos:
 
 .upConfirmed	
 	move.w	#24,d1					; Reached the top?
-	sub.w	hSprBobTopLeftYPos(a4),d1
+	sub.w	A_Y(a4),d1
 	bpl		.setTop
 	
 	bra		.update
@@ -659,13 +817,13 @@ UpdatePlayerVerticalPos:
 
 .downConfirmed
 	move.w	#DISP_HEIGHT-24,d1		; Reached the bottom?
-	sub.w	hSprBobBottomRightYPos(a4),d1
+	sub.w	A_Y_Bottom(a4),d1
 	bls		.setBottom
 .update
-	move.w	d0,hSprBobYCurrentSpeed(a4)
+	move.w	d0,A_Y_CurrentSpeed(a4)
 	beq		.exit
-	add.w	d0,hSprBobTopLeftYPos(a4)
-	add.w	d0,hSprBobBottomRightYPos(a4)
+	add.w	d0,A_Y(a4)
+	add.w	d0,A_Y_Bottom(a4)
 
 	bsr		CheckVerticalPlayerMove
 
@@ -673,21 +831,21 @@ UpdatePlayerVerticalPos:
 
 .setTop
 	move.w	#24,d1
-	move.w	d1,hSprBobTopLeftYPos(a4)
-	add.w	hSprBobHeight(a4),d1
-	move.w	d1,hSprBobBottomRightYPos(a4)
+	move.w	d1,A_Y(a4)
+	add.w	A_Height(a4),d1
+	move.w	d1,A_Y_Bottom(a4)
 	bra		.exit
 .setBottom
 	move.w	#DISP_HEIGHT-24,d1
-	move.w	d1,hSprBobBottomRightYPos(a4)
-	sub.w	hSprBobHeight(a4),d1
-	move.w	d1,hSprBobTopLeftYPos(a4)
+	move.w	d1,A_Y_Bottom(a4)
+	sub.w	A_Height(a4),d1
+	move.w	d1,A_Y(a4)
 .exit
 	rts
 
 ; Moving bat could have consequences.
 ; In:	d0.w = Bat current speed
-; In:	a4 = Address to bat
+; In:	a4 = Address to player
 CheckVerticalPlayerMove:
 	movem.l	d2-d3/d7/a2,-(sp)
 
@@ -703,7 +861,7 @@ CheckVerticalPlayerMove:
 	bne		.ballLoop
 
 	add.w	d0,A_Y(a0)				; ... then follow this bat.
-	add.w	d0,B_Y_Bottom(a0)
+	add.w	d0,A_Y_Bottom(a0)
 
 	; Ball getting sqashed?
 	moveq	#0,d1
@@ -730,7 +888,7 @@ CheckVerticalPlayerMove:
 	beq		.checkLowerWall
 
 	addq.w	#BALL_DIAMETER/2,A_Y(a0)	; For better looks - adjust Y
-	addq.w	#BALL_DIAMETER/2,B_Y_Bottom(a0)
+	addq.w	#BALL_DIAMETER/2,A_Y_Bottom(a0)
 
 	bra		.moveBallX
 
@@ -750,10 +908,10 @@ CheckVerticalPlayerMove:
 	beq		.nextBall
 
 	subq.w	#BALL_DIAMETER/2,A_Y(a0)	; For better looks - adjust Y
-	subq.w	#BALL_DIAMETER/2,B_Y_Bottom(a0)
+	subq.w	#BALL_DIAMETER/2,A_Y_Bottom(a0)
 
 .moveBallX
-	cmpa.l	#Bat0,a4				; Set new ball X
+	cmpa.l	#Variables+Player0,a4	; Set new ball X
 	bne		.player1
 	move.w	#305,d3
 	bra		.moveBallAtLower
@@ -762,7 +920,7 @@ CheckVerticalPlayerMove:
 .moveBallAtLower
 	move.w	d3,A_X(a0)
 	addq.w	#BALL_DIAMETER,d3
-	move.w	d3,B_X_Right(a0)
+	move.w	d3,A_X_Right(a0)
 
 .nextBall
 	move.l	a0,a2					; It was held on the bat - update sprite
@@ -777,12 +935,12 @@ CheckVerticalPlayerMove:
 
 ; Updates player position given joystick input.
 ; In:	d3 = Joystic direction bits
-; In:	a4 = Adress to bat
+; In:	a4 = Adress to player
 UpdatePlayerHorizontalPos:
 	cmpi.b	#JOY_NOTHING,d3
 	bne		.something
 
-	move.w	hSprBobXCurrentSpeed(a4),d0	; Check slowdown
+	move.w	A_X_CurrentSpeed(a4),d0	; Check slowdown
 	beq		.exit
 	bmi		.neg
 	subq.w	#1,d0
@@ -797,14 +955,14 @@ UpdatePlayerHorizontalPos:
 	move.b	d3,d7
 	and.b	#$0f,d7
 
-	move.w	hSprBobXSpeed(a4),d0
+	move.w	A_X_Speed(a4),d0
 ;right
 	btst.l	#JOY_RIGHT_BIT,d7
 	bne		.left
 
 .rightConfirmed
 	move.w	#DISP_WIDTH-32,d1		; Reached the right?
-	sub.w	hSprBobBottomRightXPos(a4),d1
+	sub.w	A_X_Right(a4),d1
 	bls		.setRight
 	bra		.update
 	
@@ -815,14 +973,14 @@ UpdatePlayerHorizontalPos:
 
 .leftConfirmed
 	move.w	#32,d1
-	sub.w	hSprBobTopLeftXPos(a4),d1	; Reached the left?
+	sub.w	A_X(a4),d1				; Reached the left?
 	bpl		.setLeft
 
 .update
-	move.w	d0,hSprBobXCurrentSpeed(a4)
+	move.w	d0,A_X_CurrentSpeed(a4)
 	beq		.exit
-	add.w	d0,hSprBobTopLeftXPos(a4)
-	add.w	d0,hSprBobBottomRightXPos(a4)
+	add.w	d0,A_X(a4)
+	add.w	d0,A_X_Right(a4)
 
 	bsr		CheckHorizontalPlayerMove
 
@@ -830,15 +988,15 @@ UpdatePlayerHorizontalPos:
 
 .setRight
 	move.w	#DISP_WIDTH-32,d1
-	move.w	d1,hSprBobBottomRightXPos(a4)
-	sub.w	hSprBobWidth(a4),d1
-	move.w	d1,hSprBobTopLeftXPos(a4)
+	move.w	d1,A_X_Right(a4)
+	sub.w	A_Width(a4),d1
+	move.w	d1,A_X(a4)
 	bra		.exit
 .setLeft
 	move.w	#32,d1
-	move.w	d1,hSprBobTopLeftXPos(a4)
-	add.w	hSprBobWidth(a4),d1
-	move.w	d1,hSprBobBottomRightXPos(a4)
+	move.w	d1,A_X(a4)
+	add.w	A_Width(a4),d1
+	move.w	d1,A_X_Right(a4)
 
 .exit
 	rts
@@ -846,7 +1004,7 @@ UpdatePlayerHorizontalPos:
 
 ; Moving bat could have consequences.
 ; In:	d0.w = Bat current speed
-; In:	a4 = Address to bat
+; In:	a4 = Address to player
 CheckHorizontalPlayerMove:
 	movem.l	d2-d3/d7/a2,-(sp)
 
@@ -862,7 +1020,7 @@ CheckHorizontalPlayerMove:
 	bne		.ballLoop
 
 	add.w	d0,A_X(a0)				; ... then follow this bat.
-	add.w	d0,B_X_Right(a0)
+	add.w	d0,A_X_Right(a0)
 
 	; Ball getting sqashed?
 	moveq	#0,d1
@@ -897,7 +1055,7 @@ CheckHorizontalPlayerMove:
 	beq		.checkRightWall
 
 	addq.w	#BALL_DIAMETER/2,A_X(a0)	; For better looks - adjust X
-	addq.w	#BALL_DIAMETER/2,B_X_Right(a0)
+	addq.w	#BALL_DIAMETER/2,A_X_Right(a0)
 
 	bra		.moveBallY
 
@@ -909,10 +1067,10 @@ CheckHorizontalPlayerMove:
 	beq		.nextBall
 
 	subq.w	#BALL_DIAMETER/2,A_X(a0)	; For better looks - adjust X
-	subq.w	#BALL_DIAMETER/2,B_X_Right(a0)
+	subq.w	#BALL_DIAMETER/2,A_X_Right(a0)
 
 .moveBallY
-	cmpa.l	#Bat2,a4				; Set new ball Y
+	cmpa.l	#Variables+Player2,a4	; Set new ball Y
 	bne		.player3
 	move.w	#255-8-7,d3
 	bra		.moveBallAtUpper
@@ -921,7 +1079,7 @@ CheckHorizontalPlayerMove:
 .moveBallAtUpper
 	move.w	d3,A_Y(a0)
 	addq.w	#BALL_DIAMETER,d3
-	move.w	d3,B_Y_Bottom(a0)
+	move.w	d3,A_Y_Bottom(a0)
 
 .nextBall
 	move.l	a0,a2					; It was held on the bat - update sprite
@@ -961,21 +1119,21 @@ CheckBallRelease:
 	move.l	(sp)+,d7
 	rts
 
-; In:	a4 = Adress to bat struct
+; In:	a4 = Adress to player struct
 GunCooldown:
-	tst.w	hBatGunCooldown(a4)
+	tst.w	P_BatGunCooldown(a4)
 	beq.s	.exit
-	subq.w	#1,hBatGunCooldown(a4)
+	subq.w	#1,P_BatGunCooldown(a4)
 .exit
 	rts
 
-; In:	a4 = Adress to bat struct
+; In:	a4 = Adress to player struct
 CheckFireGun:
-	move.w	hBatEffects(a4),d0
+	move.w	P_BatEffects(a4),d0
 	and.b	#BAT_EFFECT_GUN,d0
 	beq.s	.exit
 
-	tst.w	hBatGunCooldown(a4)
+	tst.w	P_BatGunCooldown(a4)
 	bne.s	.exit
 
 	bsr		AddBullet
@@ -1152,7 +1310,7 @@ CheckPlayer3Fire:
 
 ; In:	d3 = Joystick direction bits
 ; In:	d6.b = Framecount for spin - THRASHED
-; In:	a4 = Adress to bat struct
+; In:	a4 = Adress to player struct
 CheckPlayer0Spin:
 	cmpi.b	#JOY_NOTHING,d3
 	beq		.done
@@ -1171,7 +1329,7 @@ CheckPlayer0Spin:
 
 	move.w	A_X(a0),d2				; Spin ball upwards
 	addq.w	#BALL_DIAMETER/2,d2
-	move.w	B_Y_Bottom(a0),d3		; "Grab" ball from bottom
+	move.w	A_Y_Bottom(a0),d3		; "Grab" ball from bottom
 
 	sub.l	d6,A_Y_CurrentSpeed(a0)
 	bmi		.ballUpJoyUp
@@ -1194,10 +1352,10 @@ CheckPlayer0Spin:
 	sub.l	d6,A_X_CurrentSpeed(a0)
 
 .saveLineCoords
-	move.w	hSprBobTopLeftXPos(a4),d0	; Let "grabpoint" be middle of bat
-	move.w	hSprBobHeight(a4),d1
+	move.w	A_X(a4),d0				; Let "grabpoint" be middle of bat
+	move.w	A_Height(a4),d1
 	lsr.w	d1						; Half of bat-height
-	add.w	hSprBobTopLeftYPos(a4),d1
+	add.w	A_Y(a4),d1
 
 	move.w	d0,SpinBat0X(a5)
 	move.w	d1,SpinBat0Y(a5)
@@ -1226,12 +1384,12 @@ CheckPlayer1Spin:
 	btst.l	#JOY_UP_BIT,d3
 	bne		.down
 
-	move.w	B_X_Right(a0),d2		; Spin ball upwards
+	move.w	A_X_Right(a0),d2		; Spin ball upwards
 	subq.w	#BALL_DIAMETER/2,d2
 	bpl		.validUpX				; Check for negative value
 	moveq	#0,d2
 .validUpX
-	move.w	B_Y_Bottom(a0),d3		; "Grab" ball from bottom
+	move.w	A_Y_Bottom(a0),d3		; "Grab" ball from bottom
 
 	sub.l	d6,A_Y_CurrentSpeed(a0)
 	bmi		.ballUpJoyUp
@@ -1242,7 +1400,7 @@ CheckPlayer1Spin:
 	bra		.saveLineCoords
 
 .down
-	move.w	B_X_Right(a0),d2		; Spin ball downwards
+	move.w	A_X_Right(a0),d2		; Spin ball downwards
 	subq.w	#BALL_DIAMETER/2,d2
 	bpl		.validDownX				; Check for negative value
 	moveq	#0,d2
@@ -1257,10 +1415,10 @@ CheckPlayer1Spin:
 	add.l	d6,A_X_CurrentSpeed(a0)
 
 .saveLineCoords
-	move.w	hSprBobBottomRightXPos(a4),d0	; Let "grabpoint" be middle of bat
-	move.w	hSprBobHeight(a4),d1
+	move.w	A_X_Right(a4),d0		; Let "grabpoint" be middle of bat
+	move.w	A_Height(a4),d1
 	lsr.w	d1						; Half of bat-height
-	add.w	hSprBobTopLeftYPos(a4),d1
+	add.w	A_Y(a4),d1
 
 	move.w	d0,SpinBat1X(a5)
 	move.w	d1,SpinBat1Y(a5)
@@ -1272,7 +1430,7 @@ CheckPlayer1Spin:
 
 ; In:	d3 = Joystick direction bits
 ; In:	d6.b = Framecount for spin - THRASHED
-; In:	a4 = Adress to bat struct
+; In:	a4 = Adress to player struct
 CheckPlayer2Spin:
 	cmpi.b	#JOY_NOTHING,d3
 	beq		.done
@@ -1289,8 +1447,8 @@ CheckPlayer2Spin:
 	btst.l	#JOY_LEFT_BIT,d3
 	bne		.right
 
-	move.w	B_X_Right(a0),d2		; "Grab" ball from right side
-	move.w	B_Y_Bottom(a0),d3		; Spin ball leftwards
+	move.w	A_X_Right(a0),d2		; "Grab" ball from right side
+	move.w	A_Y_Bottom(a0),d3		; Spin ball leftwards
 	subq.w	#BALL_DIAMETER/2,d3
 
 	sub.l	d6,A_X_CurrentSpeed(a0)
@@ -1303,7 +1461,7 @@ CheckPlayer2Spin:
 
 .right
 	move.w	A_X(a0),d2				; "Grab" ball from left side
-	move.w	B_Y_Bottom(a0),d3		; Spin ball rightwards
+	move.w	A_Y_Bottom(a0),d3		; Spin ball rightwards
 	subq.w	#BALL_DIAMETER/2,d3
 
 	add.l	d6,A_X_CurrentSpeed(a0)
@@ -1314,10 +1472,10 @@ CheckPlayer2Spin:
 	sub.l	d6,A_Y_CurrentSpeed(a0)
 
 .saveLineCoords
-	move.w	hSprBobWidth(a4),d0		; Let "grabpoint" be middle of bat
+	move.w	A_Width(a4),d0			; Let "grabpoint" be middle of bat
 	lsr.w	d0						; Half of bat-width
-	add.w	hSprBobTopLeftXPos(a4),d0
-	move.w	hSprBobTopLeftYPos(a4),d1
+	add.w	A_X(a4),d0
+	move.w	A_Y(a4),d1
 
 	move.w	d0,SpinBat2X(a5)
 	move.w	d1,SpinBat2Y(a5)
@@ -1329,7 +1487,7 @@ CheckPlayer2Spin:
 
 ; In:	d3 = Joystick direction bits
 ; In:	d6.b = Framecount for spin - THRASHED
-; In:	a4 = Adress to bat struct
+; In:	a4 = Adress to player struct
 CheckPlayer3Spin:
 	cmpi.b	#JOY_NOTHING,d3
 	beq		.done
@@ -1346,8 +1504,8 @@ CheckPlayer3Spin:
 	btst.l	#JOY_LEFT_BIT,d3
 	bne		.right
 
-	move.w	B_X_Right(a0),d2		; "Grab" ball from right side
-	move.w	B_Y_Bottom(a0),d3		; Spin ball leftwards
+	move.w	A_X_Right(a0),d2		; "Grab" ball from right side
+	move.w	A_Y_Bottom(a0),d3		; Spin ball leftwards
 	subq.w	#BALL_DIAMETER/2,d3
 	bpl		.validLeftY				; Check for negative value
 	moveq	#0,d3
@@ -1363,7 +1521,7 @@ CheckPlayer3Spin:
 
 .right
 	move.w	A_X(a0),d2				; "Grab" ball from left side
-	move.w	B_Y_Bottom(a0),d3		; Spin ball rightwards
+	move.w	A_Y_Bottom(a0),d3		; Spin ball rightwards
 	subq.w	#BALL_DIAMETER/2,d3
 	bpl		.validRightY			; Check for negative value
 	moveq	#0,d3
@@ -1377,10 +1535,10 @@ CheckPlayer3Spin:
 	add.l	d6,A_Y_CurrentSpeed(a0)
 
 .saveLineCoords
-	move.w	hSprBobWidth(a4),d0		; Let "grabpoint" be middle of bat
+	move.w	A_Width(a4),d0			; Let "grabpoint" be middle of bat
 	lsr.w	d0						; Half of bat-width
-	add.w	hSprBobTopLeftXPos(a4),d0
-	move.w	hSprBobBottomRightYPos(a4),d1
+	add.w	A_X(a4),d0
+	move.w	A_Y_Bottom(a4),d1
 
 	move.w	d0,SpinBat3X(a5)
 	move.w	d1,SpinBat3Y(a5)

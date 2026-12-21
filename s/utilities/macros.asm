@@ -454,9 +454,9 @@ REASGNBL MACRO
 	move.w	#BALL_HELD,A_State(\1)
 	move.l	A_OwnerPtr(\1),A_OwnerPtr(\2)
 	move.l	A_X(\1),A_X(\2)
-	move.l	B_X_Right(\1),B_X_Right(\2)
+	move.l	A_X_Right(\1),A_X_Right(\2)
 	move.l	A_Y(\1),A_Y(\2)
-	move.l	B_Y_Bottom(\1),B_Y_Bottom(\2)
+	move.l	A_Y_Bottom(\1),A_Y_Bottom(\2)
 	move.l	A_X_CurrentSpeed(\1),A_X_CurrentSpeed(\2)
 	move.l	A_Y_CurrentSpeed(\1),A_Y_CurrentSpeed(\2)
 	move.l	A_X_Speed(\1),A_X_Speed(\2)
@@ -484,22 +484,22 @@ LETTRCPY MACRO
 ALLSCORE MACRO
 	tst.b	Player0Enabled(a5)
 	bmi		.\@checkPlayer1
-	add.l	\1,Player0Score(a5)
+	add.l	\1,Player0+P_Score(a5)
 	clr.b	DirtyPlayer0Score(a5)
 .\@checkPlayer1
 	tst.b	Player1Enabled(a5)
 	bmi		.\@checkPlayer2
-	add.l	\1,Player1Score(a5)
+	add.l	\1,Player1+P_Score(a5)
 	clr.b	DirtyPlayer1Score(a5)
 .\@checkPlayer2
 	tst.b	Player2Enabled(a5)
 	bmi		.\@checkPlayer3
-	add.l	\1,Player2Score(a5)
+	add.l	\1,Player2+P_Score(a5)
 	clr.b	DirtyPlayer2Score(a5)
 .\@checkPlayer3
 	tst.b	Player3Enabled(a5)
 	bmi		.\@exit
-	add.l	\1,Player3Score(a5)
+	add.l	\1,Player3+P_Score(a5)
 	clr.b	DirtyPlayer3Score(a5)
 .\@exit
 	ENDM

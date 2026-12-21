@@ -181,7 +181,7 @@ EnterShop:
 
 .enter
 	move.l	A_OwnerPtr(a0),a1
-	lea		Bat0,a3
+	lea		Player0(a5),a3
 	cmpa.l	a3,a1
 	bne.w	.bat1
 
@@ -192,10 +192,10 @@ EnterShop:
 
 	bsr		EnterVerticalShop
 	; Retore bat
-	lea		Bat0,a3
+	lea		Player0(a5),a3
 	move.l	GAMESCREEN_BackPtr(a5),a4
 	move.l	GAMESCREEN_Ptr(a5),a2
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 
 	clr.b	DirtyPlayer0Score(a5)
 	bra.w	.checkout
@@ -205,7 +205,7 @@ EnterShop:
 	ENDIF
 
 	move.l	A_OwnerPtr(a0),a1
-	lea		Bat1,a3
+	lea		Player1(a5),a3
 	cmpa.l	a3,a1
 	bne.w	.bat2
 
@@ -216,10 +216,10 @@ EnterShop:
 
 	bsr		EnterVerticalShop
 	; Retore bat
-	lea		Bat1,a3
+	lea		Player1(a5),a3
 	move.l	GAMESCREEN_BackPtr(a5),a4
 	move.l	GAMESCREEN_Ptr(a5),a2
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 
 	clr.b	DirtyPlayer1Score(a5)
 	bra.s	.checkout
@@ -229,7 +229,7 @@ EnterShop:
 	ENDIF
 
 	move.l	A_OwnerPtr(a0),a1
-	lea		Bat2,a3
+	lea		Player2(a5),a3
 	cmpa.l	a3,a1
 	bne.s	.bat3
 
@@ -240,10 +240,10 @@ EnterShop:
 
 	bsr		EnterHorizontalShop
 	; Retore bat
-	lea		Bat2,a3
+	lea		Player2(a5),a3
 	move.l	GAMESCREEN_BackPtr(a5),a4
 	move.l	GAMESCREEN_Ptr(a5),a2
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 
 	clr.b	DirtyPlayer2Score(a5)
 	bra.s	.checkout
@@ -252,7 +252,7 @@ EnterShop:
 	IFD		ENABLE_DEBUG_PLAYERS
 	bra		.exit
 	ENDIF
-	lea		Bat3,a3
+	lea		Player3(a5),a3
 
 	bsr		CheckPlayer3Fire
 	tst.b	d0
@@ -260,10 +260,10 @@ EnterShop:
 
 	bsr		EnterHorizontalShop
 	; Retore bat
-	lea		Bat3,a3
+	lea		Player3(a5),a3
 	move.l	GAMESCREEN_BackPtr(a5),a4
 	move.l	GAMESCREEN_Ptr(a5),a2
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 
 	clr.b	DirtyPlayer3Score(a5)
 .checkout
@@ -304,14 +304,14 @@ MoveShop:
 
 	rts
 
-; In:   a3 = address to bat structure
+; In:   a3 = address to player structure
 ; In:	a6 = address to CUSTOM $dff000
 EnterHorizontalShop:
 	movem.l	d2/a2-a5,-(sp)
 
 	move.l	GAMESCREEN_Ptr(a5),a4
 
-	lea		Bat2,a0
+	lea		Player2(a5),a0
 	cmpa.l	a0,a3
 	bne.s	.topOffset
 	move.l	#(RL_SIZE*(224-13)*4),ShopVerticalOffset(a5)
@@ -402,14 +402,14 @@ EnterHorizontalShop:
 	movem.l	(sp)+,d2/a2-a5
 	rts
 
-; In:   a3 = address to bat structure
+; In:   a3 = address to player structure
 ; In:	a6 = address to CUSTOM $dff000
 EnterVerticalShop:
 	movem.l	d2/a2-a4,-(sp)
 
 	move.l	GAMESCREEN_Ptr(a5),a4
 
-	lea		Bat0,a0
+	lea		Player0(a5),a0
 	cmpa.l	a0,a3
 	bne.s	.leftOffset
 	move.l	#34,ShopHorizontalOffset(a5)
@@ -502,13 +502,13 @@ EnterVerticalShop:
 
 
 
-; In:   a3 = address to bat structure
+; In:   a3 = address to player structure
 ; In:	a6 = address to CUSTOM $dff000
 ShopLoop:
 	movem.l	d3/a2,-(sp)
 
 .shop
-	lea		Bat0,a0
+	lea		Player0(a5),a0
 	cmpa.l	a0,a3
 	bne.s	.bat1
 
@@ -525,7 +525,7 @@ ShopLoop:
 	beq.w	.exit
 
 .bat1
-	lea		Bat1,a0
+	lea		Player1(a5),a0
 	cmpa.l	a0,a3
 	bne.s	.bat2
 
@@ -547,7 +547,7 @@ ShopLoop:
 	bne.s	.anim
 	beq.w	.exit
 .bat2
-	lea		Bat2,a0
+	lea		Player2(a5),a0
 	cmpa.l	a0,a3
 	bne.s	.bat3
 
@@ -875,30 +875,28 @@ CanAlways:
 ShopNothing:
 	rts
 
-; In:	a0 = adress to bat
+; In:	a0 = adress to player
 ShopExtraPointsSmall:
 	move.l	a2,-(sp)
 
 	lea		ItemExtraPointsSmall,a2
-	move.l	hPlayerScore(a0),a1		; Update score
 	move.l	hItemValue0(a2),d0
-	add.l	d0,(a1)
+	add.l	d0,P_Score(a0)			; Update score
 
 	move.l	(sp)+,a2
 	rts
-; In:	a0 = adress to bat
+; In:	a0 = adress to player
 ShopExtraPointsBig:
 	move.l	a2,-(sp)
 
 	lea		ItemExtraPointsBig,a2
-	move.l	hPlayerScore(a0),a1		; Update score
 	move.l	hItemValue0(a2),d0
-	add.l	d0,(a1)
+	add.l	d0,P_Score(a0)			; Update score
 
 	move.l	(sp)+,a2
 	rts
 
-; In:	a0 = adress to bat
+; In:	a0 = adress to player
 ; Out:	d0.b = $FF when false, 0 when true
 CanShopExtraBall:
 	move.l	a2,-(sp)
@@ -907,10 +905,8 @@ CanShopExtraBall:
 	move.l	hItemValue0(a2),d1
 	neg.l	d1
 
-	move.l	hPlayerScore(a0),a1
-	move.l	(a1),d0
-	cmp.l	d1,d0
-	blo.s	.tooExpensive
+	cmp.l	P_Score(a0),d1
+	bhi.s	.tooExpensive
 	moveq	#0,d0
 	bra.s	.exit
 .tooExpensive
@@ -919,35 +915,33 @@ CanShopExtraBall:
 	move.l	(sp)+,a2
 	rts
 
-; In:	a0 = adress to bat
+; In:	a0 = adress to player
 ; In:	a6 = address to CUSTOM $dff000
 ShopExtraBall:
 	move.l	a2,-(sp)
 
 	lea		ItemExtraBall,a2
 	move.l	hItemValue0(a2),d0
-	move.l	hPlayerScore(a0),a1		; Update score
-	add.l	d0,(a1)					; (subtraction) - add a negative value
+	add.l	d0,P_Score(a0)			; Update score (subtraction) - add a negative value
 	addq.b	#1,BallsLeft(a5)
 	bsr		DrawAvailableBalls
 
 	move.l	(sp)+,a2
 	rts
 
-; In:	a0 = adress to bat
+; In:	a0 = adress to player
 ; In:	a4 = shop item
 ; Out:	d0.b = $FF when false, 0 when true
 CanShopStealFromPlayer0:
 	move.l	a2,-(sp)
 
-	lea		Bat0,a1
+	lea		Player0(a5),a1
 	cmpa.l	a0,a1
 	beq.s	.notPossible
 
 	move.l	(a4),a2
 	move.l	hItemValue0(a2),d0
-	move.l	hPlayerScore(a1),a1
-	cmp.l	(a1),d0
+	cmp.l	P_Score(a1),d0
 	bhs.s	.notPossible
 
 	moveq	#0,d0
@@ -958,34 +952,29 @@ CanShopStealFromPlayer0:
 	move.l	(sp)+,a2
 	rts
 
-; In:	a0 = adress to bat
+; In:	a0 = adress to player
 ShopStealFromPlayer0:
 	lea		ItemStealFromPlayer0,a1
 	move.l	hItemValue0(a1),d0		; How much?
 
-	lea		Bat0,a1
-	move.l	hPlayerScore(a1),a1		; Take score
-	sub.l	d0,(a1)
-	clr.b	DirtyPlayer0Score(a5)
-
-	move.l	hPlayerScore(a0),a1		; Give score
-	add.l	d0,(a1)
+	sub.l	d0,Player0+P_Score(a5)	; Take score
+	add.l	d0,P_Score(a0)			; Give score
+	clr.l	DirtyPlayer0Score(a5)	; Set all to dirty
 	rts
 
-; In:	a0 = adress to bat
+; In:	a0 = adress to player
 ; In:	a4 = shop item
 ; Out:	d0.b = $FF when false, 0 when true
 CanShopStealFromPlayer1:
 	move.l	a2,-(sp)
 
-	lea		Bat1,a1
+	lea		Player1(a5),a1
 	cmpa.l	a0,a1
 	beq.s	.notPossible
 
 	move.l	(a4),a2
 	move.l	hItemValue0(a2),d0
-	move.l	hPlayerScore(a1),a1
-	cmp.l	(a1),d0
+	cmp.l	P_Score(a1),d0
 	bhs.s	.notPossible
 
 	moveq	#0,d0
@@ -996,34 +985,29 @@ CanShopStealFromPlayer1:
 	move.l	(sp)+,a2
 	rts
 
-; In:	a0 = adress to bat
+; In:	a0 = adress to player
 ShopStealFromPlayer1:
 	lea		ItemStealFromPlayer1,a1
 	move.l	hItemValue0(a1),d0		; How much?
 
-	lea		Bat1,a1
-	move.l	hPlayerScore(a1),a1		; Take score
-	sub.l	d0,(a1)
-	clr.b	DirtyPlayer1Score(a5)
-
-	move.l	hPlayerScore(a0),a1		; Give score
-	add.l	d0,(a1)
+	sub.l	d0,Player1+P_Score(a5)	; Take score
+	add.l	d0,P_Score(a0)			; Give score
+	clr.l	DirtyPlayer0Score(a5)	; Set all to dirty
 	rts
 
-; In:	a0 = adress to bat
+; In:	a0 = adress to player
 ; In:	a4 = shop item
 ; Out:	d0.b = $FF when false, 0 when true
 CanShopStealFromPlayer2:
 	move.l	a2,-(sp)
 
-	lea		Bat2,a1
+	lea		Player2(a5),a1
 	cmpa.l	a0,a1
 	beq.s	.notPossible
 
 	move.l	(a4),a2
 	move.l	hItemValue0(a2),d0
-	move.l	hPlayerScore(a1),a1
-	cmp.l	(a1),d0
+	cmp.l	P_Score(a1),d0
 	bhs.s	.notPossible
 
 	moveq	#0,d0
@@ -1034,34 +1018,29 @@ CanShopStealFromPlayer2:
 	move.l	(sp)+,a2
 	rts
 
-; In:	a0 = adress to bat
+; In:	a0 = adress to player
 ShopStealFromPlayer2:
 	lea		ItemStealFromPlayer2,a1
 	move.l	hItemValue0(a1),d0		; How much?
 
-	lea		Bat2,a1
-	move.l	hPlayerScore(a1),a1		; Take score
-	sub.l	d0,(a1)
-	clr.b	DirtyPlayer2Score(a5)
-
-	move.l	hPlayerScore(a0),a1		; Give score
-	add.l	d0,(a1)
+	sub.l	d0,Player2+P_Score(a5)	; Take score
+	add.l	d0,P_Score(a0)			; Give score
+	clr.l	DirtyPlayer0Score(a5)	; Set all to dirty
 	rts
 
-; In:	a0 = adress to bat
+; In:	a0 = adress to player
 ; In:	a4 = shop item
 ; Out:	d0.b = $FF when false, 0 when true
 CanShopStealFromPlayer3:
 	move.l	a2,-(sp)
 
-	lea		Bat3,a1
+	lea		Player3(a5),a1
 	cmpa.l	a0,a1
 	beq.s	.notPossible
 
 	move.l	(a4),a2
 	move.l	hItemValue0(a2),d0
-	move.l	hPlayerScore(a1),a1
-	cmp.l	(a1),d0
+	cmp.l	P_Score(a1),d0
 	bhs.s	.notPossible
 
 	moveq	#0,d0
@@ -1072,18 +1051,14 @@ CanShopStealFromPlayer3:
 	move.l	(sp)+,a2
 	rts
 
-; In:	a0 = adress to bat
+; In:	a0 = adress to player
 ShopStealFromPlayer3:
 	lea		ItemStealFromPlayer3,a1
 	move.l	hItemValue0(a1),d0		; How much?
 
-	lea		Bat3,a1
-	move.l	hPlayerScore(a1),a1		; Take score
-	sub.l	d0,(a1)
-	clr.b	DirtyPlayer3Score(a5)
-
-	move.l	hPlayerScore(a0),a1		; Give score
-	add.l	d0,(a1)
+	sub.l	d0,Player3+P_Score(a5)	; Take score
+	add.l	d0,P_Score(a0)			; Give score
+	clr.l	DirtyPlayer0Score(a5)	; Set all to dirty
 	rts
 
 ; Pick a random item from the shop pool

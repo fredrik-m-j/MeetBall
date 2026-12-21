@@ -377,16 +377,16 @@ InsertHiScoreEntry:
 
 CreateSortedNewHiScoreEntries:
 	lea		SortedNewHiScoreEntriesPtr(a5),a0
-	move.l	#Variables+Player0Score,(a0)+
+	move.l	#Variables+Player0+P_Score,(a0)+
 	move.w	#10,(a0)+				; 10 = DUMMY rank
 	clr.l	(a0)+
-	move.l	#Variables+Player1Score,(a0)+
+	move.l	#Variables+Player1+P_Score,(a0)+
 	move.w	#10,(a0)+
 	clr.l	(a0)+
-	move.l	#Variables+Player2Score,(a0)+
+	move.l	#Variables+Player2+P_Score,(a0)+
 	move.w	#10,(a0)+
 	clr.l	(a0)+
-	move.l	#Variables+Player3Score,(a0)+
+	move.l	#Variables+Player3+P_Score,(a0)+
 	move.w	#10,(a0)+
 	clr.l	(a0)+
 
@@ -479,10 +479,10 @@ CheckDrawHiScoreBatsAndCursorSetup:
 
 	clr.b	EditHiScore(a5)
 
-	cmpa.l	#Variables+Player0Score,a1
+	cmpa.l	#Variables+Player0+P_Score,a1
 	bne.s	.player1
 	
-	lea		Bat0,a3
+	lea		Player0(a5),a3
 	moveq	#HISCORE_ROWHEIGHT,d0
 	mulu.w	d1,d0
 	add.w	#HISCORE_LISTOFFSET_Y,d0
@@ -490,18 +490,18 @@ CheckDrawHiScoreBatsAndCursorSetup:
 
 	move.b	d0,CursorPlayer0Y(a5)
 
-	move.w  #88,hSprBobTopLeftXPos(a3)
-	move.w  d0,hSprBobTopLeftYPos(a3)
+	move.w	#88,A_X(a3)
+	move.w	d0,A_Y(a3)
 	move.w	#(64*(BAT_VERTICALMARGIN+8)*4)+1,hBobBlitSize(a3)
 
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 
 	bra.w	.next
 .player1
-	cmpa.l	#Variables+Player1Score,a1
+	cmpa.l	#Variables+Player1+P_Score,a1
 	bne.s	.player2
 
-	lea		Bat1,a3
+	lea		Player1(a5),a3
 	moveq	#HISCORE_ROWHEIGHT,d0
 	mulu.w	d1,d0
 	add.w	#HISCORE_LISTOFFSET_Y,d0
@@ -509,18 +509,18 @@ CheckDrawHiScoreBatsAndCursorSetup:
 
 	move.b	d0,CursorPlayer1Y(a5)
 
-	move.w  #88,hSprBobTopLeftXPos(a3)
-	move.w  d0,hSprBobTopLeftYPos(a3)
+	move.w	#88,A_X(a3)
+	move.w	d0,A_Y(a3)
 	move.w	#(64*(BAT_VERTICALMARGIN+8)*4)+1,hBobBlitSize(a3)
 
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 	
 	bra.w	.next
 .player2
-	cmpa.l	#Variables+Player2Score,a1
+	cmpa.l	#Variables+Player2+P_Score,a1
 	bne.s	.player3
 	
-	lea		Bat2,a3
+	lea		Player2(a5),a3
 	moveq	#HISCORE_ROWHEIGHT,d0
 	mulu.w	d1,d0
 	add.w	#HISCORE_LISTOFFSET_Y,d0
@@ -528,14 +528,14 @@ CheckDrawHiScoreBatsAndCursorSetup:
 
 	move.b	d0,CursorPlayer2Y(a5)
 
-	move.w  #48,hSprBobTopLeftXPos(a3)
-	move.w  d0,hSprBobTopLeftYPos(a3)
+	move.w	#48,A_X(a3)
+	move.w	d0,A_Y(a3)
 
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 
 	bra.s	.next
 .player3
-	lea		Bat3,a3
+	lea		Player3(a5),a3
 	moveq	#HISCORE_ROWHEIGHT,d0
 	mulu.w	d1,d0
 	add.w	#HISCORE_LISTOFFSET_Y,d0
@@ -543,10 +543,10 @@ CheckDrawHiScoreBatsAndCursorSetup:
 
 	move.b	d0,CursorPlayer3Y(a5)
 
-	move.w  #48,hSprBobTopLeftXPos(a3)
-	move.w  d0,hSprBobTopLeftYPos(a3)
+	move.w	#48,A_X(a3)
+	move.w	d0,A_Y(a3)
 
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 	
 .next
 	addq.l	#4,a0					; Skip initials
@@ -562,28 +562,28 @@ AddHiScoreLoop:
 	clr.b	FrameTick(a5)
 
 	; Set / reuse players' initials
-	lea		Bat0,a4
+	lea		Player0(a5),a4
 	bsr		FindHiScoreInitialsForBat
 	tst.l	(a0)
 	beq.s	.player1
 	move.l	(a0),a0
 	move.l  Player0InitialsBuffer,(a0)
 .player1
-	lea		Bat1,a4
+	lea		Player1(a5),a4
 	bsr		FindHiScoreInitialsForBat
 	tst.l	(a0)
 	beq.s	.player2
 	move.l	(a0),a0
 	move.l  Player1InitialsBuffer,(a0)
 .player2
-	lea		Bat2,a4
+	lea		Player2(a5),a4
 	bsr		FindHiScoreInitialsForBat
 	tst.l	(a0)
 	beq.s	.player3
 	move.l	(a0),a0
 	move.l  Player2InitialsBuffer,(a0)
 .player3
-	lea		Bat3,a4
+	lea		Player3(a5),a4
 	bsr		FindHiScoreInitialsForBat
 	tst.l	(a0)
 	beq.s	.doneInitials
@@ -730,7 +730,7 @@ HiScoreUpdates:
 	lea		CUSTOM+JOY1DAT,a2
 	jsr		agdJoyDetectMovement
 
-	lea		Bat0,a4
+	lea		Player0(a5),a4
 	bsr		UpdatePlayerVerticalHiScore
 
 	bsr		CheckPlayer0Fire
@@ -765,7 +765,7 @@ HiScoreUpdates:
 	lea		CUSTOM+JOY0DAT,a2
 	jsr		agdJoyDetectMovement
 .updatePlayer1
-	lea		Bat1,a4
+	lea		Player1(a5),a4
 	bsr		UpdatePlayerVerticalHiScore
 
 	bsr		CheckPlayer1Fire
@@ -799,7 +799,7 @@ HiScoreUpdates:
 .joy2	; In parallel port
 	move.b	CIAA+ciaprb,d3			; Unlike Joy0/1 these bits need no decoding
 .updatePlayer2
-	lea		Bat2,a4
+	lea		Player2(a5),a4
 	bsr		UpdatePlayerHorizontalHiScore	; Process Joy2
 
 	bsr		CheckPlayer2Fire
@@ -833,7 +833,7 @@ HiScoreUpdates:
 	move.b	CIAA+ciaprb,d3
 	lsr.b	#4,d3
 .updatePlayer3
-	lea		Bat3,a4
+	lea		Player3(a5),a4
 	bsr		UpdatePlayerHorizontalHiScore	; Process Joy3 in upper nibble
 
 	bsr		CheckPlayer3Fire
@@ -859,13 +859,13 @@ HiScoreUpdates:
 
 
 
-; In:   a4 = Adress to bat struct.
+; In:   a4 = Adress to player struct.
 ; In:   d3.w = Directional bits.
 UpdatePlayerVerticalHiScore:
 	cmpi.b	#JOY_NOTHING,d3
 	beq.w	.done
 
-	cmpa.l	#Bat0,a4				; Player 0?
+	cmpa.l	#Variables+Player0,a4	; Player 0?
 	bne.s	.player1
 
 	lea		Player0InitialsBuffer,a0
@@ -898,7 +898,7 @@ UpdatePlayerVerticalHiScore:
 	bsr		TogglePlayer0Cursor
 
 .player1
-	cmpa.l	#Bat1,a4				; Player 1?
+	cmpa.l	#Variables+Player1,a4	; Player 1?
 	bne.s	.done
 
 	lea		Player1InitialsBuffer,a0
@@ -936,7 +936,7 @@ UpdatePlayerHorizontalHiScore:
 	cmpi.b	#JOY_NOTHING,d3
 	beq.w	.done
 
-	cmpa.l	#Bat2,a4				; Player 2?
+	cmpa.l	#Variables+Player2,a4	; Player 2?
 	bne.s	.player3
 
 	lea		Player2InitialsBuffer,a0
@@ -969,7 +969,7 @@ UpdatePlayerHorizontalHiScore:
 	bsr		TogglePlayer2Cursor
 
 .player3
-	cmpa.l	#Bat3,a4				; Player 3?
+	cmpa.l	#Variables+Player3,a4	; Player 3?
 	bne.s	.done
 
 	lea		Player3InitialsBuffer,a0
@@ -1031,7 +1031,7 @@ HiScoreLetterDecrease:
 	rts
 
 
-; In:   a4 = Adress to bat struct.
+; In:   a4 = Adress to player struct.
 ; Out:  a0 = Adress to first byte of high score initials.
 FindHiScoreInitialsForBat:
 	lea		SortedNewHiScoreEntriesPtr(a5),a0
@@ -1039,7 +1039,7 @@ FindHiScoreInitialsForBat:
 	moveq	#3,d1
 .l
 	move.l	(a0),d0
-	cmp.l	hPlayerScore(a4),d0
+	cmp.l	P_Score(a4),d0
 	beq.s	.found
 	add.l	#HiscoreEntryStruct_SizeOf,a0
 	dbf		d1,.l

@@ -405,6 +405,21 @@ InitVariables:
 	move.l	#3*DEFAULT_BALLSPEED<<16,BallSpeedx3(a5)
 
 	; --- Actors ---
+	; Characters
+	; Player
+	move.l	#Bat0ActiveBob,Player0+P_Bob+Bob_Gfx(a5)
+	move.l	#Bat1ActiveBob,Player1+P_Bob+Bob_Gfx(a5)
+	move.l	#Bat2ActiveBob,Player2+P_Bob+Bob_Gfx(a5)
+	move.l	#Bat3ActiveBob,Player3+P_Bob+Bob_Gfx(a5)
+	move.l	#Bat0ActiveBobMask,Player0+P_Bob+Bob_Mask(a5)
+	move.l	#Bat1ActiveBobMask,Player1+P_Bob+Bob_Mask(a5)
+	move.l	#Bat2ActiveBobMask,Player2+P_Bob+Bob_Mask(a5)
+	move.l	#Bat3ActiveBobMask,Player3+P_Bob+Bob_Mask(a5)
+	move.l	#$01510393,Player0+P_AccentCol1(a5)
+	move.l	#$09330d88,Player1+P_AccentCol1(a5)
+	move.l	#$06660bbb,Player2+P_AccentCol1(a5)
+	move.l	#$0339088d,Player3+P_AccentCol1(a5)
+
 	; Projectiles
 	; Ball
 	clr.b	Ball0+A_Id(a5)

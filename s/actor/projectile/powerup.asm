@@ -136,17 +136,17 @@ CheckAddPowerup:
 
 	move.l	A_OwnerPtr(a2),d0
 
-	cmp.l	#Bat0,d0
+	cmp.l	#Variables+Player0,d0
 	bne.s	.bat1
 	move.w	#1,A_X_CurrentSpeed(a1)
 	bra.s	.exit
 .bat1
-	cmp.l	#Bat1,d0
+	cmp.l	#Variables+Player1,d0
 	bne.s	.bat2
 	move.w	#-1,A_X_CurrentSpeed(a1)
 	bra.s	.exit
 .bat2
-	cmp.l	#Bat2,d0
+	cmp.l	#Variables+Player2,d0
 	bne.s	.bat3
 	move.w	#1,A_Y_CurrentSpeed(a1)
 	bra.s	.exit
@@ -183,7 +183,7 @@ ClearActivePowerupEffects:
 
 ; Adds powerup effect for the player who got the powerup.
 ; In:	a0 = adress to powerup structure
-; In:	a1 = adress to bat
+; In:	a1 = adress to player
 CollectPowerup:
 	move.l	a2,-(sp)
 
@@ -197,7 +197,7 @@ CollectPowerup:
 	move.l	(sp)+,a2
 	rts
 
-; In:	a1 = adress to bat
+; In:	a1 = adress to player
 PwrStartMultiball:
 	movem.l	a2-a5,-(sp)
 
@@ -205,8 +205,7 @@ PwrStartMultiball:
 	lea		Ball1(a5),a4
 	lea		Ball2(a5),a5
 
-	move.l	hPlayerScore(a1),a2		; Update score
-	addq.l	#5,(a2)
+	addq.l	#5,P_Score(a1)
 
 	move.l	a1,A_OwnerPtr(a3)		; Set ballowner
 	move.l	a1,A_OwnerPtr(a4)
@@ -243,14 +242,14 @@ PwrStartMultiball:
 	move.l	d1,A_Y(a4)
 	move.l	d1,A_Y(a5)
 
-	move.l	B_X_Right(a0),d1		; Copy Bottom X position
-	move.l	d1,B_X_Right(a3)
-	move.l	d1,B_X_Right(a4)
-	move.l	d1,B_X_Right(a5)
-	move.l	B_Y_Bottom(a0),d1		; Copy Bottom Y position
-	move.l	d1,B_Y_Bottom(a3)
-	move.l	d1,B_Y_Bottom(a4)
-	move.l	d1,B_Y_Bottom(a5)
+	move.l	A_X_Right(a0),d1		; Copy Bottom X position
+	move.l	d1,A_X_Right(a3)
+	move.l	d1,A_X_Right(a4)
+	move.l	d1,A_X_Right(a5)
+	move.l	A_Y_Bottom(a0),d1		; Copy Bottom Y position
+	move.l	d1,A_Y_Bottom(a3)
+	move.l	d1,A_Y_Bottom(a4)
+	move.l	d1,A_Y_Bottom(a5)
 
 	; Punish any glue-playing bastard and release ball sitting on bat
 	move.l	A_X_Speed(a0),A_X_CurrentSpeed(a0)
@@ -286,17 +285,15 @@ PwrStartMultiball:
 	rts
 
 
-; In:	a1 = adress to bat
+; In:	a1 = adress to player
 PwrExtraPoints:
-	move.l	hPlayerScore(a1),a2		; Update score
 	move.l	PwrExtraPointsValue(a5),d0
-	add.l	d0,(a2)
+	add.l	d0,P_Score(a1)
 	rts
 
-; In:	a1 = adress to bat
+; In:	a1 = adress to player
 PwrStartBreachball:
-	move.l	hPlayerScore(a1),a2		; Update score
-	addq.l	#5,(a2)
+	addq.l	#5,P_Score(a1)
 
 	lea		AllBalls+hAllBallsBall0,a2
 .ballLoop
@@ -314,44 +311,42 @@ PwrStartBreachball:
 .exit
 	rts
 
-; In:	a1 = adress to bat
+; In:	a1 = adress to player
 PwrStartGluebat:
-	move.l	hPlayerScore(a1),a2		; Update score
-	addq.l	#5,(a2)
+	addq.l	#5,P_Score(a1)
 
-	move.w	hBatEffects(a1),d1
+	move.w	P_BatEffects(a1),d1
 	or.w	#1<<BATEFFECTBIT_GLUE,d1	; bset
-	move.w	d1,hBatEffects(a1)
+	move.w	d1,P_BatEffects(a1)
 
 	rts
 
-; In:	a1 = adress to bat
+; In:	a1 = adress to player
 PwrIncreaseBatspeed:
-	move.w	hSprBobXSpeed(a1),d0
+	tst.w	A_X_Speed(a1)
 	beq.s	.ySpeed
-	addq.w	#1,hSprBobXSpeed(a1)
+	addq.w	#1,A_X_Speed(a1)
 	bra.s	.done
 .ySpeed
-	addq.w	#1,hSprBobYSpeed(a1)
+	addq.w	#1,A_Y_Speed(a1)
 .done
 	rts
 
-; In:	a1 = adress to bat
+; In:	a1 = adress to player
 PwrGun:
-	move.w	hBatEffects(a1),d1
+	move.w	P_BatEffects(a1),d1
 	or.w	#1<<1,d1
-	move.w	d1,hBatEffects(a1)
+	move.w	d1,P_BatEffects(a1)
 	rts
 
-; In:	a1 = adress to bat
+; In:	a1 = adress to player
 PwrStartWideBat:
-	move.l	hPlayerScore(a1),a2		; Update score
-	addq.l	#5,(a2)
+	addq.l	#5,P_Score(a1)
 
-	tst.l	hSize(a1)				; Already wide?
+	tst.l	P_Batsize(a1)			; Already wide?
 	bhi.s	.exit
 
-	cmpi.w	#7,hSprBobHeight(a1)	; Is it a vertical bat?
+	cmpi.w	#7,A_Height(a1)			; Is it a vertical bat?
 	bhi.s	.increaseHeight
 	move.l	#PwrWidenHoriz,WideningRoutine(a5)
 	move.b	#16,WideBatCounter(a5)
@@ -371,9 +366,9 @@ PwrWidenVert:
 	movem.l	a2-a4,-(sp)
 
 	move.l	WideningBat(a5),a0
-	addq.l	#1,hSize(a0)
+	addq.l	#1,P_Batsize(a0)
 
-	cmpa.l	#Bat0,a0
+	cmpa.l	#Variables+Player0,a0
 	bne		.bat1
 	move.l	Bat0BobPtr(a5),a1
 	move.l	Bat0BobMaskPtr(a5),a4
@@ -383,20 +378,20 @@ PwrWidenVert:
 	move.l	Bat1BobMaskPtr(a5),a4
 
 .prepareBlit
-	move.l	hSize(a0),d1
+	move.l	P_Batsize(a0),d1
 	add.b	d1,d1
 	add.b	d1,d1
 	
 	lea		BatVertBlitSizes,a3
 	move.l	(a3,d1),d1
 
-	move.w	d1,hBobBlitSize(a0)		; Next bat-blits cover +1 line
+	move.w	d1,P_Bob+Bob_Blitsize(a0)		; Next bat-blits cover +1 line
 	swap	d1
 	move.w	d1,d3
 
 	lea		RL_SIZE*(12+2)*4(a1),a1	; Source starts after Y offsets
 
-	move.l	hAddress(a0),a2
+	move.l	P_Bob+Bob_Gfx(a0),a2
 	addq.l	#2*4,a2					; Destination starts 1 line down
 	moveq	#RL_SIZE-2,d2
 
@@ -404,33 +399,33 @@ PwrWidenVert:
 
 	lea		RL_SIZE*(12+2)*4(a4),a1
 	; Source starts after Y offsets
-	move.l	hSprBobMaskAddress(a0),a2
+	move.l	P_Bob+Bob_Mask(a0),a2
 	addq.l	#2*4,a2
 
 	bsr		BatExtendVerticalBlitToActiveBob
 
 
-	subq.l	#2*4,hAddress(a0)		; Bob & Mask grew 1 line
-	subq.l	#2*4,hSprBobMaskAddress(a0)
+	subq.l	#2*4,P_Bob+Bob_Gfx(a0)	; Bob & Mask grew 1 line
+	subq.l	#2*4,P_Bob+Bob_Mask(a0)
 
 	move.b	WideBatCounter(a5),d1
 	and.b	#1,d1
 	bne		.odd
 
-	subq.w	#1,hSprBobTopLeftYPos(a0)
+	subq.w	#1,A_Y(a0)
 	bra		.setHeight
 .odd
-	addq.w	#1,hSprBobBottomRightYPos(a0)
+	addq.w	#1,A_Y_Bottom(a0)
 
 .setHeight
-	addq.w	#1,hSprBobHeight(a0)
+	addq.w	#1,A_Height(a0)
 
 	move.l	a0,a3
 	move.l	GAMESCREEN_PristinePtr(a5),a4
 	move.l	GAMESCREEN_Ptr(a5),a2
 
 	; TODO: optimize - this could draw this bat twice in this frame
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 
 	movem.l	(sp)+,a2-a4
 
@@ -443,10 +438,10 @@ PwrWidenHoriz:
 	movem.l	a2-a4,-(sp)
 
 	move.l	WideningBat(a5),a0
-	addq.l	#1,hSize(a0)
-	move.l	hAddress(a0),a2
+	addq.l	#1,P_Batsize(a0)
+	move.l	P_Bob+Bob_Gfx(a0),a2
 
-	cmpa.l	#Bat2,a0
+	cmpa.l	#Variables+Player2,a0
 	bne.s	.bat3
 	move.l	Bat2BobPtr(a5),a1
 	move.l	Bat2BobMaskPtr(a5),a4
@@ -474,33 +469,33 @@ PwrWidenHoriz:
 	bsr		BatExtendHorizontalBlitToActiveBob
 
 	move.l	a4,a1
-	move.l	hSprBobMaskAddress(a0),a2
+	move.l	P_Bob+Bob_Mask(a0),a2
 
 	addq.l	#2+2,a1
 	addq.l	#2+1,a2
 
 	bsr		BatExtendHorizontalBlitToActiveBob
 
-	subq.w	#1,hBobLeftXOffset(a0)
+	subq.w	#1,P_Bob+Bob_X_LeftOffset(a0)
 	
 	move.b	WideBatCounter(a5),d1
 	and.b	#1,d1
 	bne.s	.odd
 
-	subq.w	#1,hSprBobTopLeftXPos(a0)
+	subq.w	#1,A_X(a0)
 	bra.s	.setWidth
 .odd
-	addq.w	#1,hSprBobBottomRightXPos(a0)
+	addq.w	#1,A_X_Right(a0)
 
 .setWidth
-	addq.w	#1,hSprBobWidth(a0)
+	addq.w	#1,A_Width(a0)
 	
 	move.l	a0,a3
 	move.l	GAMESCREEN_PristinePtr(a5),a4
 	move.l	GAMESCREEN_Ptr(a5),a2
 
 	; TODO: optimize - this could draw this bat twice in this frame
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 
 	movem.l	(sp)+,a2-a4
 

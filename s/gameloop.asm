@@ -568,23 +568,23 @@ TransitionToNextLevel:
 	bsr		OneshotReleaseBall
 	ENDIF
 	IFD		ENABLE_DEBUG_GUN
-	lea		Bat0,a0
+	lea		Player0(a5),a0
 	moveq	#0,d0
-	move.w	hBatEffects(a0),d0
-	bset.l	#1,d0
-	move.w	d0,hBatEffects(a0)
-	lea		Bat1,a0
-	move.w	hBatEffects(a0),d0
-	bset.l	#1,d0
-	move.w	d0,hBatEffects(a0)
-	lea		Bat2,a0
-	move.w	hBatEffects(a0),d0
-	bset.l	#1,d0
-	move.w	d0,hBatEffects(a0)
-	lea		Bat3,a0
-	move.w	hBatEffects(a0),d0
-	bset.l	#1,d0
-	move.w	d0,hBatEffects(a0)
+	move.w	P_BatEffects(a0),d0
+	or.w	#1<<1,d0
+	move.w	d0,P_BatEffects(a0)
+	lea		Player1(a5),a0
+	move.w	P_BatEffects(a0),d0
+	or.w	#1<<1,d0
+	move.w	d0,P_BatEffects(a0)
+	lea		Player2(a5),a0
+	move.w	P_BatEffects(a0),d0
+	or.w	#1<<1,d0
+	move.w	d0,P_BatEffects(a0)
+	lea		Player3(a5),a0
+	move.w	P_BatEffects(a0),d0
+	or.w	#1<<1,d0
+	move.w	d0,P_BatEffects(a0)
 	ENDIF
 	IFD		ENABLE_DEBUG_PLAYERS
 	; move.w	#180,d0 ; bad miss 1 blink
@@ -616,7 +616,7 @@ InitDemoGame:
 	lea		Ball0(a5),a0
 	move.l	A_OwnerPtr(a0),BallOwnerCopy(a5)
 
-	move.l	#Bat2,A_OwnerPtr(a0)	; Let bat2 be ball-owner.
+	move.l	#Variables+Player2,A_OwnerPtr(a0)	; Let bat2 be ball-owner.
 
 	; Enable all players, but respect selected controls on menuscreen
 	; to be able to check for fire using keyboard or joystick.
@@ -637,13 +637,13 @@ InitDemoGame:
 	clr.b	Player3Enabled(a5)		; Set CONTROL_JOYSTICK
 
 .forceBatDraw
-	lea		Bat0,a0
-	move.w	hSprBobYSpeed(a0),hSprBobYCurrentSpeed(a0)
-	lea		Bat1,a0
-	move.w	hSprBobYSpeed(a0),hSprBobYCurrentSpeed(a0)
-	lea		Bat2,a0
-	move.w	hSprBobXSpeed(a0),hSprBobXCurrentSpeed(a0)
-	lea		Bat3,a0
-	move.w	hSprBobXSpeed(a0),hSprBobXCurrentSpeed(a0)
+	lea		Player0(a5),a0
+	move.w	A_Y_Speed(a0),A_Y_CurrentSpeed(a0)
+	lea		Player1(a5),a0
+	move.w	A_Y_Speed(a0),A_Y_CurrentSpeed(a0)
+	lea		Player2(a5),a0
+	move.w	A_X_Speed(a0),A_X_CurrentSpeed(a0)
+	lea		Player3(a5),a0
+	move.w	A_X_Speed(a0),A_X_CurrentSpeed(a0)
 
 	rts

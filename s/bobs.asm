@@ -105,38 +105,38 @@ DrawBobs:
 	tst.b	Player3Enabled(a5)
 	bmi.s	.isPlayer2Enabled
 
-	lea		Bat3,a3
-	tst.w	hSprBobXCurrentSpeed(a3)
+	lea		Player3(a5),a3
+	tst.w	A_X_CurrentSpeed(a3)
 	beq.s	.isPlayer2Enabled
 
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 .isPlayer2Enabled
 	tst.b	Player2Enabled(a5)
 	bmi.s	.isPlayer1Enabled
 
-	lea		Bat2,a3
-	tst.w	hSprBobXCurrentSpeed(a3)
+	lea		Player2(a5),a3
+	tst.w	A_X_CurrentSpeed(a3)
 	beq.s	.isPlayer1Enabled
 
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 .isPlayer1Enabled
 	tst.b	Player1Enabled(a5)
 	bmi.s	.isPlayer0Enabled
 
-	lea		Bat1,a3
-	tst.w	hSprBobYCurrentSpeed(a3)
+	lea		Player1(a5),a3
+	tst.w	A_Y_CurrentSpeed(a3)
 	beq.s	.isPlayer0Enabled
 
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 .isPlayer0Enabled
 	tst.b	Player0Enabled(a5)
 	bmi.s	.drawBullets
 
-	lea		Bat0,a3
-	tst.w	hSprBobYCurrentSpeed(a3)
+	lea		Player0(a5),a3
+	tst.w	A_Y_CurrentSpeed(a3)
 	beq.s	.drawBullets
 
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 
 
 .drawBullets
@@ -287,6 +287,32 @@ BobAnim:
 	; move.l	(sp)+,d2
 	rts
 
+; Simple clearblit routine
+; In:	a2 = address to destination screen
+; In:	a3 = address to bob holder to clear
+; In:	a6 = address to CUSTOM $dff000
+ClearBlitToScreenNEW:
+	moveq	#0,d1
+	move.w	A_X(a3),d1
+	sub.w	Actorstruct_sizeof+Bob_X_LeftOffset(a3),d1	; Bob is second struct by convention 
+	lsr.w	#3,d1					; In which bitplane byte is this X position?
+
+	move.w	A_Y(a3),d0
+	sub.w	Actorstruct_sizeof+Bob_Y_TopOffset(a3),d0	; Bob is second struct by convention 
+	mulu.w	#(RL_SIZE*4),d0
+
+	add.w	d0,d1					; Offset
+	add.l	a2,d1					; Destination
+
+	WAITBLIT
+
+	move.l	#$01000000,BLTCON0(a6)
+	move.l	d1,BLTDPTH(a6)
+	move.w 	Actorstruct_sizeof+Bob_DestModulo(a3),BLTDMOD(a6)	; Bob is second struct by convention 
+
+	move.w 	Actorstruct_sizeof+Bob_Blitsize(a3),BLTSIZE(a6)	; Bob is second struct by convention 
+
+	rts
 
 ; Simple clearblit routine
 ; In:	a2 = address to destination screen

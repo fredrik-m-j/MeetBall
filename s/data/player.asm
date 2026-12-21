@@ -3,7 +3,7 @@
 VerticalBatZones:
 	dc.l	3,VertBounceVeryExtraUp
 	dc.l	8,VertBounceExtraUp
-	dc.l	16,VertBounceUp			; Middle of bat
+	dc.l	16,VertBounceUp				; Middle of bat
 	dc.l	22,VertBounceDown
 	dc.l	30,VertBounceExtraDown
 	dc.l	0,VertBounceVeryExtraDown
@@ -11,7 +11,7 @@ VerticalBatZones:
 VerticalExtBatZones:
 	dc.l	4,VertBounceVeryExtraUp
 	dc.l	10,VertBounceExtraUp
-	dc.l	23,VertBounceUp			; Middle of bat
+	dc.l	23,VertBounceUp				; Middle of bat
 	dc.l	35,VertBounceDown
 	dc.l	41,VertBounceExtraDown
 	dc.l	0,VertBounceVeryExtraDown
@@ -21,7 +21,7 @@ VerticalExtBatZones:
 HorizBatZones:
 	dc.l	3,HorizBounceVeryExtraLeft
 	dc.l	9,HorizBounceExtraLeft
-	dc.l	21,HorizBounceLeft		; Middle of bat
+	dc.l	21,HorizBounceLeft			; Middle of bat
 	dc.l	34,HorizBounceRight
 	dc.l	40,HorizBounceExtraRight
 	dc.l	0,HorizBounceVeryExtraRight
@@ -29,7 +29,7 @@ HorizBatZones:
 HorizExtBatZones:
 	dc.l	4,HorizBounceVeryExtraLeft
 	dc.l	11,HorizBounceExtraLeft
-	dc.l	29,HorizBounceLeft		; Middle of bat
+	dc.l	29,HorizBounceLeft			; Middle of bat
 	dc.l	48,HorizBounceRight
 	dc.l	55,HorizBounceExtraRight
 	dc.l	0,HorizBounceVeryExtraRight
@@ -69,134 +69,3 @@ BatHorizExtendMaskTable:
 	dc.w	$e000
 	dc.w	$c000
 	dc.w	$8000
-
-
-Bat0:
-	dc.l	0			; hAddress
-	dc.l	0			; hSize +/- height/width
-	dc.l	tBob		; hType
-	dc.l	VerticalBatZones	; hFunctionlistAddress - bounce routines
-	dc.l	0			; hPlayerScore
-	dc.l	0			; hPlayerBat
-	dc.l	0			; hSprBobMaskAddress
-	dc.l	DEFAULT_MASK	; hBobBlitMasks
-
-	dc.w	0			; hSprBobTopLeftXPos
-	dc.w	0			; hSprBobTopLeftYPos
-	dc.w	0			; hSprBobBottomRightXPos
-	dc.w	0			; hSprBobBottomRightYPos
-	dc.w    0			; hSprBobXCurrentSpeed
-	dc.w    0			; hSprBobYCurrentSpeed
-	dc.w    0			; hSprBobXSpeed
-	dc.w    BAT_DEFAULTSPEED			; hSprBobYSpeed
-	dc.w	BAT_VERT_DEFAULTHEIGHT	; hSprBobHeight
-	dc.w	7			; hSprBobWidth
-	dc.w	$151		; hSprBobAccentCol1
-	dc.w 	$393		; hSprBobAccentCol2
-	dc.w	0			; hBobLeftXOffset
-	dc.w	0			; hBobRightXOffset
-	dc.w	BAT_VERTICALMARGIN		; hBobTopYOffset
-	dc.w	BAT_VERTICALMARGIN		; hBobBottomYOffset
-	dc.w	0			; hBobBlitSrcModulo
-	dc.w	BAT_VERTICAL_MODULO	; hBobBlitDestModulo
-	dc.w	(64*(BAT_VERT_DEFAULTHEIGHT+BAT_VERTICALMARGIN+BAT_VERTICALMARGIN)*4)+1	; hBobBlitSize
-	dc.w	0			; hBatEffects
-	dc.w	0			; hBatGunCooldown
-
-Bat1:
-	dc.l	0			; hAddress
-	dc.l	0			; hSize +/- height/width
-	dc.l	tBob		; hType
-	dc.l	VerticalBatZones	; hFunctionlistAddress - bounce routines
-	dc.l	0			; hPlayerScore
-	dc.l	0			; hPlayerBat
-	dc.l	0			; hSprBobMaskAddress
-	dc.l	DEFAULT_MASK		; hBobBlitMasks
-
-	dc.w	0			; hSprBobTopLeftXPos
-	dc.w	0			; hSprBobTopLeftYPos
-	dc.w	0			; hSprBobBottomRightXPos
-	dc.w	0			; hSprBobBottomRightYPos
-	dc.w    0			; hSprBobXCurrentSpeed
-	dc.w    0			; hSprBobYCurrentSpeed
-	dc.w    0			; hSprBobXSpeed
-	dc.w    BAT_DEFAULTSPEED		; hSprBobYSpeed
-	dc.w	BAT_VERT_DEFAULTHEIGHT	; hSprBobHeight
-	dc.w	7			; hSprBobWidth
-	dc.w	$933		; hSprBobAccentCol1
-	dc.w 	$d88		; hSprBobAccentCol2
-	dc.w	0			; hBobLeftXOffset
-	dc.w	0			; hBobRightXOffset
-	dc.w	BAT_VERTICALMARGIN		; hBobTopYOffset
-	dc.w	BAT_VERTICALMARGIN		; hBobBottomYOffset
-	dc.w	0			; hBobBlitSrcModulo
-	dc.w	BAT_VERTICAL_MODULO	; hBobBlitDestModulo
-	dc.w	(64*(BAT_VERT_DEFAULTHEIGHT+BAT_VERTICALMARGIN+BAT_VERTICALMARGIN)*4)+1	; hBobBlitSize
-	dc.w	0			; hBatEffects
-	dc.w	0			; hBatGunCooldown
-
-Bat2:
-	dc.l	0			; hAddress
-	dc.l	0			; hSize +/- height/width
-	dc.l	tBob		; hType
-	dc.l	HorizBatZones		; hFunctionlistAddress - bounce routines
-	dc.l	0			; hPlayerScore
-	dc.l	0			; hPlayerBat
-	dc.l	0			; hSprBobMaskAddress
-	dc.l	DEFAULT_MASK		; hBobBlitMasks
-
-	dc.w	140			; hSprBobTopLeftXPos
-	dc.w	244			; hSprBobTopLeftYPos
-	dc.w	140+41		; hSprBobBottomRightXPos
-	dc.w	244+7		; hSprBobBottomRightYPos
-	dc.w    0			; hSprBobXCurrentSpeed
-	dc.w    0			; hSprBobYCurrentSpeed
-	dc.w    BAT_DEFAULTSPEED		; hSprBobXSpeed
-	dc.w    0			; hSprBobYSpeed
-	dc.w	7			; hSprBobHeight
-	dc.w	BAT_HORIZ_DEFAULTWIDTH	; hSprBobWidth
-	dc.w	$666		; hSprBobAccentCol1
-	dc.w 	$bbb		; hSprBobAccentCol2
-	;	dc.w	32+1			; hBobLeftXOffset, +1 to get cleaner extended bat
-	dc.w	BAT_HORIZ_LEFT_OFFSET	; hBobLeftXOffset, (Add +1 to get cleaner extended bat - but incorrect draw)
-	dc.w	20-1		; hBobRightXOffset,-1 to get cleaner extended bat
-	dc.w	0			; hBobTopYOffset
-	dc.w	0			; hBobBottomYOffset
-	dc.w	0			; hBobBlitSrcModulo
-	dc.w	BAT_HORIZONTAL_MODULO	; hBobBlitDestModulo
-	dc.w	BAT_HORIZONTAL_BLITSIZE	; hBobBlitSize
-	dc.w	0			; hBatEffects
-	dc.w	0			; hBatGunCooldown
-
-Bat3:
-	dc.l	0			; hAddress
-	dc.l	0			; hSize +/- height/width
-	dc.l	tBob		; hType
-	dc.l	HorizBatZones		; hFunctionlistAddress - bounce routines
-	dc.l	0			; hPlayerScore
-	dc.l	0			; hPlayerBat
-	dc.l	0			; hSprBobMaskAddress
-	dc.l	DEFAULT_MASK		; hBobBlitMasks
-	
-	dc.w	140			; hSprBobTopLeftXPos
-	dc.w	2			; hSprBobTopLeftYPos
-	dc.w	140+41		; hSprBobBottomRightXPos
-	dc.w	2+7			; hSprBobBottomRightYPos
-	dc.w    0			; hSprBobXCurrentSpeed
-	dc.w    0			; hSprBobYCurrentSpeed
-	dc.w    BAT_DEFAULTSPEED		; hSprBobXSpeed
-	dc.w    0			; hSprBobYSpeed
-	dc.w	7			; hSprBobHeight
-	dc.w	BAT_HORIZ_DEFAULTWIDTH	; hSprBobWidth
-	dc.w	$339		; hSprBobAccentCol1
-	dc.w 	$88d		; hSprBobAccentCol2
-	;	dc.w	32+1			; hBobLeftXOffset, +1 to get cleaner extended bat
-	dc.w	BAT_HORIZ_LEFT_OFFSET	; hBobLeftXOffset, (Add +1 to get cleaner extended bat - but incorrect draw)
-	dc.w	20-1		; hBobRightXOffset,-1 to get cleaner extended bat
-	dc.w	0			; hBobTopYOffset
-	dc.w	0			; hBobBottomYOffset
-	dc.w	0			; hBobBlitSrcModulo
-	dc.w	BAT_HORIZONTAL_MODULO	; hBobBlitDestModulo
-	dc.w	BAT_HORIZONTAL_BLITSIZE	; hBobBlitSize
-	dc.w	0			; hBatEffects
-	dc.w	0			; hBatGunCooldown

@@ -110,8 +110,8 @@ BallUpdates:
 	; Ball(s) are in motion but softlock-timer has run out
 	addq.w	#1,A_X(a0)				; Prevent soft-lock by moving ball a bit
 	addq.w	#2,A_Y(a0)
-	addq.w	#1,B_X_Right(a0)
-	addq.w	#2,B_Y_Bottom(a0)
+	addq.w	#1,A_X_Right(a0)
+	addq.w	#2,A_Y_Bottom(a0)
 	move.b	#SOFTLOCK_FRAMES,GameTick(a5)	; Reset soft-lock timer
 .update
 ; TopLeft
@@ -124,8 +124,8 @@ BallUpdates:
 ; BottomRight
 	add.l	#BALL_DIAMETER<<16,d0
 	add.l	#BALL_DIAMETER<<16,d1
-	move.l	d0,B_X_Right(a0)
-	move.l	d1,B_Y_Bottom(a0)
+	move.l	d0,A_X_Right(a0)
+	move.l	d1,A_Y_Bottom(a0)
 
 	
 	; TODO: done elsewhere???
@@ -150,7 +150,7 @@ BallUpdates:
 	swap	d1
 	cmp.w   #DISP_HEIGHT+BALL_DIAMETER,d1
 	bhs		.lostBall
-	cmp.w   #-BALL_DIAMETER,B_Y_Bottom(a0)
+	cmp.w   #-BALL_DIAMETER,A_Y_Bottom(a0)
 	ble		.lostBall
 
 	bra		.doneBall
@@ -323,7 +323,7 @@ MoveBallBack:
 
 	; X values
 	move.w	A_X(a2),d0
-	move.w	B_X_Right(a2),d1
+	move.w	A_X_Right(a2),d1
 
 	move.w	A_X_CurrentSpeed(a2),d2
 	bpl.s	.positiveX
@@ -339,11 +339,11 @@ MoveBallBack:
 	sub.w	d2,d1
 .setX
 	move.w	d0,A_X(a2)
-	move.w	d1,B_X_Right(a2)
+	move.w	d1,A_X_Right(a2)
 
 	; Y values
 	move.w	A_Y(a2),d0
-	move.w	B_Y_Bottom(a2),d1
+	move.w	A_Y_Bottom(a2),d1
 
 	move.w	A_Y_CurrentSpeed(a2),d2
 	bpl.s	.positiveY
@@ -360,7 +360,7 @@ MoveBallBack:
 	sub.w	d2,d1
 .setY
 	move.w	d0,A_Y(a2)
-	move.w	d1,B_Y_Bottom(a2)
+	move.w	d1,A_Y_Bottom(a2)
 
 	move.l	(sp)+,d2
 	rts
@@ -488,7 +488,7 @@ ResetBallStruct:
 
 ; Override/set sprite colors
 ; In:	a0 = adress to ball
-; In:	a1 = adress to bat that has accent colors
+; In:	a1 = adress to player that has accent colors
 SetBallColor:
 	move.l	a2,-(sp)
 
@@ -507,7 +507,7 @@ SetBallColor:
 	lea		CUSTOM+COLOR25,a2
 
 .setColor
-	move.l  hSprBobAccentCol1(a1),(a2)+ ; also sets Col2 
+	move.l	P_AccentCol1(a1),(a2)+	; also sets Col2 
 	move.w	#$eee,(a2)
 
 	move.l	(sp)+,a2
@@ -706,7 +706,7 @@ MoveBall0ToOwner:
 	lea		Ball0(a5),a0
 	move.l	A_OwnerPtr(a0),a1
 
-	cmpa.l	#Bat0,a1
+	cmpa.l	#Variables+Player0,a1
 	bne.s	.bat1
 
 	move.l  BallSpeedx3(a5),A_X_Speed(a0)	; Set speed, awaiting release
@@ -714,73 +714,73 @@ MoveBall0ToOwner:
 	move.l	BallSpeedx1(a5),A_Y_Speed(a0)
 	neg.l	A_Y_Speed(a0)
 
-	move.w  hSprBobTopLeftXPos(a1),d0	; Set position
+	move.w	A_X(a1),d0				; Set position
 	subq.w	#BALL_DIAMETER,d0
 	move.w	d0,A_X(a0)
-	move.w  hSprBobTopLeftYPos(a1),d1
+	move.w	A_Y(a1),d1
 	addi.w	#$d,d1
 	move.w	d1,A_Y(a0)
 	addq.w	#BALL_DIAMETER,d0
-	move.w	d0,B_X_Right(a0)
+	move.w	d0,A_X_Right(a0)
 	addq.w	#BALL_DIAMETER,d1
-	move.w	d1,B_Y_Bottom(a0)
+	move.w	d1,A_Y_Bottom(a0)
 
 .bat1
-	cmpa.l	#Bat1,a1
+	cmpa.l	#Variables+Player1,a1
 	bne.s	.bat2
 
 	move.l	BallSpeedx3(a5),A_X_Speed(a0)	; Set speed, awaiting release
 	move.l	BallSpeedx1(a5),A_Y_Speed(a0)
 
-	move.w  hSprBobBottomRightXPos(a1),d0
+	move.w	A_X_Right(a1),d0
 	move.w	d0,A_X(a0)
-	move.w  hSprBobTopLeftYPos(a1),d1
+	move.w	A_Y(a1),d1
 	addi.w	#$f,d1
 	move.w	d1,A_Y(a0)
 	addq.w	#BALL_DIAMETER,d0
-	move.w	d0,B_X_Right(a0)
+	move.w	d0,A_X_Right(a0)
 	addq.w	#BALL_DIAMETER,d1
-	move.w	d1,B_Y_Bottom(a0)
+	move.w	d1,A_Y_Bottom(a0)
 .bat2
-	cmpa.l	#Bat2,a1
+	cmpa.l	#Variables+Player2,a1
 	bne.s	.bat3
 
 	move.l	BallSpeedx1(a5),A_X_Speed(a0)	; Set speed, awaiting release
 	move.l	BallSpeedx3(a5),A_Y_Speed(a0)
 	neg.w	A_Y_Speed(a0)
 
-	move.w  hSprBobTopLeftXPos(a1),d0
-	move.w	hSprBobWidth(a1),d1
+	move.w	A_X(a1),d0
+	move.w	A_Width(a1),d1
 	lsr.w	d1
 	add.w	d1,d0
 	move.w	d0,A_X(a0)
-	move.w  hSprBobTopLeftYPos(a1),d1
+	move.w	A_Y(a1),d1
 	subq.w	#BALL_DIAMETER,d1
 	move.w	d1,A_Y(a0)
 	addq.w	#BALL_DIAMETER,d0
-	move.w	d0,B_X_Right(a0)
+	move.w	d0,A_X_Right(a0)
 	addq.w	#BALL_DIAMETER,d1
-	move.w	d1,B_Y_Bottom(a0)
+	move.w	d1,A_Y_Bottom(a0)
 .bat3
-	cmpa.l	#Bat3,a1
+	cmpa.l	#Variables+Player3,a1
 	bne.s	.exit
 
 	move.l	BallSpeedx1(a5),A_X_Speed(a0)   ; Set speed, awaiting release
 	neg.l	A_X_Speed(a0)
 	move.l	BallSpeedx3(a5),A_Y_Speed(a0)
 
-	move.w  hSprBobTopLeftXPos(a1),d0
-	move.w	hSprBobWidth(a1),d1
+	move.w	A_X(a1),d0
+	move.w	A_Width(a1),d1
 	lsr.w	d1
 	add.w	d1,d0
 	subq.w	#6,d0					; Adjust relative ball position
 	move.w	d0,A_X(a0)
-	move.w  hSprBobBottomRightYPos(a1),d1
+	move.w	A_Y_Bottom(a1),d1
 	move.w	d1,A_Y(a0)
 	addq.w	#BALL_DIAMETER,d0
-	move.w	d0,B_X_Right(a0)
+	move.w	d0,A_X_Right(a0)
 	addq.w	#BALL_DIAMETER,d1
-	move.w	d1,B_Y_Bottom(a0)
+	move.w	d1,A_Y_Bottom(a0)
 .exit
 	clr.b	Paused(a5)
 
@@ -877,21 +877,21 @@ Insanoballz:
 	move.l	d1,A_X(a1)
 	move.l	d1,A_X(a2)
 	move.l	d1,A_X(a3)
-	move.l	B_X_Right(a4),d1		; Copy Bottom X position
-	move.l	d1,B_X_Right(a0)
-	move.l	d1,B_X_Right(a1)
-	move.l	d1,B_X_Right(a2)
-	move.l	d1,B_X_Right(a3)
+	move.l	A_X_Right(a4),d1		; Copy Bottom X position
+	move.l	d1,A_X_Right(a0)
+	move.l	d1,A_X_Right(a1)
+	move.l	d1,A_X_Right(a2)
+	move.l	d1,A_X_Right(a3)
 	move.l	A_Y(a4),d1				; Copy Top Y position of active ball
 	move.l	d1,A_Y(a0)
 	move.l	d1,A_Y(a1)
 	move.l	d1,A_Y(a2)
 	move.l	d1,A_Y(a3)
-	move.l	B_Y_Bottom(a4),d1		; Copy Bottom Y position
-	move.l	d1,B_Y_Bottom(a0)
-	move.l	d1,B_Y_Bottom(a1)
-	move.l	d1,B_Y_Bottom(a2)
-	move.l	d1,B_Y_Bottom(a3)
+	move.l	A_Y_Bottom(a4),d1		; Copy Bottom Y position
+	move.l	d1,A_Y_Bottom(a0)
+	move.l	d1,A_Y_Bottom(a1)
+	move.l	d1,A_Y_Bottom(a2)
+	move.l	d1,A_Y_Bottom(a3)
 
 	lea		Ball0(a5),a0
 	lea		Ball1(a5),a1
@@ -902,21 +902,21 @@ Insanoballz:
 	move.l	d1,A_X(a1)
 	move.l	d1,A_X(a2)
 	move.l	d1,A_X(a3)
-	move.l	B_X_Right(a4),d1		; Copy Bottom X position
-	move.l	d1,B_X_Right(a0)
-	move.l	d1,B_X_Right(a1)
-	move.l	d1,B_X_Right(a2)
-	move.l	d1,B_X_Right(a3)
+	move.l	A_X_Right(a4),d1		; Copy Bottom X position
+	move.l	d1,A_X_Right(a0)
+	move.l	d1,A_X_Right(a1)
+	move.l	d1,A_X_Right(a2)
+	move.l	d1,A_X_Right(a3)
 	move.l	A_Y(a4),d1				; Copy Top Y position of active ball
 	move.l	d1,A_Y(a0)
 	move.l	d1,A_Y(a1)
 	move.l	d1,A_Y(a2)
 	move.l	d1,A_Y(a3)
-	move.l	B_Y_Bottom(a4),d1		; Copy Bottom Y position
-	move.l	d1,B_Y_Bottom(a0)
-	move.l	d1,B_Y_Bottom(a1)
-	move.l	d1,B_Y_Bottom(a2)
-	move.l	d1,B_Y_Bottom(a3)
+	move.l	A_Y_Bottom(a4),d1		; Copy Bottom Y position
+	move.l	d1,A_Y_Bottom(a0)
+	move.l	d1,A_Y_Bottom(a1)
+	move.l	d1,A_Y_Bottom(a2)
+	move.l	d1,A_Y_Bottom(a3)
 
 	; Let all balls move in all possible directions
 	move.l	BallSpeedx1(a5),d1

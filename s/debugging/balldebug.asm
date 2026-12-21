@@ -177,8 +177,8 @@ ReleaseBallFromPosition:
 	move.w	d1,A_Y(a0)
 	addq.w	#BALL_DIAMETER,d0
 	addq.w	#BALL_DIAMETER,d1
-	move.w	d0,B_X_Right(a0)
-	move.w	d1,B_Y_Bottom(a0)
+	move.w	d0,A_X_Right(a0)
+	move.w	d1,A_Y_Bottom(a0)
 	move.l	d2,A_X_CurrentSpeed(a0)
 	move.l	d3,A_Y_CurrentSpeed(a0)
 	clr.w	A_State(a0)				; Set #BALL_MOVING
@@ -203,8 +203,8 @@ OneshotReleaseBall:
 	move.w	d1,A_Y(a0)
 	addq.w	#BALL_DIAMETER,d0
 	addq.w	#BALL_DIAMETER,d1
-	move.w	d0,B_X_Right(a0)
-	move.w	d1,B_Y_Bottom(a0)
+	move.w	d0,A_X_Right(a0)
+	move.w	d1,A_Y_Bottom(a0)
 	move.l	d2,A_X_CurrentSpeed(a0)
 	move.l	d3,A_Y_CurrentSpeed(a0)
 	clr.w	A_State(a0)				; #BALL_MOVING
@@ -281,11 +281,11 @@ HandleEnemyCollisionTick:
 
 	lea		Ball0(a5),a0
 	move.w	DebugBallStartX,A_X(a0)
-	move.w	DebugBallStartX,B_X_Right(a0)
-	addq.w	#BALL_DIAMETER,B_X_Right(a0)
+	move.w	DebugBallStartX,A_X_Right(a0)
+	addq.w	#BALL_DIAMETER,A_X_Right(a0)
 	move.w	DebugBallStartY,A_Y(a0)
-	move.w	DebugBallStartY,B_Y_Bottom(a0)
-	addq.w	#BALL_DIAMETER,B_Y_Bottom(a0)
+	move.w	DebugBallStartY,A_Y_Bottom(a0)
+	addq.w	#BALL_DIAMETER,A_Y_Bottom(a0)
 
 	move.l  #INITDEBUGBALLSPEEDX,A_X_CurrentSpeed(a0)
 	move.l  #INITDEBUGBALLSPEEDY,A_Y_CurrentSpeed(a0)
@@ -307,11 +307,11 @@ HandleBallCollisionTick:
 
 	lea		Ball0(a5),a0
 	move.w	DebugBallStartX,A_X(a0)
-	move.w	DebugBallStartX,B_X_Right(a0)
-	addq.w	#BALL_DIAMETER,B_X_Right(a0)
+	move.w	DebugBallStartX,A_X_Right(a0)
+	addq.w	#BALL_DIAMETER,A_X_Right(a0)
 	move.w	DebugBallStartY,A_Y(a0)
-	move.w	DebugBallStartY,B_Y_Bottom(a0)
-	addq.w	#BALL_DIAMETER,B_Y_Bottom(a0)
+	move.w	DebugBallStartY,A_Y_Bottom(a0)
+	addq.w	#BALL_DIAMETER,A_Y_Bottom(a0)
 
 	move.l  #INITDEBUGBALLSPEEDX,A_X_CurrentSpeed(a0)
 	move.l  #INITDEBUGBALLSPEEDY,A_Y_CurrentSpeed(a0)

@@ -665,29 +665,29 @@ DrawControlscreenBats:
 	tst.b	Player3Enabled(a5)
 	bmi.s	.isPlayer2Enabled
 
-	lea		Bat3,a3
-	jsr		CookieBlitToScreen
+	lea		Player3(a5),a3
+	jsr		CookieBlitToScreenNEW
 
 .isPlayer2Enabled
 	tst.b	Player2Enabled(a5)
 	bmi.s	.isPlayer1Enabled
 
-	lea		Bat2,a3
-	jsr		CookieBlitToScreen
+	lea		Player2(a5),a3
+	jsr		CookieBlitToScreenNEW
 
 .isPlayer1Enabled
 	tst.b	Player1Enabled(a5)
 	bmi.s	.isPlayer0Enabled
 
-	lea		Bat1,a3
-	jsr		CookieBlitToScreen
+	lea		Player1(a5),a3
+	jsr		CookieBlitToScreenNEW
 
 .isPlayer0Enabled
 	tst.b	Player0Enabled(a5)
 	bmi.s	.exit
 
-	lea		Bat0,a3
-	jsr		CookieBlitToScreen
+	lea		Player0(a5),a3
+	jsr		CookieBlitToScreenNEW
 .exit
 	movem.l	(sp)+,a2-a4
 	rts
@@ -796,14 +796,14 @@ CheckPlayerSelectionKeys:
 	clr.b	KeyArray+KEY_F1			; Clear the KeyDown
 
 	bsr		ClearControlscreenPlayer1Text
-	lea		Bat1,a3
+	lea		Player1(a5),a3
 
 	tst.b	Player1Enabled(a5)
 	bmi.s	.set1Joy
 	beq.s	.set1keys
 
 	move.b	#$ff,Player1Enabled(a5)
-	jsr		ClearBlitToScreen
+	jsr		ClearBlitToScreenNEW
 	bsr		DisableMenuBat
 	bra.s	.f2
 
@@ -813,10 +813,10 @@ CheckPlayerSelectionKeys:
 	bra.s	.f2
 .set1Joy
 	move.b	#CONTROL_JOYSTICK,Player1Enabled(a5)
-	jsr		CookieBlitToScreen
+	jsr		CookieBlitToScreenNEW
 	bsr		DrawControlscreenPlayer1Joy
 
-	lea		Bat1,a1
+	lea		Player1(a5),a1
 	bsr		EnableMenuBat
 	bsr		MoveBall0ToOwner
 
@@ -826,14 +826,14 @@ CheckPlayerSelectionKeys:
 	clr.b	KeyArray+KEY_F2
 
 	bsr		ClearControlscreenPlayer2Text
-	lea		Bat2,a3
+	lea		Player2(a5),a3
 
 	tst.b	Player2Enabled(a5)
 	bmi.s	.set2Joy
 	beq.s	.set2Keys
 
 	move.b	#$ff,Player2Enabled(a5)
-	jsr		ClearBlitToScreen
+	jsr		ClearBlitToScreenNEW
 	bsr		DisableMenuBat
 	bra.s	.f3
 
@@ -843,10 +843,10 @@ CheckPlayerSelectionKeys:
 	bra.s	.f3
 .set2Joy
 	move.b	#CONTROL_JOYSTICK,Player2Enabled(a5)
-	jsr		CookieBlitToScreen
+	jsr		CookieBlitToScreenNEW
 	bsr		DrawControlscreenPlayer2Joy
 
-	lea		Bat2,a1
+	lea		Player2(a5),a1
 	bsr		EnableMenuBat
 	bsr		MoveBall0ToOwner
 
@@ -856,21 +856,21 @@ CheckPlayerSelectionKeys:
 	clr.b	KeyArray+KEY_F3
 
 	bsr		ClearControlscreenPlayer0Text
-	lea		Bat0,a3
+	lea		Player0(a5),a3
 
 	tst.b	Player0Enabled(a5)
 	bmi.s	.set0Joy
 
 	move.b	#$ff,Player0Enabled(a5)
-	jsr		ClearBlitToScreen
+	jsr		ClearBlitToScreenNEW
 	bsr		DisableMenuBat
 	bra.s	.f4
 .set0Joy
 	move.b	#CONTROL_JOYSTICK,Player0Enabled(a5)
-	jsr		CookieBlitToScreen
+	jsr		CookieBlitToScreenNEW
 	bsr		DrawControlscreenPlayer0Joy
 
-	lea		Bat0,a1
+	lea		Player0(a5),a1
 	bsr		EnableMenuBat
 	bsr		MoveBall0ToOwner
 
@@ -880,14 +880,14 @@ CheckPlayerSelectionKeys:
 	clr.b	KeyArray+KEY_F4
 
 	bsr		ClearControlscreenPlayer3Text
-	lea		Bat3,a3
+	lea		Player3(a5),a3
 
 	tst.b	Player3Enabled(a5)
 	bmi.s	.set3Joy
 	beq.s	.set3Keys
 
 	move.b	#$ff,Player3Enabled(a5)
-	jsr		ClearBlitToScreen
+	jsr		ClearBlitToScreenNEW
 	bsr		DisableMenuBat
 	bra.s	.exit
 
@@ -897,10 +897,10 @@ CheckPlayerSelectionKeys:
 	bra.s	.exit
 .set3Joy
 	move.b	#CONTROL_JOYSTICK,Player3Enabled(a5)
-	jsr		CookieBlitToScreen
+	jsr		CookieBlitToScreenNEW
 	bsr		DrawControlscreenPlayer3Joy
 
-	lea		Bat3,a1
+	lea		Player3(a5),a1
 	bsr		EnableMenuBat
 	bsr		MoveBall0ToOwner
 
@@ -1032,7 +1032,7 @@ MenuPlayerUpdates:
 	rts
 
 
-; In:	a1 = address to bat to enable in menu.
+; In:	a1 = address to player(struct) to enable in menu.
 EnableMenuBat:
 	lea		Ball0(a5),a0
 	bsr		SetBallColor
@@ -1044,28 +1044,28 @@ EnableMenuBat:
 DisableMenuBat:
 	tst.b	Player0Enabled(a5)
 	bmi.s	.checkPlayer1
-	lea		Bat0,a1
+	lea		Player0(a5),a1
 	bsr		EnableMenuBat
 	bsr		MoveBall0ToOwner
 	bra.s	.exit
 .checkPlayer1
 	tst.b	Player1Enabled(a5)
 	bmi.s	.checkPlayer2
-	lea		Bat1,a1
+	lea		Player1(a5),a1
 	bsr		EnableMenuBat
 	bsr		MoveBall0ToOwner
 	bra.s	.exit
 .checkPlayer2
 	tst.b	Player2Enabled(a5)
 	bmi.s	.checkPlayer3
-	lea		Bat2,a1
+	lea		Player2(a5),a1
 	bsr		EnableMenuBat
 	bsr		MoveBall0ToOwner
 	bra.s	.exit
 .checkPlayer3
 	tst.b	Player3Enabled(a5)
 	bmi.s	.disarmBallZero
-	lea		Bat3,a1
+	lea		Player3(a5),a1
 	bsr		EnableMenuBat
 	bsr		MoveBall0ToOwner
 	bra.s	.exit
