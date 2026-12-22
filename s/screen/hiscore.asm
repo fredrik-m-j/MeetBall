@@ -1039,10 +1039,11 @@ FindHiScoreInitialsForBat:
 	moveq	#3,d1
 .l
 	move.l	(a0),d0
-	cmp.l	P_Score(a4),d0
+	lea		P_Score(a4),a1
+	cmpa.l	d0,a1
 	beq.s	.found
 	add.l	#HiscoreEntryStruct_SizeOf,a0
 	dbf		d1,.l
 .found
-	addq.l	#6,a0
+	addq.l	#HiscoreEntryInitialsPtr,a0
 	rts
