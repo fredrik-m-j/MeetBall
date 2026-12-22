@@ -729,7 +729,7 @@ CpuVerticalUpdate:
 .exit
 	bsr		CheckBallRelease
 	bsr		CheckFireGun
-	move.w	#2,A_X_CurrentSpeed(a4)	; Fake speed to get redraw
+	move.w	#4,A_Y_CurrentSpeed(a4)	; Fake speed to get redraw
 
 	rts
 
@@ -772,12 +772,7 @@ CpuHorizontalUpdate:
 .exit
 	bsr		CheckBallRelease
 	bsr		CheckFireGun
-
-
-
-	; move.w	#4,hSprBobXCurrentSpeed(a4)	; Fake speed to get redraw
-	
-	
+	move.w	#4,A_X_CurrentSpeed(a4)	; Fake speed to get redraw
 	
 	rts
 
