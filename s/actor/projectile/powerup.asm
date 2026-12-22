@@ -343,10 +343,10 @@ PwrGun:
 PwrStartWideBat:
 	addq.l	#5,P_Score(a1)
 
-	tst.l	P_Batsize(a1)			; Already wide?
+	tst.w	P_Batsize(a1)			; Already wide?
 	bhi.s	.exit
 
-	cmpi.w	#7,A_Height(a1)			; Is it a vertical bat?
+	cmpi.w	#BAT_THICKNESS,A_Height(a1)	; Is it a vertical bat?
 	bhi.s	.increaseHeight
 	move.l	#PwrWidenHoriz,WideningRoutine(a5)
 	move.b	#16,WideBatCounter(a5)
@@ -366,7 +366,7 @@ PwrWidenVert:
 	movem.l	a2-a4,-(sp)
 
 	move.l	WideningBat(a5),a0
-	addq.l	#1,P_Batsize(a0)
+	addq.w	#1,P_Batsize(a0)
 
 	cmpa.l	#Variables+Player0,a0
 	bne		.bat1
@@ -378,7 +378,7 @@ PwrWidenVert:
 	move.l	Bat1BobMaskPtr(a5),a4
 
 .prepareBlit
-	move.l	P_Batsize(a0),d1
+	move.w	P_Batsize(a0),d1
 	add.b	d1,d1
 	add.b	d1,d1
 	
@@ -438,7 +438,7 @@ PwrWidenHoriz:
 	movem.l	a2-a4,-(sp)
 
 	move.l	WideningBat(a5),a0
-	addq.l	#1,P_Batsize(a0)
+	addq.w	#1,P_Batsize(a0)
 	move.l	P_Bob+Bob_Gfx(a0),a2
 
 	cmpa.l	#Variables+Player2,a0

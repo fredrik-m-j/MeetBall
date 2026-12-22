@@ -152,7 +152,8 @@ InitPlayers:
 
 ResetPlayers:
 	lea		Player0(a5),a0
-	clr.l	P_Batsize(a0)
+	clr.w	P_Batsize(a0)
+	move.w	#BAT_THICKNESS,A_Width(a0)
 	move.w	#BAT_VERT_DEFAULTHEIGHT,A_Height(a0)
 	move.w	#312,d0
 	move.w	d0,A_X(a0)
@@ -177,7 +178,8 @@ ResetPlayers:
 
 	
 	lea		Player1(a5),a0
-	clr.l	P_Batsize(a0)
+	clr.w	P_Batsize(a0)
+	move.w	#BAT_THICKNESS,A_Width(a0)
 	move.w	#BAT_VERT_DEFAULTHEIGHT,A_Height(a0)
 	moveq	#1,d0
 	move.w	d0,A_X(a0)
@@ -201,8 +203,9 @@ ResetPlayers:
 	clr.w	P_BatGunCooldown(a0)
 
 	lea		Player2(a5),a0
-	clr.l	P_Batsize(a0)
+	clr.w	P_Batsize(a0)
 	move.w	#BAT_HORIZ_DEFAULTWIDTH,A_Width(a0)
+	move.w	#BAT_THICKNESS,A_Height(a0)
 	move.w	#DISP_WIDTH/2-BAT_HORIZ_DEFAULTWIDTH/2,d0
 	move.w	d0,A_X(a0)
 	add.w	#BAT_HORIZ_DEFAULTWIDTH,d0
@@ -220,8 +223,9 @@ ResetPlayers:
 	clr.w	P_BatGunCooldown(a0)
 
 	lea		Player3(a5),a0
-	clr.l	P_Batsize(a0)
+	clr.w	P_Batsize(a0)
 	move.w	#BAT_HORIZ_DEFAULTWIDTH,A_Width(a0)
+	move.w	#BAT_THICKNESS,A_Height(a0)
 	move.w	#DISP_WIDTH/2-BAT_HORIZ_DEFAULTWIDTH/2,d0
 	move.w	d0,A_X(a0)
 	add.w	#BAT_HORIZ_DEFAULTWIDTH,d0

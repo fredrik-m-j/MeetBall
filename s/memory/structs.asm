@@ -162,7 +162,7 @@ P_Bob					so.b	Bobstruct_sizeof
 P_BatZonesPtr			so.l	1	; Pointer to LUT
 P_Score					so.l	1
 P_BatEffects			so.w	1
-P_Batsize				so.l	1	; TODO: could be .w or .b
+P_Batsize				so.w	1
 P_BatGunCooldown		so.w	1
 P_AccentCol1			so.w	1
 P_AccentCol2			so.w	1

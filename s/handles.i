@@ -53,8 +53,6 @@ hBallEffects			=	54
 hPowerupRoutine			=	24
 
 ; Bob structure offsets
-hFunctionlistAddress	=	12
-
 hSprBobMaskAddress		=	24
 hBobBlitMasks			=	28
 

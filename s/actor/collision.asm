@@ -103,25 +103,25 @@ CheckBallBatBoxCollision:
 	movem.l		d3/d5/d6,-(sp)
 
 	move.w		A_X(a2),d0
+	move.w		d0,d1
 	bpl			.xOk				; Ball leaving left side of screen?
-	addq.w		#BALL_DIAMETER/2,d0
+	addq.w		#BALL_DIAMETER/2,d1
 	bmi			.exit				; Ball too far off-screen
-	move.w		#0,d0
 .xOk
 	cmp.w		#DISP_WIDTH-2,d0	; Ball leaving right side of screen?
 	bhs			.exit
 
 	swap		d0
 	move.w		A_Y(a2),d0
+	move.w		d0,d1
 	bpl			.yOk				; Ball leaving top of screen?
-	addq.w		#BALL_DIAMETER/2,d0
+	addq.w		#BALL_DIAMETER/2,d1
 	bmi			.exit				; Ball too far off-screen
-	move.w		#0,d0
 .yOk
 	cmp.b		#DISP_HEIGHT-2,d0	; Ball leaving bottom of screen?
 	bhs			.exit
 
-	move.w		A_X_Right(a1),d3	; Bob x,y coord-pairs
+	move.w		A_X_Right(a1),d3	; Bat x,y coord-pairs
 	swap		d3
 	move.w		A_Y_Bottom(a1),d3
 	

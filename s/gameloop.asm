@@ -384,13 +384,13 @@ UpdateFrame:
 	subq.b	#1,WideBatCounter(a5)
 	bne.s	.updateTicks
 
-	move.l	WideningBat(a5),a0
+	move.l	WideningBat(a5),a0		; Done widening, now update batzones
 	cmp.l	#PwrWidenHoriz,WideningRoutine(a5)
 	bne.s	.vertWidening
-	move.l	#HorizExtBatZones,hFunctionlistAddress(a0)
+	move.l	#HorizExtBatZones,P_BatZonesPtr(a0)
 	bra.s	.updateTicks
 .vertWidening
-	move.l	#VerticalExtBatZones,hFunctionlistAddress(a0)
+	move.l	#VerticalExtBatZones,P_BatZonesPtr(a0)
 
 	bra.s	.updateTicks
 
