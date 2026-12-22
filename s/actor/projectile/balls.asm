@@ -784,6 +784,10 @@ MoveBall0ToOwner:
 .exit
 	clr.b	Paused(a5)
 
+	exg		a0,a2
+	bsr		MoveSprite
+	exg		a0,a2
+
 	rts
 
 

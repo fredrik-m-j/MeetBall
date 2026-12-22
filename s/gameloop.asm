@@ -507,8 +507,6 @@ TransitionToNextLevel:
 	bsr		InitialBlitPlayers
 	bsr		ResetBalls
 	bsr		MoveBall0ToOwner
-	lea		Ball0(a5),a2
-	bsr		MoveSprite
 	bsr		ResetDropClock
 	bsr		ResetBricksAndTiles
 
