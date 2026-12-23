@@ -15,9 +15,15 @@ DebugCheckAddPowerup:
 	bsr		PwrDebugGun
 .m
 	tst.b	KeyArray+KEY_M
-	beq		.e
+	beq		.b
 	clr.b	KeyArray+KEY_M
 	bsr		PwrDebugMultiball
+.b
+	tst.b	KeyArray+KEY_B
+	beq		.e
+	clr.b	KeyArray+KEY_B
+	lea		Player0(a5),a1
+	bsr		PwrStartBreachball
 .e
 	tst.b	KeyArray+KEY_E
 	beq		.i
