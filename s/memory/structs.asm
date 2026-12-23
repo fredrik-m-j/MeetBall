@@ -166,6 +166,7 @@ P_Batsize				so.w	1
 P_BatGunCooldown		so.w	1
 P_AccentCol1			so.w	1
 P_AccentCol2			so.w	1
+P_AccentCol3			so.w	1
 Playerstruct_Sizeof		so.w	1
 
 	SETSO	0

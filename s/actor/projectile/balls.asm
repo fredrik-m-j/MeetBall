@@ -508,7 +508,7 @@ SetBallColor:
 
 .setColor
 	move.l	P_AccentCol1(a1),(a2)+	; also sets Col2 
-	move.w	#$eee,(a2)
+	move.w	P_AccentCol3(a1),(a2)
 
 	move.l	(sp)+,a2
 	rts
@@ -517,14 +517,14 @@ SetBallColor:
 ; In:	a1 = adress to bat
 Set3BallColor:
 	lea		CUSTOM+COLOR17,a0
-	move.l  hSprBobAccentCol1(a1),(a0)+	; also sets Col2 
-	move.w	#$eee,(a0)
+	move.l	P_AccentCol1(a1),(a0)+	; also sets Col2 
+	move.w	P_AccentCol3(a1),(a0)
 	lea		CUSTOM+COLOR21,a0
-	move.l  hSprBobAccentCol1(a1),(a0)+ ; also sets Col2 
-	move.w	#$eee,(a0)
+	move.l	P_AccentCol1(a1),(a0)+	; also sets Col2 
+	move.w	P_AccentCol3(a1),(a0)
 	lea		CUSTOM+COLOR25,a0
-	move.l  hSprBobAccentCol1(a1),(a0)+ ; also sets Col2 
-	move.w	#$eee,(a0)
+	move.l	P_AccentCol1(a1),(a0)+	; also sets Col2 
+	move.w	P_AccentCol3(a1),(a0)
 
 	rts
 

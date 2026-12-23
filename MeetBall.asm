@@ -415,10 +415,14 @@ InitVariables:
 	move.l	#Bat1ActiveBobMask,Player1+P_Bob+Bob_Mask(a5)
 	move.l	#Bat2ActiveBobMask,Player2+P_Bob+Bob_Mask(a5)
 	move.l	#Bat3ActiveBobMask,Player3+P_Bob+Bob_Mask(a5)
-	move.l	#$01510393,Player0+P_AccentCol1(a5)
+	move.l	#$026206a6,Player0+P_AccentCol1(a5)
+	move.w	#$0cec,Player0+P_AccentCol3(a5)
 	move.l	#$09330d88,Player1+P_AccentCol1(a5)
-	move.l	#$06660bbb,Player2+P_AccentCol1(a5)
+	move.w	#$0fdd,Player1+P_AccentCol3(a5)
+	move.l	#$06660aaa,Player2+P_AccentCol1(a5)
+	move.w	#$0eee,Player2+P_AccentCol3(a5)
 	move.l	#$0339088d,Player3+P_AccentCol1(a5)
+	move.w	#$0ddf,Player3+P_AccentCol3(a5)
 
 	; Projectiles
 	; Ball
