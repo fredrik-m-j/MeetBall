@@ -13,7 +13,7 @@ ENABLE_SANITYCHECK
 ; ENABLE_DEBUG_PLAYERS		    ; Bat0 human. Bat1-3 CPU
 ; ENABLE_DEBUG_GLUE			    ; Release ball at glue bat
 ; ENABLE_DEBUG_GUN			    ; Peashooters on every bat
-ENABLE_DEBUG_PWR				; Powerups on keypress (Multiball require Bat0)
+; ENABLE_DEBUG_PWR				; Powerups on keypress (Multiball require Bat0)
 ; ENABLE_DEBUG_ADDRERR		    ; Install level 3 interrupt "handler"
 ; ENABLE_DEBUG_SUCKER			; Add sucker at fixed position
 
