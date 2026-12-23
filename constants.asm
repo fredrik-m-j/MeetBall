@@ -13,7 +13,7 @@ ENABLE_SANITYCHECK
 ; ENABLE_DEBUG_PLAYERS		    ; Bat0 human. Bat1-3 CPU
 ; ENABLE_DEBUG_GLUE			    ; Release ball at glue bat
 ; ENABLE_DEBUG_GUN			    ; Peashooters on every bat
-; ENABLE_DEBUG_PWR				; Powerups on keypress (Multiball require Bat0)
+; ENABLE_DEBUG_PWR				; Powerups on keypress (Multiball|breach require Bat0)
 ; ENABLE_DEBUG_ADDRERR		    ; Install level 3 interrupt "handler"
 ; ENABLE_DEBUG_SUCKER			; Add sucker at fixed position
 
@@ -204,7 +204,7 @@ BAT_EFFECT_BREACH				=	%00000010
 CONTROL_JOYSTICK				=	0
 CONTROL_KEYBOARD				=	1
 
-AFTERBATHIT_COUNT				=	21
+AFTERBATHIT_COUNT				=	17
 
 ; Keyboard controls
 ; No keyboard support for player 0.
