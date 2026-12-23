@@ -335,7 +335,7 @@ PwrIncreaseBatspeed:
 ; In:	a1 = adress to player
 PwrGun:
 	move.w	P_BatEffects(a1),d1
-	or.w	#1<<1,d1
+	or.w	#1<<BATEFFECTBIT_GUN,d1
 	move.w	d1,P_BatEffects(a1)
 	rts
 

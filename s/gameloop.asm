@@ -569,19 +569,19 @@ TransitionToNextLevel:
 	lea		Player0(a5),a0
 	moveq	#0,d0
 	move.w	P_BatEffects(a0),d0
-	or.w	#1<<1,d0
+	or.w	#1<<BATEFFECTBIT_GUN,d0
 	move.w	d0,P_BatEffects(a0)
 	lea		Player1(a5),a0
 	move.w	P_BatEffects(a0),d0
-	or.w	#1<<1,d0
+	or.w	#1<<BATEFFECTBIT_GUN,d0
 	move.w	d0,P_BatEffects(a0)
 	lea		Player2(a5),a0
 	move.w	P_BatEffects(a0),d0
-	or.w	#1<<1,d0
+	or.w	#1<<BATEFFECTBIT_GUN,d0
 	move.w	d0,P_BatEffects(a0)
 	lea		Player3(a5),a0
 	move.w	P_BatEffects(a0),d0
-	or.w	#1<<1,d0
+	or.w	#1<<BATEFFECTBIT_GUN,d0
 	move.w	d0,P_BatEffects(a0)
 	ENDIF
 	IFD		ENABLE_DEBUG_PLAYERS
