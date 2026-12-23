@@ -476,7 +476,7 @@ ResetBallStruct:
 	ENDC
 	ENDC
 	clr.w	B_Effects(a0)
-
+	st		B_LeavingBat(a0)
 	move.l	B_Spr+Spr_CopSpritePtr(a0),a2
 
 	move.l	B_Spr+Spr_Handle(a0),d1

@@ -173,6 +173,8 @@ Playerstruct_Sizeof		so.w	1
 B_Actor					so.b	Actorstruct_sizeof
 B_Spr					so.b	Sprstruct_Sizeof
 B_Effects				so.w	1
+B_LeavingBat			so.b	1
+B_EVEN					so.b	1
 ;P_Fadestruct			so.b	Fadestruct_Sizeof
 ;LP_Moved					so.b	Tostruct_sizeof
 Ballstruct_Sizeof		so.w    0

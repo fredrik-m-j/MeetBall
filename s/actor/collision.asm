@@ -61,13 +61,18 @@ CheckCollisions:
 	move.l		a2,Player3AfterHitBall(a5)
 
 .otherCollisions
-	clr.b		CollisionRetry(a5)
-.retry
+	clr.b		CollisionRetry(a5)	; Allow 1 retry
+
+	tst.b		B_LeavingBat(a2)
+	bmi.s		.brick
+	subq.b		#1,B_LeavingBat(a2)
+	bra.s		.spriteMove			; Skip brickcollision-check when ball is leaving bat
+.brick
 	bsr			CheckBallToBrickCollision
 	tst.b		d0
-	beq			.spriteMove
-	bsr			MoveBallBack
-	bra			.retry
+	beq.s		.spriteMove
+	bsr			MoveBallBack		; Retry
+	bra.s		.brick
 
 .spriteMove
 	tst.b		CUSTOM+VPOSR+1		; Passed vertical wrap?
@@ -102,26 +107,21 @@ CheckCollisions:
 CheckBallBatBoxCollision:
 	movem.l		d3/d5/d6,-(sp)
 
+	; Construct and check ball TopLeft x,y coordinates
 	move.w		A_X(a2),d0
-	move.w		d0,d1
-	bpl			.xOk				; Ball leaving left side of screen?
-	addq.w		#BALL_DIAMETER/2,d1
-	bmi			.exit				; Ball too far off-screen
-.xOk
-	cmp.w		#DISP_WIDTH-2,d0	; Ball leaving right side of screen?
+	cmp.w		#-BALL_DIAMETER/2,d0	; Ball leaving left side of screen?
+	blt			.exit
+	cmp.w		#DISP_WIDTH-BALL_DIAMETER/2,d0	; Ball leaving right side of screen?
 	bhs			.exit
 
 	swap		d0
 	move.w		A_Y(a2),d0
-	move.w		d0,d1
-	bpl			.yOk				; Ball leaving top of screen?
-	addq.w		#BALL_DIAMETER/2,d1
-	bmi			.exit				; Ball too far off-screen
-.yOk
-	cmp.b		#DISP_HEIGHT-2,d0	; Ball leaving bottom of screen?
+	cmp.w		#-BALL_DIAMETER/2,d0
+	blt			.exit				; Ball too far off-screen
+	cmp.b		#DISP_HEIGHT-BALL_DIAMETER/2,d0	; Ball leaving bottom of screen?
 	bhs			.exit
 
-	move.w		A_X_Right(a1),d3	; Bat x,y coord-pairs
+	move.w		A_X_Right(a1),d3	; Bat BottomRight x,y coord-pairs
 	swap		d3
 	move.w		A_Y_Bottom(a1),d3
 	
@@ -1065,6 +1065,8 @@ VerticalBatCollision:
 	jsr			PlaySample
 	move.l		(sp)+,a0
 
+	clr.b		B_LeavingBat(a0)	; Give it a frame
+
 ; checkGlue
 	move.w		P_BatEffects(a1),d0
 	and.b		#BAT_EFFECT_GLUE,d0
@@ -1209,6 +1211,8 @@ HorizontalBatCollision:
 	lea			SFX_BOUNCE_STRUCT,a0
 	jsr			PlaySample
 	move.l		(sp)+,a0
+
+	clr.b		B_LeavingBat(a0)	; Give it a frame
 
 ; checkGlue
 	move.w		P_BatEffects(a1),d0

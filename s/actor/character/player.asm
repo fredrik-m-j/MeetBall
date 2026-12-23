@@ -1110,6 +1110,7 @@ CheckBallRelease:
 	move.l	A_X_Speed(a0),A_X_CurrentSpeed(a0)	; ... then release it.
 	move.l	A_Y_Speed(a0),A_Y_CurrentSpeed(a0)
 	move.w	#BALL_MOVING,A_State(a0)
+	move.b	#1,B_LeavingBat(a0)		; Give it 2 frames
 
 	st		Paused(a5)				; TODO: Any way to do this only once?
 
