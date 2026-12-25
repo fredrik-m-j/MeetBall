@@ -167,7 +167,16 @@ P_BatGunCooldown		so.w	1
 P_AccentCol1			so.w	1
 P_AccentCol2			so.w	1
 P_AccentCol3			so.w	1
-Playerstruct_Sizeof		so.w	1
+Playerstruct_Sizeof		so.w	0
+
+	SETSO	0
+E_Actor					so.b	Actorstruct_sizeof
+E_Bob					so.b	Bobstruct_sizeof
+E_SpawnMask				so.l	1
+E_Points				so.l	1	; Points awarded to player on kill
+E_MoveIndex				so.b	1
+E_MoveLastIndex			so.b	1
+Ememystruct_SizeOf		so.w	0
 
 	SETSO	0
 ; Ball

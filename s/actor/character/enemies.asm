@@ -1,58 +1,27 @@
-; sizeof struct 72 byte
-EnemyStructs:
-	REPT	ENEMIES_DEFAULTMAX
-	dc.l	0						; hAddress
-	dc.l	0						; hSpriteAnimMap
-	dc.l	tBob					; hType
-	dc.b	0						; hIndex - offset into animation map
-	dc.b	0						; hLastIndex
-	dc.b	0						; hMoveIndex
-	dc.b	ENEMY_SINMAX			; hMoveLastIndex
-	dc.l	0						; hPlayerScore
-	dc.l	0						; hPlayerBat
-	dc.l	0						; hSprBobMaskAddress
-	dc.l	$ffff0000				; hBobBlitMasks
-
-	dc.w	0						; hSprBobTopLeftXPos
-	dc.w	0						; hSprBobTopLeftYPos
-	dc.w	0						; hSprBobBottomRightXPos
-	dc.w	0						; hSprBobBottomRightYPos
-	dc.w	0						; hSprBobXCurrentSpeed
-	dc.w	0						; hSprBobYCurrentSpeed
-	dc.w	0						; hSprBobXSpeed
-	dc.w	0						; hSprBobYSpeed
-	dc.w	16						; hSprBobHeight
-	dc.w	11						; hSprBobWidth
-	dc.w	0						; hSprBobAccentCol1
-	dc.w	0						; hSprBobAccentCol2
-	dc.w	0						; hBobLeftXOffset
-	dc.w	0						; hBobRightXOffset
-	dc.w	0						; hBobTopYOffset
-	dc.w	0						; hBobBottomYOffset
-	dc.w	ENEMY1_MODULO			; hBobBlitSrcModulo
-	dc.w	ENEMY1_MODULO			; hBobBlitDestModulo
-	dc.w	ENEMY1_BLITSIZE			; hBobBlitSize
-
-	dc.w	ENEMYSTATE_DEAD			; hEnemyState
-
-	ENDR
-
 ; CREDITS
 ; Dan Salvato explains how you can use a stack in an efficient way here:
 ; See: https://youtu.be/lHQkpYhN0yU?t=15097
 ; Even for low number of items this is quite efficient.
 InitEnemies:
 	lea		ENEMY_Stack(a5),a0
-	lea		EnemyStructs,a1
+	lea		EnemyStructs(a5),a1
 
+	moveq	#0,d0
 	move.w	ENEMY_MaxSlots(a5),d0
-	moveq	#0,d1
+	subq	#1,d0
 .l
-	move.l	a1,(a0)+
-	lea		ENEMY_STRUCTSIZE(a1),a1
-	addq.b	#1,d1
-	cmp.b	d1,d0
-	bne		.l
+	move.l	a1,(a0)+				; Populate enemystack
+	move.w	#ENEMYSTATE_DEAD,A_State(a1)
+	move.w	#11,A_Width(a1)
+	move.w	#16,A_Height(a1)
+	move.b	#ENEMY_SINMAX,E_MoveLastIndex(a1)
+	move.l	#$ffff0000,E_Bob+Bob_Blitmasks(a1)
+	move.w	#ENEMY1_MODULO,E_Bob+Bob_SrcModulo(a1)
+	move.w	#ENEMY1_MODULO,E_Bob+Bob_DestModulo(a1)
+	move.w	#ENEMY1_BLITSIZE,E_Bob+Bob_Blitsize(a1)
+	
+	lea		Ememystruct_SizeOf(a1),a1
+	dbf		d0,.l
 
 	rts
 
@@ -69,13 +38,13 @@ InitEnemyBobs:
 	lea		Enemy_1SpawnAnimMap(a5),a0
 	lea		ENEMY_1AnimMap(a5),a1
 	moveq	#3,d7
-.enemyLoop
+.spawnAnimLoop
 	move.l	d0,(a0)+
 	move.l	d0,(a1)+
 	move.l	ENEMY_1SpawnMask(a5),(a0)+
 	move.l	ENEMY_1Mask(a5),(a1)+
 	addq.l	#2,d0
-	dbf		d7,.enemyLoop
+	dbf		d7,.spawnAnimLoop
 
 	; Suctiondevice
 	move.l	BobsBitmapbasePtr(a5),d0
@@ -142,35 +111,37 @@ ClearEnemies:
 ; Updates position and updates blitsize during spawn-in.
 ; In:	a0 = address to enemy struct.
 EnemyUpdate:
-	tst.l	hSprBobXCurrentSpeed(a0)
-	beq.s	.checkSpawning			; No movement
+	tst.w	A_State(a0)
+	bmi.s	.exit					; ENEMYSTATE_DEAD?
+	cmp.b	#ACTORTYPE_ENEMY_SUCKER,A_Type(a0)
+	beq		.checkSpawn
 
 	moveq	#0,d0
-	move.b	hMoveIndex(a0),d0
+	move.b	E_MoveIndex(a0),d0
 	bne.s	.sub
 
-	move.b	hMoveLastIndex(a0),hMoveIndex(a0)
+	move.b	E_MoveLastIndex(a0),E_MoveIndex(a0)
 	bra.s	.move
 .sub
-	subq.b	#1,hMoveIndex(a0)
+	subq.b	#1,E_MoveIndex(a0)
 .move
 	add.w	d0,d0
 
 	lea		(SinEnemy,pc,d0),a1
 
 	move.w	(a1),d0
-	add.w	d0,hSprBobTopLeftYPos(a0)
-	add.w	d0,hSprBobBottomRightYPos(a0)
+	add.w	d0,A_Y(a0)
+	add.w	d0,A_Y_Bottom(a0)
 
-.checkSpawning
-	tst.w	hEnemyState(a0)			; Is ENEMYSTATE_SPAWNING?
+.checkSpawn
+	tst.w	A_State(a0)				; Is ENEMYSTATE_SPAWNING?
 	bne.s	.exit
 
 	moveq	#0,d0
 	move.b	ENEMY_SpawnCount(a5),d0
 	add.b	d0,d0					; Get spawn-in blitsize
 	lea		Enemy1BlitSizes,a1
-	move.w	(a1,d0.w),hBobBlitSize(a0)
+	move.w	(a1,d0.w),E_Bob+Bob_Blitsize(a0)
 .exit
 	rts
 
@@ -220,26 +191,26 @@ SetSpawnedEnemies:
 .enemyLoop
 	move.l	(a1)+,a0
 
-	tst.w	hEnemyState(a0)			; ENEMYSTATE_SPAWNING?
+	tst.w	A_State(a0)				; ENEMYSTATE_SPAWNING?
 	bne.s	.nextSlot
 
-	move.w	#ENEMYSTATE_SPAWNED,hEnemyState(a0)
+	move.w	#ENEMYSTATE_SPAWNED,A_State(a0)
 
 	; Check what type spawned
-	cmp.l	#Variables+ENEMY_SuckSpawnAnimMap,hSpriteAnimMap(a0)
+	cmp.l	#Variables+ENEMY_SuckSpawnAnimMap,A_AnimMap(a0)
 	beq.s	.sucker
-	move.l	#Variables+ENEMY_1AnimMap,hSpriteAnimMap(a0)
+	move.l	#Variables+ENEMY_1AnimMap,A_AnimMap(a0)
 	bra.s	.nextSlot
 .sucker 
-	clr.l	hSpriteAnimMap(a0)
+	clr.l	A_AnimMap(a0)
 	; Reset mask - BobAnim has updated it during spawn.
-	move.l	ENEMY_SuckMask(a5),hSprBobMaskAddress(a0)
+	move.l	ENEMY_SuckMask(a5),E_Bob+Bob_Mask(a0)
 
 	move.l	GAMESCREEN_Ptr(a5),a2	; Blit the sucker
 	exg		a0,a3
 	move.l	GAMESCREEN_BackPtr(a5),a4
 	move.l	d0,-(sp)
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 									; TODO: copy to BACK? Will be overwritten?
 	move.l	(sp)+,d0
 
@@ -267,8 +238,8 @@ SortEnemies:
 	move.l	(a0)+,a1
 	move.l	(a0),a2
 
-	move.w	hSprBobTopLeftYPos(a2),d2
-	cmp.w	hSprBobTopLeftYPos(a1),d2
+	move.w	A_Y(a2),d2
+	cmp.w	A_Y(a1),d2
 	bhs.s	.sorted
 
 	move.b	#1,d0
@@ -303,25 +274,25 @@ AddEnemy:
 	move.l	ENEMY_StackPtr(a5),a4
 	move.l	(a4),a3
 
+	move.b	#ACTORTYPE_ENEMY_SPACEBURGER,A_Type(a3)
+
 	moveq	#0,d0
 	jsr		RndB
 	add.w	#31,d0
 
-	move.l	#Variables+Enemy_1SpawnAnimMap,hSpriteAnimMap(a3)
-	move.w	#ENEMYSTATE_SPAWNING,hEnemyState(a3)
+	move.l	#Variables+Enemy_1SpawnAnimMap,A_AnimMap(a3)
+	clr.w	A_State(a3)				; Set ENEMYSTATE_SPAWNING
 
-	move.w	d0,hSprBobTopLeftXPos(a3)
-	add.w	hSprBobWidth(a3),d0
-	move.w	d0,hSprBobBottomRightXPos(a3)
-	move.w	d1,hSprBobTopLeftYPos(a3)
-	add.w	hSprBobHeight(a3),d1
-	move.w	d1,hSprBobBottomRightYPos(a3)
-	move.w	#1,hSprBobXCurrentSpeed(a3)	; Dummy speed - this enemy moves during animation
+	move.w	d0,A_X(a3)
+	add.w	A_Width(a3),d0
+	move.w	d0,A_X_Right(a3)
+	move.w	d1,A_Y(a3)
+	add.w	A_Height(a3),d1
+	move.w	d1,A_Y_Bottom(a3)
 
 	and.b	#%00011111,d0
-	move.b	d0,hMoveIndex(a3)
-	move.b	#3,hLastIndex(a3)
-
+	move.b	d0,E_MoveIndex(a3)
+	move.b	#3,A_LastIndex(a3)
 
 	addq.l	#4,ENEMY_StackPtr(a5)
 .exit
@@ -345,19 +316,21 @@ AddSuckerEnemy:
 	move.l	ENEMY_StackPtr(a5),a4
 	move.l	(a4),a3
 
-	move.l	ENEMY_SuckOffGfx(a5),(a3)		; Pointer to Gfx in CHIP
-	move.l	#Variables+ENEMY_SuckSpawnAnimMap,hSpriteAnimMap(a3)
-	move.w	#ENEMYSTATE_SPAWNING,hEnemyState(a3)
+	move.b	#ACTORTYPE_ENEMY_SUCKER,A_Type(a3)
 
-	move.l	#$00100010,hSprBobHeight(a3)	; Set height+width
-	move.w	d0,hSprBobTopLeftXPos(a3)
-	add.w	hSprBobWidth(a3),d0
-	move.w	d0,hSprBobBottomRightXPos(a3)
-	move.w	d1,hSprBobTopLeftYPos(a3)
-	add.w	hSprBobHeight(a3),d1
-	move.w	d1,hSprBobBottomRightYPos(a3)
+	move.l	ENEMY_SuckOffGfx(a5),E_Bob+Bob_Gfx(a3)	; Pointer to Gfx in CHIP
+	move.l	#Variables+ENEMY_SuckSpawnAnimMap,A_AnimMap(a3)
+	clr.w	A_State(a3)				; Set ENEMYSTATE_SPAWNING
 
-	clr.b	hMoveIndex(a3)
+	move.l	#$00100010,A_Width(a3)	; Set width and height
+	move.w	d0,A_X(a3)
+	add.w	A_Width(a3),d0
+	move.w	d0,A_X_Right(a3)
+	move.w	d1,A_Y(a3)
+	add.w	A_Height(a3),d1
+	move.w	d1,A_Y_Bottom(a3)
+
+	clr.b	E_MoveIndex(a3)
 
 	addq.l	#4,ENEMY_StackPtr(a5)
 	move.b	#15,ENEMY_SpawnCount(a5)

@@ -2,6 +2,11 @@ InitPlayers:
 	lea		Player0(a5),a1
 	jsr		EnableMenuBat
 
+	clr.b	Player0+A_Type(a5)		; Set ACTORTYPE_PLAYER
+	clr.b	Player1+A_Type(a5)
+	clr.b	Player2+A_Type(a5)
+	clr.b	Player3+A_Type(a5)
+
 	; Default to joystick controls and player 0
 	clr.b	Player0Enabled(a5)
 
@@ -319,12 +324,12 @@ BalanceScoring:
 	bra		.staticBrickLoop
 
 .enemyScoring
-	lea		EnemyStructs,a0
+	lea		EnemyStructs(a5),a0
 	move.w	#ENEMIES_DEFAULTMAX,d1
 	subq.w	#1,d1
 .enemyLoop
-	move.l	d0,hPlayerScore(a0)
-	lea		ENEMY_STRUCTSIZE(a0),a0
+	move.l	d0,E_Points(a0)
+	lea		Ememystruct_SizeOf(a0),a0
 	dbf		d1,.enemyLoop
 
 	; Balance powerups

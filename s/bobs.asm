@@ -52,7 +52,7 @@ ClearBobs:
 .deadEnemyLoop
 	move.l	(a4)+,a0
 
-	cmpi.b	#ENEMY_EXPLOSIONCOUNT,hIndex(a0)
+	cmpi.b	#ENEMY_EXPLOSIONCOUNT,A_Index(a0)
 	blo.s	.nextCheckDead
 
 	; Enemy done exploding - lifecycle ends here
@@ -78,7 +78,7 @@ ClearBobs:
 .enemyLoop
 	move.l	(a4)+,a0
 
-	tst.l	hSpriteAnimMap(a0)
+	tst.l	A_AnimMap(a0)
 	beq.s	.next
 
 ; Clear enemy bob
@@ -189,17 +189,17 @@ DrawBobs:
 	lea		ENEMY_Stack(a5),a0		; Blit gfx for all enemies
 .enemyLoop
 	move.l	(a0)+,a3
-	tst.l	hSpriteAnimMap(a3)
+	tst.l	A_AnimMap(a3)
 	beq.s	.doneAnim
 
 	move.l	GAMESCREEN_Ptr(a5),a2	; Restore since last iteration
-	bsr		BobAnim
+	bsr		BobAnimNEW
 
 .doneAnim
 	; Try to utilize CPU+fastram during blit
 	exg		a3,a1
 
-	cmpi.w  #ENEMYSTATE_SPAWNED,hEnemyState(a1)	; Spawning in or out/exploding?
+	cmpi.w  #ENEMYSTATE_SPAWNED,A_State(a1)	; Spawning in or out/exploding?
 	bne		.noColl
 
 	lea		AllBalls,a3
@@ -210,8 +210,8 @@ DrawBobs:
 	tst.l	A_State(a2)				; Ball held?
 	bmi		.doneBall
 
-	tst.l	hSprBobXCurrentSpeed(a1)	; Enemy stationary?
-	beq		.checkSucker
+	cmp.b	#ACTORTYPE_ENEMY_SUCKER,A_Type(a1)
+	beq.s	.checkSucker
 
 	bsr		CheckBallBoxCollision
 	tst.b	d1
@@ -219,20 +219,22 @@ DrawBobs:
 	move.l	a0,-(sp)
 	bsr		DoBallEnemyCollision
 	move.l	(sp)+,a0
+
+
 .checkSucker
 	bsr		CheckBallSuckerCollision
 	tst.b	d1
 	bne		.doneBall
-	move.l	(a1),d1					; Turn on suctiondevice?
+	move.l	E_Bob+Bob_Gfx(a1),d1	; Turn on suctiondevice?
 	sub.l	ENEMY_SuckOffGfx(a5),d1
 	bne.s	.doSuck
-	move.l	ENEMY_SuckOnGfx(a5),(a1)
+	move.l	ENEMY_SuckOnGfx(a5),E_Bob+Bob_Gfx(a1)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
 	exg		a1,a3
 	move.l	GAMESCREEN_BackPtr(a5),a4
 	move.l	a1,-(sp)
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 	move.l	(sp)+,a1
 	exg		a1,a3
 
@@ -246,6 +248,41 @@ DrawBobs:
 
 .exit
 	; movem.l	(sp)+,d3-d7/a2-a4
+	rts
+
+
+; In:	a2 = address to blit Destination
+; In:	a3 = address to bob struct to be blitted
+; In:	a4 = address to background
+; In:	a6 = address to CUSTOM $dff000
+BobAnimNEW:
+	; move.l	d2,-(sp)	; Performance optimization
+
+	; btst.b	#0,FrameTick(a5)	; Swap pixels every other frame
+	; bne.s	.exit
+
+	moveq	#0,d0
+	move.b	A_Index(a3),d0
+	move.b	d0,d2					; Save for later
+	lsl.w	#3,d0					; Calculate offset
+	move.l	A_AnimMap(a3),a1
+	add.l	d0,a1
+
+	move.l	(a1)+,Actorstruct_sizeof+Bob_Gfx(a3)	; Actorstruct offset by convention
+	move.l	(a1),Actorstruct_sizeof+Bob_Mask(a3)	; Actorstruct offset by convention
+
+	; Because we cleared bobs earlier we can now cookieblit on top of everything.
+	bsr		CookieBlitToScreenNEW
+
+	cmp.b	A_LastIndex(a3),d2
+	bne.s	.incAnim
+
+	clr.b	A_Index(a3)				; Reset anim
+	bra.s	.exit
+.incAnim
+	addq.b	#1,A_Index(a3)
+.exit
+	; move.l	(sp)+,d2
 	rts
 
 
@@ -523,47 +560,9 @@ FillBoxBlit:
 
 	rts
 
-
 ; Simple copyblit routine.
 ; In:	a0 = address to bob struct marking the area to be restored
 CopyRestoreFromBobPosToScreen:
-	moveq	#0,d0
-	moveq	#0,d1
-
-	move.w 	hSprBobTopLeftXPos(a0),d1
-	sub.w	hBobLeftXOffset(a0),d1
-	bmi.s	.outOfBounds			; Prevent bad blits
-	lsr.w	#3,d1					; In which bitplane byte is this X position?
-
-	move.w	hSprBobTopLeftYPos(a0),d0
-	sub.w	hBobTopYOffset(a0),d0
-	mulu.w	#(RL_SIZE*4),d0
-
-	add.l	d0,d1					; Offset into gfx is now calculated
-
-	move.l	GAMESCREEN_BackPtr(a5),d0
-	add.l	d1,d0					; Add offset to get blit Source
-
-	add.l	GAMESCREEN_Ptr(a5),d1	; Add offset to get blit Destination
-
-	WAITBLIT
-
-	move.l	#$09f00000,BLTCON0(a6)
-	move.l 	#DEFAULT_MASK,BLTAFWM(a6)
-	move.l	d0,BLTAPTH(a6)
-	move.l	d1,BLTDPTH(a6)
-
-	move.w	hBobBlitDestModulo(a0),d0
-	move.w	d0,BLTAMOD(a6)			; Using screen modulo for Source/Destination
-	move.w	d0,BLTDMOD(a6)
-	move.w 	hBobBlitSize(a0),BLTSIZE(a6)
-	
-.outOfBounds
-	rts
-
-; Simple copyblit routine.
-; In:	a0 = address to bob struct marking the area to be restored
-CopyRestoreFromBobPosToScreenNEW:
 	moveq	#0,d0
 	moveq	#0,d1
 

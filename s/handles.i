@@ -89,6 +89,3 @@ hItemValue0				=	24
 hItemValue1				=	28
 hItemValidFunction		=	34
 hItemFunction			=	38
-
-; Enemy handles
-hEnemyState				=	70

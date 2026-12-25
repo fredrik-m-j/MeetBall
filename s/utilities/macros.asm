@@ -430,13 +430,16 @@ CPUSET88 MACRO
 
 ; In:   = \1 Adress to an EnemyStruct
 CLRENEMY MACRO
-	clr.l	hAddress(\1)
-	clr.l	hSprBobXCurrentSpeed(\1)
-	clr.l	hSprBobTopLeftXPos(\1)
-    clr.l	hSprBobBottomRightXPos(\1)
-	clr.w	hIndex(\1)				; Clears hLastIndex too
-    move.w	#ENEMY1_BLITSIZE,hBobBlitSize(\1)
-	move.w	#ENEMYSTATE_DEAD,hEnemyState(\1)
+	clr.l	E_Bob+Bob_Gfx(\1)
+	clr.l	A_X_CurrentSpeed(\1)
+	clr.l	A_Y_CurrentSpeed(\1)
+	clr.l	A_X(\1)
+	clr.l	A_X_Right(\1)
+	clr.l	A_Y(\1)
+	clr.l	A_Y_Bottom(\1)
+	clr.w	A_Index(\1)				; Clears hLastIndex too
+    move.w	#ENEMY1_BLITSIZE,E_Bob+Bob_Blitsize(\1)
+	move.w	#ENEMYSTATE_DEAD,A_State(\1)
 	ENDM
 
 ; In:   = \1 Adress to an BulletStruct

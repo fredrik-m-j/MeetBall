@@ -191,7 +191,7 @@ BulletUpdates:
 
 	bra.s		.nextBullet
 .bulletOffScreen
-	bsr			CopyRestoreFromBobPosToScreenNEW
+	bsr			CopyRestoreFromBobPosToScreen
 	CLRBULLET	a0
 	subq.b		#1,BulletCount(a5)
 

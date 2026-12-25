@@ -219,12 +219,12 @@ SpawnDebugEnemy:
 	move.w	#150,d0					; Starting X pos
 	move.w	#100,d1					; Starting Y pos
 
-	move.w	d0,hSprBobTopLeftXPos(a0)
-	add.w	hSprBobWidth(a0),d0
-	move.w	d0,hSprBobBottomRightXPos(a0)
-	move.w	d1,hSprBobTopLeftYPos(a0)
-	add.w	hSprBobHeight(a0),d1
-	move.w	d1,hSprBobBottomRightYPos(a0)
+	move.w	d0,A_X(a0)
+	add.w	A_Width(a0),d0
+	move.w	d0,A_X_Right(a0)
+	move.w	d1,A_Y(a0)
+	add.w	A_Height(a0),d1
+	move.w	d1,A_Y_Bottom(a0)
 	
 	bsr		SetSpawnedEnemies
 

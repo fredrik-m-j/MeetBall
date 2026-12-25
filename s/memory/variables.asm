@@ -134,6 +134,8 @@ ENEMY_SpawnCount:				rs.b	1
 Dummy:							rs.b	1	; EVEN
 ;--- DUMMY
 
+EnemyStructs:					rs.b	Ememystruct_SizeOf*ENEMIES_DEFAULTMAX
+
 ENEMY_Count:					rs.w	1
 ENEMY_MaxSlots:					rs.w	1
 

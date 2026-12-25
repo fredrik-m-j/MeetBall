@@ -148,16 +148,18 @@ CheckBallBoxCollision:
 
 	move.w		A_X(a2),d0
 	swap		d0
-	move.w		A_Y(a2),d0
+	move.w		A_Y(a2),d0			; TopLeft x,y coord-pairs
 
-	move.l		hSprBobBottomRightXPos(a1),d3		 ; Sprite/bob BottomRight x,y coord-pairs
+	move.w		A_X_Right(a1),d3
+	swap		d3
+	move.w		A_Y_Bottom(a1),d3	; BottomRight x,y coord-pairs
 	
 	moveq		#BALL_DIAMETER,d5
-	add.w		hSprBobWidth(a1),d5
+	add.w		A_Width(a1),d5
 	neg.w		d5
 
 	moveq		#BALL_DIAMETER,d6
-	add.w		hSprBobHeight(a1),d6
+	add.w		A_Height(a1),d6
 	neg.w		d6
 
 	bsr			CheckBoundingBoxes
@@ -173,11 +175,13 @@ CheckBallBoxCollision:
 CheckBallSuckerCollision:
 	moveq		#-1,d1				; Assume collision
 
-	; move.l		hSprBobTopLeftXPos(a2),d0
 	move.w		A_X(a2),d0
 	swap		d0
-	move.w		A_Y(a2),d0
-	move.l		hSprBobTopLeftXPos(a1),d2	 ; Sucker x,y coord-pairs
+	move.w		A_Y(a2),d0			; Ball TopLeft x,y coord-pairs
+
+	move.w		A_X(a1),d2
+	swap		d2
+	move.w		A_Y(a1),d2			; Sucker TopLeft x,y coord-pairs
 
 	addq.w		#BALL_DIAMETER/2,d0	; add radius to get center
 	addq.w		#SUCK_DIAMETER/2,d2
@@ -407,20 +411,20 @@ CheckBulletCollision:
 .enemyLoop
 	move.l		(a4)+,a1
 
-    cmpi.w      #ENEMYSTATE_SPAWNED,hEnemyState(a1)
+    cmpi.w      #ENEMYSTATE_SPAWNED,A_State(a1)
 	bne.w		.noEnemyCollision
 
-	bsr			CheckBoxCollisionTEMP
+	bsr			CheckBoxCollisionDONE
 
 	tst.w		d1
 	bne.w		.noEnemyCollision
 
 	move.l		A_OwnerPtr(a0),a3	; Who is bulletowner
-	move.l		hPlayerScore(a1),d0
+	move.l		E_Points(a1),d0
 	add.l		d0,P_Score(a3)
 	bsr			SetDirtyScore
 
-    bsr         CopyRestoreFromBobPosToScreenNEW	; Remove bullet
+    bsr         CopyRestoreFromBobPosToScreen	; Remove bullet
 	CLRBULLET	a0
 	subq.b		#1,BulletCount(a5)
 
@@ -428,10 +432,10 @@ CheckBulletCollision:
     bsr         CopyRestoreFromBobPosToScreen	; Remove enemy from screen
 	exg			a1,a0
 
-    move.w      #ENEMYSTATE_EXPLODING,hEnemyState(a1)
-    move.l      #Variables+ExplosionAnimMap,hSpriteAnimMap(a1)
-	clr.b		hIndex(a1)
-    move.b      #ENEMY_EXPLOSIONCOUNT,hLastIndex(a1)
+    move.w      #ENEMYSTATE_EXPLODING,A_State(a1)
+    move.l      #Variables+ExplosionAnimMap,A_AnimMap(a1)
+	clr.b		A_Index(a1)
+    move.b      #ENEMY_EXPLOSIONCOUNT,A_LastIndex(a1)
 
 	exg			a0,a1
 	lea			SFX_EXPLODE_STRUCT,a0
@@ -493,7 +497,7 @@ CheckBulletCollision:
 	bsr			CheckBrickHit
 	movem.l		(sp)+,a0/a2
 
-    bsr         CopyRestoreFromBobPosToScreenNEW
+    bsr         CopyRestoreFromBobPosToScreen
 	CLRBULLET	a0
 	subq.b		#1,BulletCount(a5)
 
@@ -510,7 +514,7 @@ CheckBulletCollision:
 	tst.w		A_X_CurrentSpeed(a0)
 	bmi			.redrawBat0
 
-    bsr         CopyRestoreFromBobPosToScreenNEW
+    bsr         CopyRestoreFromBobPosToScreen
 	CLRBULLET	a0
 	subq.b		#1,BulletCount(a5)
 .redrawBat0
@@ -532,7 +536,7 @@ CheckBulletCollision:
 	tst.w		A_X_CurrentSpeed(a0)
 	bpl			.redrawBat1
 
-    bsr         CopyRestoreFromBobPosToScreenNEW        
+    bsr         CopyRestoreFromBobPosToScreen        
 	CLRBULLET	a0
 	subq.b		#1,BulletCount(a5)
 .redrawBat1
@@ -549,7 +553,7 @@ CheckBulletCollision:
 	cmp.w		#DISP_HEIGHT-16,A_Y(a0)
 	blo			.bat3
 
-    bsr         CopyRestoreFromBobPosToScreenNEW        
+    bsr         CopyRestoreFromBobPosToScreen        
 	CLRBULLET	a0
 	subq.b		#1,BulletCount(a5)
 
@@ -569,7 +573,7 @@ CheckBulletCollision:
 	tst.w		A_Y_CurrentSpeed(a0)
 	bpl			.nextBullet
 
-    bsr         CopyRestoreFromBobPosToScreenNEW        
+    bsr         CopyRestoreFromBobPosToScreen        
 	CLRBULLET	a0
 	subq.b		#1,BulletCount(a5)
 
@@ -881,13 +885,13 @@ CheckBallToShopCollision:
 
 
 ; It's assumed that a ball to enemy collision was determined before calling this routine.
-; In:		 a1 = Address to enemy structure
-; In:		 a2 = Address to ball structure
+; In:	a1 = Address to enemy structure
+; In:	a2 = Address to ball structure
 DoBallEnemyCollision:
 	movem.l		a2-a3,-(sp)
 
 	exg			a0,a1
-	bsr			CopyRestoreFromBobPosToScreen		 ; Remove enemy from screen
+	bsr			CopyRestoreFromBobPosToScreen	; Remove enemy from screen
 	exg			a0,a1
 
 	move.w		B_Effects(a2),d0
@@ -902,17 +906,17 @@ DoBallEnemyCollision:
 	; Ball from ABOVE LEFT - Compare ball bottom-right with enemy top-left
 	move.w		A_X_Right(a2),d0	; Ball X
 	move.w		A_Y_Bottom(a2),d1	; Ball Y
-	sub.w		hSprBobTopLeftXPos(a1),d0	; Enemy X
-	sub.w		hSprBobTopLeftYPos(a1),d1	; Enemy Y
+	sub.w		A_X(a1),d0			; Enemy X
+	sub.w		A_Y(a1),d1			; Enemy Y
 	bra			.checkBounce
 	
 .fromAboveRight
 	; Compare ball bottom-left with enemy top-right
 	move.w		A_X(a2),d0			; Ball X
 	move.w		A_Y_Bottom(a2),d1	; Ball Y
-	sub.w		hSprBobBottomRightXPos(a1),d0
+	sub.w		A_X_Right(a1),d0
 	neg.w		d0
-	sub.w		hSprBobTopLeftYPos(a1),d1
+	sub.w		A_Y(a1),d1
 	bra			.checkBounce
 
 .fromBelow
@@ -922,8 +926,8 @@ DoBallEnemyCollision:
 	; Ball from BELOW LEFT - Compare ball top-right with enemy bottom-left
 	move.w		A_X_Right(a2),d0
 	move.w		A_Y(a2),d1
-	sub.w		hSprBobTopLeftXPos(a1),d0
-	sub.w		hSprBobBottomRightYPos(a1),d1
+	sub.w		A_X(a1),d0
+	sub.w		A_Y_Bottom(a1),d1
 	neg.w		d1
 	bra			.checkBounce
 
@@ -931,9 +935,9 @@ DoBallEnemyCollision:
 	; Compare ball top-left with enemy bottom-right
 	move.w		A_X(a2),d0
 	move.w		A_Y(a2),d1
-	sub.w		hSprBobBottomRightXPos(a1),d0
+	sub.w		A_X_Right(a1),d0
 	neg.w		d0
-	sub.w		hSprBobBottomRightYPos(a1),d1
+	sub.w		A_Y_Bottom(a1),d1
 	neg.w		d1
 
 
@@ -952,7 +956,7 @@ DoBallEnemyCollision:
 
 
 .updateScore
-	move.l		hPlayerScore(a1),d0
+	move.l		E_Points(a1),d0
 
 	tst.b		InsanoState(a5)
 	bmi			.normalScore
@@ -967,10 +971,10 @@ DoBallEnemyCollision:
 	bsr			SetDirtyScore
 
 .explode
-	move.w		#ENEMYSTATE_EXPLODING,hEnemyState(a1)
-	move.l		#Variables+ExplosionAnimMap,hSpriteAnimMap(a1)
-	clr.b		hIndex(a1)
-	move.b		#ENEMY_EXPLOSIONCOUNT,hLastIndex(a1)
+	move.w		#ENEMYSTATE_EXPLODING,A_State(a1)
+	move.l		#Variables+ExplosionAnimMap,A_AnimMap(a1)
+	clr.b		A_Index(a1)
+	move.b		#ENEMY_EXPLOSIONCOUNT,A_LastIndex(a1)
 
 	lea			SFX_EXPLODE_STRUCT,a0
 	jsr			PlaySample
