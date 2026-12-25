@@ -28,8 +28,8 @@
 	include	's/actor/collision.asm'
 	include	's/actor/projectile/powerup.asm'
 	include	's/actor/projectile/bullet.asm'
+	include	's/actor/character/enemies.asm'
 	include	's/shop.asm'
-	include	's/enemies.asm'
 
 RestoreBackingScreen:
 	move.l  GAMESCREEN_PristinePtr(a5),a0
