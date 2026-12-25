@@ -26,7 +26,7 @@
 	include	's/brickdrop.asm'
 	; include	's/tilecolor.asm'
 	include	's/actor/collision.asm'
-	include	's/actor/projectile/powerup.asm'
+	include	's/actor/item/powerup.asm'
 	include	's/actor/projectile/bullet.asm'
 	include	's/actor/character/enemies.asm'
 	include	's/shop.asm'
