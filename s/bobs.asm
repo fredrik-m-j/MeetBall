@@ -163,7 +163,7 @@ DrawBobs:
 	bmi.s	.drawEnemies
 
 	lea		Shop(a5),a3
-	bsr		BobAnimNEW
+	bsr		BobAnim
 
 	; Try to utilize CPU+fastram during blit
 	lea		AllBalls,a3
@@ -193,7 +193,7 @@ DrawBobs:
 	beq.s	.doneAnim
 
 	move.l	GAMESCREEN_Ptr(a5),a2	; Restore since last iteration
-	bsr		BobAnimNEW
+	bsr		BobAnim
 
 .doneAnim
 	; Try to utilize CPU+fastram during blit
@@ -255,7 +255,7 @@ DrawBobs:
 ; In:	a3 = address to bob struct to be blitted
 ; In:	a4 = address to background
 ; In:	a6 = address to CUSTOM $dff000
-BobAnimNEW:
+BobAnim:
 	; move.l	d2,-(sp)	; Performance optimization
 
 	; btst.b	#0,FrameTick(a5)	; Swap pixels every other frame
@@ -286,49 +286,11 @@ BobAnimNEW:
 	rts
 
 
-; In:	a2 = address to blit Destination
-; In:	a3 = address to bob struct to be blitted
-; In:	a4 = address to background
-; In:	a6 = address to CUSTOM $dff000
-BobAnim:
-	; move.l	d2,-(sp)	; Performance optimization
-
-	; btst.b	#0,FrameTick(a5)	; Swap pixels every other frame
-	; bne.s	.exit
-
-	; Extra check
-	; tst.b	hIndex(a3)		; Anything to animate?
-	; bmi.s	.exit
-
-	moveq	#0,d0
-	move.b	hIndex(a3),d0
-	move.b	d0,d2					; Save for later
-	lsl.w	#3,d0					; Calculate offset
-	move.l	hSpriteAnimMap(a3),a1
-	add.l	d0,a1
-
-	move.l	(a1)+,(a3)				; hAddress(a3)
-	move.l	(a1),hSprBobMaskAddress(a3)
-
-	; Because we cleared bobs earlier we can now cookieblit on top of everything.
-	bsr		CookieBlitToScreen
-
-	cmp.b	hLastIndex(a3),d2
-	bne.s	.incAnim
-
-	clr.b	hIndex(a3)				; Reset anim
-	bra.s	.exit
-.incAnim
-	addq.b	#1,hIndex(a3)
-.exit
-	; move.l	(sp)+,d2
-	rts
-
 ; Simple clearblit routine
 ; In:	a2 = address to destination screen
 ; In:	a3 = address to bob holder to clear
 ; In:	a6 = address to CUSTOM $dff000
-ClearBlitToScreenNEW:
+ClearBlitToScreen:
 	moveq	#0,d1
 	move.w	A_X(a3),d1
 	sub.w	Actorstruct_sizeof+Bob_X_LeftOffset(a3),d1	; Bob is second struct by convention 
@@ -348,33 +310,6 @@ ClearBlitToScreenNEW:
 	move.w 	Actorstruct_sizeof+Bob_DestModulo(a3),BLTDMOD(a6)	; Bob is second struct by convention 
 
 	move.w 	Actorstruct_sizeof+Bob_Blitsize(a3),BLTSIZE(a6)	; Bob is second struct by convention 
-
-	rts
-
-; Simple clearblit routine
-; In:	a2 = address to destination screen
-; In:	a3 = address to bob struct position to clear
-; In:	a6 = address to CUSTOM $dff000
-ClearBlitToScreen:
-	moveq	#0,d1
-	move.w 	hSprBobTopLeftXPos(a3),d1
-	sub.w	hBobLeftXOffset(a3),d1
-	lsr.w	#3,d1					; In which bitplane byte is this X position?
-
-	move.w	hSprBobTopLeftYPos(a3),d0
-	sub.w	hBobTopYOffset(a3),d0
-	mulu.w	#(RL_SIZE*4),d0
-
-	add.w	d0,d1					; Offset
-	add.l	a2,d1					; Destination
-
-	WAITBLIT
-
-	move.l	#$01000000,BLTCON0(a6)
-	move.l	d1,BLTDPTH(a6)
-	move.w 	hBobBlitDestModulo(a3),BLTDMOD(a6)
-
-	move.w 	hBobBlitSize(a3),BLTSIZE(a6)
 
 	rts
 

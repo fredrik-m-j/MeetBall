@@ -40,17 +40,6 @@ hColor00				=	20		; Start of COLOR00-COLOR31
 
 ; ==== Sprites & Bobs ====
 ; Sprite & powerup structure offsets * SHARED * with bob structure offsets
-hSpriteAnimMap			=	4
-
-hSpritePtr				=	16
-hPlayerScore			=	16
-hPlayerBat				=	20
-
-hBallSpeedLevel			=	52
-hBallEffects			=	54
-
-; Powerup sprites
-hPowerupRoutine			=	24
 
 ; Bob structure offsets
 hSprBobMaskAddress		=	24
@@ -75,10 +64,6 @@ hBobBottomYOffset		=	62
 hBobBlitSrcModulo		=	64
 hBobBlitDestModulo		=	66
 hBobBlitSize			=	68
-
-; Bat handles
-hBatEffects				=	70
-hBatGunCooldown			=	72
 
 ; Shop handles
 hItemDescription0		=	0

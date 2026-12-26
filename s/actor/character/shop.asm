@@ -1127,7 +1127,7 @@ InShopAnimation:
 	lea		Shop(a5),a3
 	move.l	GAMESCREEN_Ptr(a5),a4
 	movea.l	a4,a2
-	bsr		BobAnimNEW
+	bsr		BobAnim
 
 	tst.l	DirtyRowBits(a5)		; Keep processing dirty rows too
 	beq		.nextBrickAnim

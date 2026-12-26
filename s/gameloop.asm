@@ -519,12 +519,12 @@ TransitionToNextLevel:
 	move.b	#99,BrickDropMinutes(a5)
 
 	lea		Ball0(a5),a3
-	clr.b	hIndex(a3)				; Turn animation ON
+	clr.b	A_Index(a3)				; Turn animation ON
 
 	moveq	#0,d1
-	move.w	hBallEffects(a3),d1
-	bset.l	#BALLEFFECTBIT_BREACH,d1
-	move.w	d1,hBallEffects(a3)
+	move.w	B_Effects(a3),d1
+	or.w	#1<<BALLEFFECTBIT_BREACH,d1
+	move.w	d1,B_Effects(a3)
 
 	move.l	AddBrickQueuePtr(a5),a0
 	bsr		AddDebugBricksAscending

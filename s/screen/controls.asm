@@ -803,7 +803,7 @@ CheckPlayerSelectionKeys:
 	beq.s	.set1keys
 
 	move.b	#$ff,Player1Enabled(a5)
-	jsr		ClearBlitToScreenNEW
+	jsr		ClearBlitToScreen
 	bsr		DisableMenuBat
 	bra.s	.f2
 
@@ -833,7 +833,7 @@ CheckPlayerSelectionKeys:
 	beq.s	.set2Keys
 
 	move.b	#$ff,Player2Enabled(a5)
-	jsr		ClearBlitToScreenNEW
+	jsr		ClearBlitToScreen
 	bsr		DisableMenuBat
 	bra.s	.f3
 
@@ -862,7 +862,7 @@ CheckPlayerSelectionKeys:
 	bmi.s	.set0Joy
 
 	move.b	#$ff,Player0Enabled(a5)
-	jsr		ClearBlitToScreenNEW
+	jsr		ClearBlitToScreen
 	bsr		DisableMenuBat
 	bra.s	.f4
 .set0Joy
@@ -887,7 +887,7 @@ CheckPlayerSelectionKeys:
 	beq.s	.set3Keys
 
 	move.b	#$ff,Player3Enabled(a5)
-	jsr		ClearBlitToScreenNEW
+	jsr		ClearBlitToScreen
 	bsr		DisableMenuBat
 	bra.s	.exit
 
