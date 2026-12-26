@@ -133,21 +133,6 @@ BallUpdates:
 	move.l	d0,A_X_Right(a0)
 	move.l	d1,A_Y_Bottom(a0)
 
-	
-	; TODO: done elsewhere???
-	
-	; Ball moved off-screen?
-	; cmp.w   #DISP_WIDTH+BALL_DIAMETER,d0
-	; bhs		.lostBall
-	; cmp.w   #-BALL_DIAMETER,d0
-	; ble		.lostBall
-	; cmp.w   #DISP_HEIGHT+BALL_DIAMETER,d1
-	; bhs		.lostBall
-	; cmp.w   #-BALL_DIAMETER,hSprBobBottomRightYPos(a0)
-	; ble		.lostBall
-
-
-
 	swap	d0
 	cmp.w	#DISP_WIDTH+BALL_DIAMETER,d0
 	bhs		.lostBall
@@ -1118,7 +1103,9 @@ IsBallNearScreenEdge:
 
 ;	!!! Probably BROKEN !!! since transition to 16:16
 
-; 	move.l	hSprBobTopLeftXPos(a2),d0
+; 	move.w	A_X(a2),d0
+;	swap	d0
+; 	move.w	A_Y(a2),d0
 ; 	cmp.w   #(DISP_HEIGHT-45),d0  ; Too close to bottom?
 ; 	bhi		.true
 ; 	cmp.w	#45,d0		; Too close to top?

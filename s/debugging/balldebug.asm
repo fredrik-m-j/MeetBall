@@ -182,14 +182,6 @@ ReleaseBallFromPosition:
 	move.l	d2,A_X_CurrentSpeed(a0)
 	move.l	d3,A_Y_CurrentSpeed(a0)
 	clr.w	A_State(a0)				; Set #BALL_MOVING
-
-    ; Adjust Bat0
-	; lea	Bat0,a0
-	; ; move.w	hSprBobTopLeftXPos(a0),d1
-	; move.l	#24,d0
-	; move.w	d0,hSprBobTopLeftYPos(a0)
-	; add.w	hSprBobHeight(a0),d0
-	; move.w	d0,hSprBobBottomRightYPos(a0)
 	rts
 
 ; Macro that release ball at a given position and speed
