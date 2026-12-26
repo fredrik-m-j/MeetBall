@@ -454,7 +454,6 @@ CLRBULLET MACRO
 ; In:   = \2 Adress to target BallStruct
 REASGNBL MACRO
 	move.w	A_State(\1),A_State(\2)
-	move.w	#BALL_HELD,A_State(\1)
 	move.l	A_OwnerPtr(\1),A_OwnerPtr(\2)
 	move.l	A_X(\1),A_X(\2)
 	move.l	A_X_Right(\1),A_X_Right(\2)

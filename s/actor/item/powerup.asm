@@ -507,7 +507,7 @@ PwrStartInsanoballz:
 
 	; Make sure to initiate powerup from Ball0
 	move.l  AllBalls+hAllBallsBall0,a1
-	clr.w	B_Effects(a1)			; No ball-effect allowed
+
 	cmpa.l	#Variables+Ball0,a1
 	beq		.walls
 	; Reassign active ball to Ball0

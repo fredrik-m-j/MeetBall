@@ -788,7 +788,6 @@ Insanoballz:
 	bne		.insano
 
 	; Check if ball is too close to borders (possibly leading to ball-trapped-in-wall)
-
 	; bsr     IsBallNearScreenEdge
 	; tst.b   d0
 	; beq     .exit
@@ -809,9 +808,25 @@ Insanoballz:
 	bsr		DecreaseBallspeed
 	bra		.exit
 
-
 .speeddownComplete
-	; Reached min ball speed - set neutral ball color for all sprites
+	lea		Ball0(a5),a0
+	bsr		ResetBallStruct
+	lea		Ball1(a5),a0
+	bsr		ResetBallStruct
+	lea		Ball2(a5),a0
+	bsr		ResetBallStruct
+	lea		Ball3(a5),a0
+	bsr		ResetBallStruct
+	lea		Ball4(a5),a0
+	bsr		ResetBallStruct
+	lea		Ball5(a5),a0
+	bsr		ResetBallStruct
+	lea		Ball6(a5),a0
+	bsr		ResetBallStruct
+	lea		Ball7(a5),a0
+	bsr		ResetBallStruct
+
+	; Set neutral ball color for all sprites
 	lea		CUSTOM+COLOR17,a2
 	move.l	#$04440999,(a2)+
 	move.w	#$fff,(a2)
