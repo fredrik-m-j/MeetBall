@@ -170,8 +170,8 @@ DrawBobs:
 	move.l	(a3)+,d4				; a3 = hAllBallsBall0
 .shopBallLoop
 	move.l	(a3)+,a2
-	tst.l	hSprBobXCurrentSpeed(a2)
-	beq.s	.nextBallSlot
+	tst.l	A_State(a2)				; BALL_HELD?
+	bmi.s	.nextBallSlot
 
 	bsr		CheckBallToShopCollision
 .nextBallSlot
