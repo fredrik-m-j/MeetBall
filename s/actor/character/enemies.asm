@@ -140,8 +140,8 @@ EnemyUpdate:
 	moveq	#0,d0
 	move.b	ENEMY_SpawnCount(a5),d0
 	add.b	d0,d0					; Get spawn-in blitsize
-	lea		Enemy1BlitSizes,a1
-	move.w	(a1,d0.w),E_Bob+Bob_Blitsize(a0)
+	lea		(Enemy1BlitSizesLUT,pc,d0),a1
+	move.w	(a1),E_Bob+Bob_Blitsize(a0)
 .exit
 	rts
 
@@ -153,6 +153,23 @@ SinEnemy:
 		dc.w 	0,0,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,0,0
 		dc.w 	0,0,1,1,2,2,2,2,2,2,2,2,1,1,0,0
 	ENDIF
+Enemy1BlitSizesLUT:
+	dc.w	ENEMY1_BLITSIZE
+	dc.w	(64*15*4)+2
+	dc.w	(64*14*4)+2
+	dc.w	(64*13*4)+2
+	dc.w	(64*12*4)+2
+	dc.w	(64*11*4)+2
+	dc.w	(64*10*4)+2
+	dc.w	(64*9*4)+2
+	dc.w	(64*8*4)+2
+	dc.w	(64*7*4)+2
+	dc.w	(64*6*4)+2
+	dc.w	(64*5*4)+2
+	dc.w	(64*4*4)+2
+	dc.w	(64*3*4)+2
+	dc.w	(64*2*4)+2
+	dc.w	(64*1*4)+2
 
 ; Add 1-8 enemies on gamescreen (up to MaxSlots limit).
 SpawnEnemies:

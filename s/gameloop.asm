@@ -4,7 +4,6 @@
 	include	's/data/brickdrop.asm'
 	include	's/data/powerup.asm'
 	include	's/data/shop.asm'
-	include	's/data/enemies.asm'
 
 	include	'Level/x.dat'
 	include	'Level/y.dat'
