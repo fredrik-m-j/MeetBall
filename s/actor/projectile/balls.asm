@@ -665,13 +665,12 @@ DecreaseBallspeed:
 	move.l	d4,d1
 	asr.l	#SPEEDDOWN_FACTOR,d1
 	sub.l	d1,d4
-	beq.s	.doneBall
+	beq.s	.decY
 	move.l	d4,A_X_CurrentSpeed(a0)
 	move.l	d4,A_X_Speed(a0)
 .decY
 	move.l	A_Y_CurrentSpeed(a0),d4
 	beq		.doneBall				; Glued?
-	beq		.decY					; Glued?
 	move.l	d4,d1
 	asr.l	#SPEEDDOWN_FACTOR,d1
 	sub.l	d1,d4

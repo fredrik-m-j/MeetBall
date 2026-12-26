@@ -514,6 +514,9 @@ PwrStartInsanoballz:
 	lea		Ball0(a5),a0
 	REASGNBL	a1,a0
 
+	lea		AllBalls+hAllBallsBall0,a1
+	move.l	a0,(a1)
+
 .walls
 	; Add protective tiles
 	move.l	AddTileQueuePtr(a5),a0
