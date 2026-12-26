@@ -323,15 +323,15 @@ GetAvailableMultiball:
 
 ; Used for resolving inconclusive collision detection.
 ; Moves ball 1/2 distance back from where ball was in previous frame.
-; In:   a2 = address to ball structure
+; In:   a0 = address to ball structure
 MoveBallBack:
 	move.l	d2,-(sp)
 
 	; X values
-	move.w	A_X(a2),d0
-	move.w	A_X_Right(a2),d1
+	move.w	A_X(a0),d0
+	move.w	A_X_Right(a0),d1
 
-	move.w	A_X_CurrentSpeed(a2),d2
+	move.w	A_X_CurrentSpeed(a0),d2
 	bpl.s	.positiveX
 
 	neg.w	d2
@@ -344,14 +344,14 @@ MoveBallBack:
 	sub.w	d2,d0
 	sub.w	d2,d1
 .setX
-	move.w	d0,A_X(a2)
-	move.w	d1,A_X_Right(a2)
+	move.w	d0,A_X(a0)
+	move.w	d1,A_X_Right(a0)
 
 	; Y values
-	move.w	A_Y(a2),d0
-	move.w	A_Y_Bottom(a2),d1
+	move.w	A_Y(a0),d0
+	move.w	A_Y_Bottom(a0),d1
 
-	move.w	A_Y_CurrentSpeed(a2),d2
+	move.w	A_Y_CurrentSpeed(a0),d2
 	bpl.s	.positiveY
 
 	neg.w	d2
@@ -365,8 +365,8 @@ MoveBallBack:
 	sub.w	d2,d0
 	sub.w	d2,d1
 .setY
-	move.w	d0,A_Y(a2)
-	move.w	d1,A_Y_Bottom(a2)
+	move.w	d0,A_Y(a0)
+	move.w	d1,A_Y_Bottom(a0)
 
 	move.l	(sp)+,d2
 	rts

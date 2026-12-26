@@ -5,76 +5,94 @@ CheckCollisions:
 	lea			AllBalls,a3
 	move.l		(a3)+,d7			; a3 = hAllBallsBall0
 .ballLoop
-	move.l		(a3)+,a2
+	move.l		(a3)+,a0
 
-	tst.w		A_State(a2)			; Ball stationary/glued?
+	tst.w		A_State(a0)			; Ball stationary/glued?
 	bmi			.nextBall
 
+	; Ball about to leave the screen? Might skip collision checks...
+	move.w		A_X(a0),d0
+	cmp.w		#-BALL_DIAMETER/2,d0	; Ball leaving left side of screen?
+	blt			.spriteMove
+	cmp.w		#DISP_WIDTH-BALL_DIAMETER/2,d0	; Ball leaving right side of screen?
+	bhs			.spriteMove
+
+	move.w		A_Y(a0),d0
+	cmp.w		#-BALL_DIAMETER/2,d0
+	blt			.spriteMove			; Ball too far off-screen
+	cmp.b		#DISP_HEIGHT-BALL_DIAMETER/2,d0	; Ball leaving bottom of screen?
+	bhs			.spriteMove
+
+	; Hitting a bat?
 	tst.b		Player0Enabled(a5)
 	bmi			.isPlayer1Enabled
 	lea			Player0(a5),a1
-	bsr			CheckBallBatBoxCollision
+	bsr			CheckBoxCollision
 	tst.b		d1
 	bne			.isPlayer1Enabled
 
 	bsr			VerticalBatCollision
 	move.b		#AFTERBATHIT_COUNT,Player0AfterHitCount(a5)
-	move.l		a2,Player0AfterHitBall(a5)
+	move.l		a0,Player0AfterHitBall(a5)
 	bra			.otherCollisions
 
 .isPlayer1Enabled
 	tst.b		Player1Enabled(a5)
 	bmi			.isPlayer2Enabled
 	lea			Player1(a5),a1
-	bsr			CheckBallBatBoxCollision
+	bsr			CheckBoxCollision
 	tst.b		d1
 	bne			.isPlayer2Enabled
 
 	bsr			VerticalBatCollision
 	move.b		#AFTERBATHIT_COUNT,Player1AfterHitCount(a5)
-	move.l		a2,Player1AfterHitBall(a5)
+	move.l		a0,Player1AfterHitBall(a5)
 	bra			.otherCollisions
 
 .isPlayer2Enabled
 	tst.b		Player2Enabled(a5)
 	bmi			.isPlayer3Enabled
 	lea			Player2(a5),a1
-	bsr			CheckBallBatBoxCollision
+	bsr			CheckBoxCollision
 	tst.b		d1
 	bne			.isPlayer3Enabled
 
 	bsr			HorizontalBatCollision
 	move.b		#AFTERBATHIT_COUNT,Player2AfterHitCount(a5)
-	move.l		a2,Player2AfterHitBall(a5)
+	move.l		a0,Player2AfterHitBall(a5)
 	bra			.otherCollisions
 
 .isPlayer3Enabled
 	tst.b		Player3Enabled(a5)
 	bmi			.otherCollisions
 	lea			Player3(a5),a1
-	bsr			CheckBallBatBoxCollision
+	bsr			CheckBoxCollision
 	tst.b		d1
 	bne			.otherCollisions
 
 	bsr			HorizontalBatCollision
 	move.b		#AFTERBATHIT_COUNT,Player3AfterHitCount(a5)
-	move.l		a2,Player3AfterHitBall(a5)
+	move.l		a0,Player3AfterHitBall(a5)
 
 .otherCollisions
 	clr.b		CollisionRetry(a5)	; Allow 1 retry
 
-	tst.b		B_LeavingBat(a2)
+	tst.b		B_LeavingBat(a0)
 	bmi.s		.brick
-	subq.b		#1,B_LeavingBat(a2)
+	subq.b		#1,B_LeavingBat(a0)
 	bra.s		.spriteMove			; Skip brickcollision-check when ball is leaving bat
 .brick
+	exg			a0,a2
 	bsr			CheckBallToBrickCollision
+	exg			a0,a2
 	tst.b		d0
 	beq.s		.spriteMove
 	bsr			MoveBallBack		; Retry
 	bra.s		.brick
 
 .spriteMove
+	exg			a0,a2
+
 	tst.b		CUSTOM+VPOSR+1		; Passed vertical wrap?
 	bne			.doMove				; Skip animation
 .awaitSpriteMove					; In the rare case we get here early
@@ -100,43 +118,6 @@ CheckCollisions:
 	movem.l		(sp)+,d6-d7/a3
 	rts
 
-; Checks for ball - bat collision.
-; In:	a1 = adress to player structure
-; In:	a2 = adress to ball structure
-; Out:	d1.b = Returns 0 if collision, -1 if not
-CheckBallBatBoxCollision:
-	movem.l		d3/d5/d6,-(sp)
-
-	; Construct and check ball TopLeft x,y coordinates
-	move.w		A_X(a2),d0
-	cmp.w		#-BALL_DIAMETER/2,d0	; Ball leaving left side of screen?
-	blt			.exit
-	cmp.w		#DISP_WIDTH-BALL_DIAMETER/2,d0	; Ball leaving right side of screen?
-	bhs			.exit
-
-	swap		d0
-	move.w		A_Y(a2),d0
-	cmp.w		#-BALL_DIAMETER/2,d0
-	blt			.exit				; Ball too far off-screen
-	cmp.b		#DISP_HEIGHT-BALL_DIAMETER/2,d0	; Ball leaving bottom of screen?
-	bhs			.exit
-
-	move.w		A_X_Right(a1),d3	; Bat BottomRight x,y coord-pairs
-	swap		d3
-	move.w		A_Y_Bottom(a1),d3
-	
-	moveq		#BALL_DIAMETER,d5
-	add.w		A_Width(a1),d5
-	neg.w		d5
-
-	moveq		#BALL_DIAMETER,d6
-	add.w		A_Height(a1),d6
-	neg.w		d6
-
-	bsr			CheckBoundingBoxes
-.exit
-	movem.l		(sp)+,d3/d5/d6
-	rts
 
 ; Checks for ball - sprite/bob collision.
 ; ! d3/d5/d6 THRASHED for optimization reasons !
@@ -218,11 +199,11 @@ CheckPointToCircleCollision:
 CheckBoxCollision:
 	movem.l		d3/d5/d6,-(sp)
 
-	move.w		A_X(a0),d0			; TopLeft x,y
+	move.w		A_X(a0),d0			; First actor TopLeft x,y
 	swap		d0
 	move.w		A_Y(a0),d0
 
-	move.w		A_X_Right(a1),d3	; BottomRight x,y
+	move.w		A_X_Right(a1),d3	; Second actor BottomRight x,y
 	swap		d3
 	move.w		A_Y_Bottom(a1),d3
 	
@@ -515,8 +496,8 @@ CheckBallToBrickCollision:
 	bra.s		.checkYMovement
 
 .movingLeft
-	move.w		A_X(a2),d0			; Leaving GAMEAREA?
-	bmi.w		.exit
+	move.w		A_X(a2),d0
+	; bmi.w		.exit
 	move.w		d0,d2
 	addq.w		#BALL_DIAMETER/2,d2	; Where is ball x middle?
 
@@ -536,8 +517,8 @@ CheckBallToBrickCollision:
 	bra.s		.checkForCollision
 
 .movingUp
-	move.w		A_Y(a2),d1			; Leaving GAMEAREA?
-	bmi.w		.exit
+	move.w		A_Y(a2),d1
+	; bmi.w		.exit
 	move.w		d1,d3
 	addq.w		#BALL_DIAMETER/2,d3	; Where is ball y middle?
 
@@ -914,11 +895,9 @@ CheckBoundingBoxes:
 	rts
 
 
-; In:	a2 = adress to ball
+; In:	a0 = adress to ball
 ; In:	a1 = adress to player
 VerticalBatCollision:
-	move.l		a2,a0				; Work with ball in a0
-
 	moveq		#BALL_DIAMETER/2,d1	; Use ball centre Y pos in comparisons
 
 	add.w		A_Y(a0),d1
@@ -988,7 +967,6 @@ VerticalBatCollision:
 .exit
 	move.w		#SOFTLOCK_FRAMES<<8+ANTIBOREDOM_SEC,GameTick(a5)	; Reset soft-lock + boredom counters
 
-	move.l		a0,a2				; restore ball
 	rts
 
 ; In:	a0 = adress to ball
@@ -1063,10 +1041,8 @@ VertBounceVeryExtraDown:
 
 
 ; In:	a1 = adress to player
-; In:	a2 = adress to ball
+; In:	a0 = adress to ball
 HorizontalBatCollision:
-	move.l		a2,a0				; Save and work with ball in a0
-
 	moveq		#BALL_DIAMETER/2,d1	; Use ball centre X pos in comparisons
 
 	add.w		A_X(a0),d1			; Calculate relative X pos
@@ -1135,7 +1111,7 @@ HorizontalBatCollision:
 
 .exit
 	move.w		#SOFTLOCK_FRAMES<<8+ANTIBOREDOM_SEC,GameTick(a5)	; Reset soft-lock + boredom counters
-	move.l		a0,a2				; Restore ball
+
 	rts
 
 ; In:	a0 = adress to ball

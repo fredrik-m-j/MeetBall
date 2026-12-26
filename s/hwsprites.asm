@@ -136,7 +136,7 @@ AppendDisarmedSprites:
 	rts
 
 
-; In:	a2 = sprite handle
+; In:	a2 = sprite actor
 DoSpriteAnim:
 	tst.b	A_Index(a2)				; Anything to animate?
 	bmi.s	.exit
