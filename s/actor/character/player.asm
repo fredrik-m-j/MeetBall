@@ -378,28 +378,28 @@ InitialBlitPlayers:
 	bmi.s	.isPlayer2Enabled
 
 	lea		Player3(a5),a3
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 
 .isPlayer2Enabled
 	tst.b	Player2Enabled(a5)
 	bmi.s	.isPlayer1Enabled
 
 	lea		Player2(a5),a3
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 
 .isPlayer1Enabled
 	tst.b	Player1Enabled(a5)
 	bmi.s	.isPlayer0Enabled
 
 	lea		Player1(a5),a3
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 
 .isPlayer0Enabled
 	tst.b	Player0Enabled(a5)
 	bmi.s	.exit
 
 	lea		Player0(a5),a3
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 
 .exit
 	movem.l	(sp)+,a2-a4

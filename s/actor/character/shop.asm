@@ -216,7 +216,7 @@ EnterShop:
 	lea		Player0(a5),a3
 	move.l	GAMESCREEN_BackPtr(a5),a4
 	move.l	GAMESCREEN_Ptr(a5),a2
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 
 	clr.b	DirtyPlayer0Score(a5)
 	bra.w	.checkout
@@ -240,7 +240,7 @@ EnterShop:
 	lea		Player1(a5),a3
 	move.l	GAMESCREEN_BackPtr(a5),a4
 	move.l	GAMESCREEN_Ptr(a5),a2
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 
 	clr.b	DirtyPlayer1Score(a5)
 	bra.s	.checkout
@@ -264,7 +264,7 @@ EnterShop:
 	lea		Player2(a5),a3
 	move.l	GAMESCREEN_BackPtr(a5),a4
 	move.l	GAMESCREEN_Ptr(a5),a2
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 
 	clr.b	DirtyPlayer2Score(a5)
 	bra.s	.checkout
@@ -284,7 +284,7 @@ EnterShop:
 	lea		Player3(a5),a3
 	move.l	GAMESCREEN_BackPtr(a5),a4
 	move.l	GAMESCREEN_Ptr(a5),a2
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 
 	clr.b	DirtyPlayer3Score(a5)
 .checkout
@@ -402,7 +402,7 @@ EnterHorizontalShop:
 	exg		a0,a3
 	move.l	GAMESCREEN_Ptr(a5),a4
 	movea.l	a4,a2
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 	exg		a0,a3
 
 	bsr		ShopLoop
@@ -499,7 +499,7 @@ EnterVerticalShop:
 	exg		a0,a3
 	move.l	GAMESCREEN_Ptr(a5),a4
 	movea.l	a4,a2
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 	exg		a0,a3
 
 	bsr		ShopLoop

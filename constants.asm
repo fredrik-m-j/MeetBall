@@ -280,7 +280,7 @@ BALL_DIAMETER					=	7
 VC_FACTOR						=	64	; Virtual coordinates have 2^6 times resolution
 VC_POW							=	6	; Exponent/power (base = 2), giving 2^6 times resolution
 
-BALL_BLITSIZE					=	(64*7*4)+2	; hBobBlitSize
+BALL_BLITSIZE					=	(64*7*4)+2
 BALL_MODULO						=	RL_SIZE-4
 
 MIN_BALLSPEED					=	$2000

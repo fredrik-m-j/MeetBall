@@ -494,7 +494,7 @@ CheckDrawHiScoreBatsAndCursorSetup:
 	move.w	d0,A_Y(a3)
 	move.w	#(64*(BAT_VERTICALMARGIN+8)*4)+1,hBobBlitSize(a3)
 
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 
 	bra.w	.next
 .player1
@@ -513,7 +513,7 @@ CheckDrawHiScoreBatsAndCursorSetup:
 	move.w	d0,A_Y(a3)
 	move.w	#(64*(BAT_VERTICALMARGIN+8)*4)+1,hBobBlitSize(a3)
 
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 	
 	bra.w	.next
 .player2
@@ -531,7 +531,7 @@ CheckDrawHiScoreBatsAndCursorSetup:
 	move.w	#48,A_X(a3)
 	move.w	d0,A_Y(a3)
 
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 
 	bra.s	.next
 .player3
@@ -546,7 +546,7 @@ CheckDrawHiScoreBatsAndCursorSetup:
 	move.w	#48,A_X(a3)
 	move.w	d0,A_Y(a3)
 
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 	
 .next
 	addq.l	#4,a0					; Skip initials

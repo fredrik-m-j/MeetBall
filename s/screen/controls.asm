@@ -666,28 +666,28 @@ DrawControlscreenBats:
 	bmi.s	.isPlayer2Enabled
 
 	lea		Player3(a5),a3
-	jsr		CookieBlitToScreenNEW
+	jsr		CookieBlitToScreen
 
 .isPlayer2Enabled
 	tst.b	Player2Enabled(a5)
 	bmi.s	.isPlayer1Enabled
 
 	lea		Player2(a5),a3
-	jsr		CookieBlitToScreenNEW
+	jsr		CookieBlitToScreen
 
 .isPlayer1Enabled
 	tst.b	Player1Enabled(a5)
 	bmi.s	.isPlayer0Enabled
 
 	lea		Player1(a5),a3
-	jsr		CookieBlitToScreenNEW
+	jsr		CookieBlitToScreen
 
 .isPlayer0Enabled
 	tst.b	Player0Enabled(a5)
 	bmi.s	.exit
 
 	lea		Player0(a5),a3
-	jsr		CookieBlitToScreenNEW
+	jsr		CookieBlitToScreen
 .exit
 	movem.l	(sp)+,a2-a4
 	rts
@@ -813,7 +813,7 @@ CheckPlayerSelectionKeys:
 	bra.s	.f2
 .set1Joy
 	move.b	#CONTROL_JOYSTICK,Player1Enabled(a5)
-	jsr		CookieBlitToScreenNEW
+	jsr		CookieBlitToScreen
 	bsr		DrawControlscreenPlayer1Joy
 
 	lea		Player1(a5),a1
@@ -843,7 +843,7 @@ CheckPlayerSelectionKeys:
 	bra.s	.f3
 .set2Joy
 	move.b	#CONTROL_JOYSTICK,Player2Enabled(a5)
-	jsr		CookieBlitToScreenNEW
+	jsr		CookieBlitToScreen
 	bsr		DrawControlscreenPlayer2Joy
 
 	lea		Player2(a5),a1
@@ -867,7 +867,7 @@ CheckPlayerSelectionKeys:
 	bra.s	.f4
 .set0Joy
 	move.b	#CONTROL_JOYSTICK,Player0Enabled(a5)
-	jsr		CookieBlitToScreenNEW
+	jsr		CookieBlitToScreen
 	bsr		DrawControlscreenPlayer0Joy
 
 	lea		Player0(a5),a1
@@ -897,7 +897,7 @@ CheckPlayerSelectionKeys:
 	bra.s	.exit
 .set3Joy
 	move.b	#CONTROL_JOYSTICK,Player3Enabled(a5)
-	jsr		CookieBlitToScreenNEW
+	jsr		CookieBlitToScreen
 	bsr		DrawControlscreenPlayer3Joy
 
 	lea		Player3(a5),a1

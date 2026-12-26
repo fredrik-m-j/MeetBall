@@ -227,7 +227,7 @@ SetSpawnedEnemies:
 	exg		a0,a3
 	move.l	GAMESCREEN_BackPtr(a5),a4
 	move.l	d0,-(sp)
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 									; TODO: copy to BACK? Will be overwritten?
 	move.l	(sp)+,d0
 

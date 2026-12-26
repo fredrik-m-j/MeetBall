@@ -425,7 +425,7 @@ PwrWidenVert:
 	move.l	GAMESCREEN_Ptr(a5),a2
 
 	; TODO: optimize - this could draw this bat twice in this frame
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 
 	movem.l	(sp)+,a2-a4
 
@@ -495,7 +495,7 @@ PwrWidenHoriz:
 	move.l	GAMESCREEN_Ptr(a5),a2
 
 	; TODO: optimize - this could draw this bat twice in this frame
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 
 	movem.l	(sp)+,a2-a4
 

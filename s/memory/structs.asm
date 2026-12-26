@@ -201,6 +201,12 @@ B_EVEN					so.b	1
 Ballstruct_Sizeof		so.w    0
 
 	SETSO	0
+; Ball item
+BI_Actor				so.b	Actorstruct_sizeof
+BI_Bob					so.b	Bobstruct_sizeof
+Ballitemstruct_Sizeof	so.w    0
+
+	SETSO	0
 ; Powerup
 Pow_Actor				so.b	Actorstruct_sizeof
 Pow_Spr					so.b	Sprstruct_Sizeof

@@ -109,7 +109,7 @@ DrawBobs:
 	tst.w	A_X_CurrentSpeed(a3)
 	beq.s	.isPlayer2Enabled
 
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 .isPlayer2Enabled
 	tst.b	Player2Enabled(a5)
 	bmi.s	.isPlayer1Enabled
@@ -118,7 +118,7 @@ DrawBobs:
 	tst.w	A_X_CurrentSpeed(a3)
 	beq.s	.isPlayer1Enabled
 
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 .isPlayer1Enabled
 	tst.b	Player1Enabled(a5)
 	bmi.s	.isPlayer0Enabled
@@ -127,7 +127,7 @@ DrawBobs:
 	tst.w	A_Y_CurrentSpeed(a3)
 	beq.s	.isPlayer0Enabled
 
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 .isPlayer0Enabled
 	tst.b	Player0Enabled(a5)
 	bmi.s	.drawBullets
@@ -136,7 +136,7 @@ DrawBobs:
 	tst.w	A_Y_CurrentSpeed(a3)
 	beq.s	.drawBullets
 
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 
 
 .drawBullets
@@ -153,7 +153,7 @@ DrawBobs:
 	tst.w	A_State(a3)
 	bmi.s	.nextBulletSlot
 
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 .nextBulletSlot
 	dbf		d7,.bulletLoop
 
@@ -234,7 +234,7 @@ DrawBobs:
 	exg		a1,a3
 	move.l	GAMESCREEN_BackPtr(a5),a4
 	move.l	a1,-(sp)
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 	move.l	(sp)+,a1
 	exg		a1,a3
 
@@ -272,7 +272,7 @@ BobAnim:
 	move.l	(a1),Actorstruct_sizeof+Bob_Mask(a3)	; Actorstruct offset by convention
 
 	; Because we cleared bobs earlier we can now cookieblit on top of everything.
-	bsr		CookieBlitToScreenNEW
+	bsr		CookieBlitToScreen
 
 	cmp.b	A_LastIndex(a3),d2
 	bne.s	.incAnim
@@ -533,60 +533,6 @@ CopyRestoreFromBobPosToScreen:
 .outOfBounds
 	rts
 
-
-; Cookie-cut blit routine.
-; In:	a2 = address to blit Destination
-; In:	a3 = address to bob struct to be blitted
-; In:	a4 = address to background
-; In:	a6 = address to CUSTOM $dff000
-CookieBlitToScreen:
-	moveq	#0,d0
-	moveq	#0,d1
-
-	move.w 	hSprBobTopLeftXPos(a3),d0
-	sub.w	hBobLeftXOffset(a3),d0
-	bmi.s	.outOfBounds			; Prevent bad blits
-
-	move.w	d0,d1					; Calculate SHIFT for A and B
-	and.w	#$000F,d1				; Get remainder for X position
-	add.w	d1,d1
-	add.w	d1,d1
-	lea		(BltConLookUp,pc,d1),a1
-
-	lsr.w	#3,d0					; In which bitplane byte is this X position?
-
-	move.w	hSprBobTopLeftYPos(a3),d1
-	sub.w	hBobTopYOffset(a3),d1
-	mulu.w	#(RL_SIZE*4),d1
-
-	add.w	d0,d1					; Add calculated byte (x pos) to get offset
-
-	move.l	a4,d0					; Background gfx
-	add.l	d1,d0
-
-	add.l	a2,d1					; Destination
-
-	WAITBLIT
-
-	move.l	(a1),BLTCON0(a6)
-	move.l 	hBobBlitMasks(a3),BLTAFWM(a6)
-	move.l	hSprBobMaskAddress(a3),BLTAPTH(a6)
-	move.l	(a3),BLTBPTH(a6)		; hAddress(a3)
-	move.l	d0,BLTCPTH(a6)
-	move.l	d1,BLTDPTH(a6)
-
-	move.w	hBobBlitSrcModulo(a3),d0
-	move.w	hBobBlitDestModulo(a3),d1
-	move.w	d0,BLTAMOD(a6)
-	move.w	d0,BLTBMOD(a6)
-	move.w	d1,BLTCMOD(a6)
-	move.w	d1,BLTDMOD(a6)
-
-	move.w 	hBobBlitSize(a3),BLTSIZE(a6)
-
-.outOfBounds
-	rts
-
 ; CREDITS
 ; X shifts + cookie-cut minterm
 ; djh0ffman - Knightmare
@@ -608,13 +554,12 @@ BltConLookUp:
 	dc.l	$dfcad000
 	dc.l	$efcae000
 	dc.l	$ffcaf000
-
 ; Cookie-cut blit routine.
 ; In:	a2 = address to blit Destination
 ; In:	a3 = address to actor-bob struct to be blitted
 ; In:	a4 = address to background
 ; In:	a6 = address to CUSTOM $dff000
-CookieBlitToScreenNEW:
+CookieBlitToScreen:
 	moveq	#0,d0
 	moveq	#0,d1
 

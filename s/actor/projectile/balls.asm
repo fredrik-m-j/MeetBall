@@ -10,9 +10,15 @@ InitBalls:
 	move.l	d0,d1
 	addi.l	#RL_SIZE*(7+5)*4,d1
 
-	lea		GenericBallBob,a0
-	move.l	d0,hAddress(a0)
-	move.l	d1,hSprBobMaskAddress(a0)
+	lea		GenericBall(a5),a0
+	move.w	#BALL_DIAMETER,A_Width(a0)
+	move.w	#BALL_DIAMETER,A_Height(a0)
+	move.l	d0,BI_Bob+Bob_Gfx(a0)
+	move.l	d1,BI_Bob+Bob_Mask(a0)
+	move.l	#DEFAULT_MASK,BI_Bob+Bob_Blitmasks(a0)
+	move.w	#BALL_MODULO,BI_Bob+Bob_SrcModulo(a0)
+	move.w	#BALL_MODULO,BI_Bob+Bob_DestModulo(a0)
+	move.w	#BALL_BLITSIZE,BI_Bob+Bob_Blitsize(a0)
 
 	; Set Ball0
 	lea		AllBalls+hAllBallsBall0,a1
@@ -555,11 +561,12 @@ DrawAvailableBalls:
 
 	move.l	GAMESCREEN_Ptr(a5),a4	; Blit spares
 	movea.l	a4,a2
-	lea		GenericBallBob,a3
-	move.l  #$0009000a,hSprBobTopLeftXPos(a3)	; X & Y
+	lea		GenericBall(a5),a3
+	move.w	#$9,A_X(a3)
+	move.w	#$a,A_Y(a3)
 .loop
 	bsr		CookieBlitToScreen
-	addq.w	#8,hSprBobTopLeftXPos(a3)
+	addq.w	#BALL_DIAMETER+1,A_X(a3)
 	dbf		d7,.loop
 
 

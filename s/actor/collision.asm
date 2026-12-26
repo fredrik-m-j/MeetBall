@@ -480,7 +480,7 @@ CheckBulletCollision:
     move.l      GAMESCREEN_BackPtr(a5),a4        ; Redraw bat
 	move.l		a2,-(sp)
 	move.l		GAMESCREEN_Ptr(a5),a2
-	bsr			CookieBlitToScreenNEW
+	bsr			CookieBlitToScreen
 	move.l		(sp)+,a2
 	bra			.nextBullet
 .bat1
@@ -502,7 +502,7 @@ CheckBulletCollision:
     move.l      GAMESCREEN_BackPtr(a5),a4        ; Redraw bat
 	move.l		a2,-(sp)
 	move.l		GAMESCREEN_Ptr(a5),a2
-	bsr			CookieBlitToScreenNEW
+	bsr			CookieBlitToScreen
 	move.l		(sp)+,a2
 	bra			.nextBullet
 .bat2
@@ -519,7 +519,7 @@ CheckBulletCollision:
     move.l      GAMESCREEN_BackPtr(a5),a4        ; Redraw bat
 	move.l		a2,-(sp)
 	move.l		GAMESCREEN_Ptr(a5),a2
-	bsr			CookieBlitToScreenNEW
+	bsr			CookieBlitToScreen
 	move.l		(sp)+,a2
 	bra			.nextBullet
 .bat3
@@ -539,7 +539,7 @@ CheckBulletCollision:
     move.l      GAMESCREEN_BackPtr(a5),a4        ; Redraw bat
 	move.l		a2,-(sp)
 	move.l		GAMESCREEN_Ptr(a5),a2
-	bsr			CookieBlitToScreenNEW
+	bsr			CookieBlitToScreen
 	move.l		(sp)+,a2
 
 .nextBullet

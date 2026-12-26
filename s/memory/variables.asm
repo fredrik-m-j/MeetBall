@@ -122,6 +122,7 @@ AllBullets						rs.l    BULLET_MAXSLOTS
 Bulletstructs					rs.b	Bulletstruct_Sizeof*BULLET_MAXSLOTS
 
 ; Items
+GenericBall						rs.b	Ballitemstruct_Sizeof
 Powerup							rs.b	Powerupstruct_Sizeof
 
 
