@@ -492,7 +492,7 @@ CheckDrawHiScoreBatsAndCursorSetup:
 
 	move.w	#88,A_X(a3)
 	move.w	d0,A_Y(a3)
-	move.w	#(64*(BAT_VERTICALMARGIN+8)*4)+1,hBobBlitSize(a3)
+	move.w	#(64*(BAT_VERTICALMARGIN+8)*4)+1,P_Bob+Bob_Blitsize(a3)
 
 	bsr		CookieBlitToScreen
 
@@ -511,7 +511,7 @@ CheckDrawHiScoreBatsAndCursorSetup:
 
 	move.w	#88,A_X(a3)
 	move.w	d0,A_Y(a3)
-	move.w	#(64*(BAT_VERTICALMARGIN+8)*4)+1,hBobBlitSize(a3)
+	move.w	#(64*(BAT_VERTICALMARGIN+8)*4)+1,P_Bob+Bob_Blitsize(a3)
 
 	bsr		CookieBlitToScreen
 	
