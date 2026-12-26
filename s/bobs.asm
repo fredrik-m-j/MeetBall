@@ -716,12 +716,12 @@ CookieBlitToScreenNEW:
 	move.l	d0,BLTCPTH(a6)
 	move.l	d1,BLTDPTH(a6)
 
-	move.w	Actorstruct_sizeof+Bob_SrcModulo(a3),d0
-	move.w	Actorstruct_sizeof+Bob_DestModulo(a3),d1
-	move.w	d0,BLTAMOD(a6)
+	move.l	Actorstruct_sizeof+Bob_SrcModulo(a3),d0	; Get src and dest modulos
+	move.w	d0,BLTCMOD(a6)			; Dest
+	move.w	d0,BLTDMOD(a6)
+	swap	d0
+	move.w	d0,BLTAMOD(a6)			; Src
 	move.w	d0,BLTBMOD(a6)
-	move.w	d1,BLTCMOD(a6)
-	move.w	d1,BLTDMOD(a6)
 
 	move.w 	Actorstruct_sizeof+Bob_Blitsize(a3),BLTSIZE(a6)
 
