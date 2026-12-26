@@ -10,6 +10,12 @@ CheckCollisions:
 	tst.w		A_State(a0)			; Ball stationary/glued?
 	bmi			.nextBall
 
+	tst.b		B_LeavingBat(a0)
+	bmi.s		.bounds
+	subq.b		#1,B_LeavingBat(a0)
+	bra			.spriteMove			; Skip collision-checks when ball is leaving bat
+
+.bounds
 	; Ball about to leave the screen? Might skip collision checks...
 	move.w		A_X(a0),d0
 	cmp.w		#-BALL_DIAMETER/2,d0	; Ball leaving left side of screen?
@@ -76,11 +82,6 @@ CheckCollisions:
 
 .otherCollisions
 	clr.b		CollisionRetry(a5)	; Allow 1 retry
-
-	tst.b		B_LeavingBat(a0)
-	bmi.s		.brick
-	subq.b		#1,B_LeavingBat(a0)
-	bra.s		.spriteMove			; Skip brickcollision-check when ball is leaving bat
 .brick
 	exg			a0,a2
 	bsr			CheckBallToBrickCollision
@@ -919,7 +920,7 @@ VerticalBatCollision:
 	jsr			(a2)				; Bouncefunction
 
 ; Check ball pos
-	tst.w		d1					; Don't compensate bat-edge collisions (forgot how this works)
+	tst.l		d1					; Don't compensate bat-edge collisions (forgot how this works)
 	bmi.s		.sfx
 	cmp.w		A_Height(a1),d1
 	bgt.s		.sfx
@@ -946,7 +947,7 @@ VerticalBatCollision:
 	jsr			PlaySample
 	move.l		(sp)+,a0
 
-	clr.b		B_LeavingBat(a0)	; Give it a frame
+	move.b		#1,B_LeavingBat(a0)	; Give it 2 frames
 
 ; checkGlue
 	move.w		P_BatEffects(a1),d0
@@ -1040,8 +1041,8 @@ VertBounceVeryExtraDown:
 	rts
 
 
-; In:	a1 = adress to player
 ; In:	a0 = adress to ball
+; In:	a1 = adress to player
 HorizontalBatCollision:
 	moveq		#BALL_DIAMETER/2,d1	; Use ball centre X pos in comparisons
 
@@ -1063,7 +1064,7 @@ HorizontalBatCollision:
 	jsr			(a2)				; Bouncefunction
 
 ; Check ball pos
-	tst.w		d1					; Don't compensate bat-edge collisions (forgot how this works)
+	tst.l		d1					; Don't compensate bat-edge collisions (forgot how this works)
 	bmi.s		.sfx
 	cmp.b		A_Width(a1),d1
 	bgt.s		.sfx
@@ -1090,7 +1091,7 @@ HorizontalBatCollision:
 	jsr			PlaySample
 	move.l		(sp)+,a0
 
-	clr.b		B_LeavingBat(a0)	; Give it a frame
+	move.b		#1,B_LeavingBat(a0)	; Give it 2 frames
 
 ; checkGlue
 	move.w		P_BatEffects(a1),d0

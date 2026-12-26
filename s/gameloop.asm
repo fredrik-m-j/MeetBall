@@ -564,6 +564,21 @@ TransitionToNextLevel:
 	lea		Ball0(a5),a0
 	bsr		OneshotReleaseBall
 	ENDIF
+	IFD		ENABLE_DEBUG_BAT
+	; lea		Player0(a5),a0
+	; moveq	#30,d0
+	; move.w	d0,A_Y(a0)
+	; add.w	A_Height(a0),d0
+	; move.w	d0,A_Y_Bottom(a0)
+
+	; lea		Player2(a5),a0
+	; moveq	#55,d0
+	; move.w	d0,A_X(a0)
+	; add.w	A_Width(a0),d0
+	; move.w	d0,A_X_Right(a0)
+
+	bsr		InitialBlitPlayers
+	ENDIF
 	IFD		ENABLE_DEBUG_GUN
 	lea		Player0(a5),a0
 	moveq	#0,d0
