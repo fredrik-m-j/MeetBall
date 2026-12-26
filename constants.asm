@@ -49,6 +49,7 @@ ENABLE_DEBUG_GAMEAREA
 ENABLE_DEBUG_BAT
 ENABLE_BALLRELEASE
 ENABLE_TESTCASES
+ENABLE_NO_ENEMIES
 	ENDIF
 	IFD		ENABLE_DEBUG_PLAYERS
 ENABLE_BALLDEBUG
@@ -73,7 +74,6 @@ ENABLE_SOUND					=	1
 ENABLE_MUSIC					=	1
 ENABLE_SFX						=	1
 ENABLE_USERINTENT				=	1	; Disabled = start game with configured bat
-ENABLE_ENEMIES					=	1
 
 ; ------------------ Display setup & copper ------------------ 
 ; See http://amigadev.elowar.com/read/ADCD_2.1/Hardware_Manual_guide/node006F.html
@@ -294,9 +294,8 @@ MAX_RAMPUP						=	255
 
 BALLEFFECTBIT_BREACH			=	1
 
-; Buggy collision detection above this speed
-; BALL_MAXSPEED					=	2*VC_FACTOR
-BALL_MAXSPEED					=	2
+; Buggy collision detection above this speed (X+Y speeds)
+BALL_MAXSPEED					=	7
 
 ; ------------------ Brick ------------------ 
 GAMEAREA_ROWS					=	32	; Number of visible GAMEAREA rows

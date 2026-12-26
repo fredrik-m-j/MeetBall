@@ -273,7 +273,9 @@ SortEnemies:
 
 ; Adds enemy to list.
 AddEnemy:
-	IFGT	ENABLE_ENEMIES
+	IFD		ENABLE_NO_ENEMIES
+	rts
+	ENDC
 	movem.l	d7/a3-a4,-(sp)
 
 	move.w	ENEMY_MaxSlots(a5),d7
@@ -315,14 +317,15 @@ AddEnemy:
 	addq.l	#4,ENEMY_StackPtr(a5)
 .exit
 	movem.l	(sp)+,d7/a3-a4
-	ENDIF
 	rts
 
 ; Adds enemy to list.
 ; In:	= d0.w X
 ; In:	= d1.w Y
 AddSuckerEnemy:
-	IFGT	ENABLE_ENEMIES
+	IFD		ENABLE_NO_ENEMIES
+	rts
+	ENDC
 	movem.l	d7/a3-a4,-(sp)
 
 	move.w	ENEMY_MaxSlots(a5),d7
@@ -355,5 +358,4 @@ AddSuckerEnemy:
 	move.b	#15,ENEMY_SpawnCount(a5)
 .exit
 	movem.l	(sp)+,d7/a3-a4
-	ENDIF
 	rts

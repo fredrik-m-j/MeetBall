@@ -605,7 +605,7 @@ IncreaseBallspeed:
 .plusYSpeed
 	add.l	d0,d1
 	swap	d1
-	cmp.w	#7,d1					; Are we getting into buggy territory?
+	cmp.w	#BALL_MAXSPEED,d1		; Approaching buggy territory?
 	bhi		.resetRampup
 
 	lea		AllBalls,a1

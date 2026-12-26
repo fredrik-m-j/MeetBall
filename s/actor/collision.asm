@@ -82,14 +82,9 @@ CheckCollisions:
 
 .otherCollisions
 	clr.b		CollisionRetry(a5)	; Allow 1 retry
-.brick
 	exg			a0,a2
 	bsr			CheckBallToBrickCollision
 	exg			a0,a2
-	tst.b		d0
-	beq.s		.spriteMove
-	bsr			MoveBallBack		; Retry
-	bra.s		.brick
 
 .spriteMove
 	exg			a0,a2
@@ -470,11 +465,15 @@ CheckBulletCollision:
 	rts
 
 ; Checks collision with brick based on "foremost" screen coordinates where ball is moving.
+; There is also a second pass to check the behind "backmost" positions.
+; If unconclusive, there is a third step moving ball ½ distance backwards to retry collision.
+; The catch-all will bounce diagonally.
 ; In:	a2 = address to ball structure
 ; Out:	d0 = Negative if collision was inconclusive
 CheckBallToBrickCollision:
-	movem.l		d2-d4/a3-a4,-(sp)
+	movem.l		d2-d7/a3-a4,-(sp)
 
+.startChecks
 	moveq		#0,d0
 	moveq		#0,d1
 	moveq		#0,d2
@@ -555,12 +554,16 @@ CheckBallToBrickCollision:
 	move.l		(a4),a4				; Row found
 	add.l		d2,a4				; Add middle X
 
-	tst.b		(a3)
-	bne.s		.checkHispeedCollision
+	move.b		(a3),d7				; Hit anything in the front?
+	add.b		(a4),d7
+	beq.b		.checkBehind
+
+	tst.b		(a3)				; Hit is clearly on one side?
+	beq			.yCollision
 	tst.b		(a4)
-	bne.s		.checkHispeedCollision
+	beq			.collision
 
-
+.checkBehind
 	; Did ball have an entirely clear path? This WILL FAIL on high speed > 7px per axis and frame.
 	swap		d1					; Preserve front ball y (please give me more registers)
 	move.w		a1,d1
@@ -589,19 +592,17 @@ CheckBallToBrickCollision:
 	add.l		d0,a4				; Add behind X
 
 
-	tst.b		(a3)
-	bne.s		.checkHispeedCollision
-	tst.b		(a4)
-	bne.s		.checkHispeedCollision
+	move.b		(a3),d7				; Hit anything behind?
+	add.b		(a4),d7
+	beq			.exit
 
-	bra			.exit
-
-.checkHispeedCollision				; Edgecase: Hispeed collision
-	tst.b		(a3)				; Inconclusive collision in both sample points?
-	beq			.collision
+	tst.b		(a3)				; Hit is clearly on one side?
+	beq			.yCollision
 	tst.b		(a4)
 	beq			.collision
 
+
+; Edgecase: Hispeed collision
 	move.l		a3,a1
 	cmpi.b		#BRICK_2ND_BYTE,(a1)	; Hit a last byte part of brick?
 	bne.s		.n1
@@ -628,10 +629,55 @@ CheckBallToBrickCollision:
 	bmi.s		.resolveHispeed
 	subq.b		#1,CollisionRetry(a5)
 
-	moveq		#-1,d0				; INCONCLUSIVE
-	bra			.fastExit
+
+; STILL inconclusive - try moving ball back half the distance from where it was last frame.
+;===================
+	; X values
+	move.w		A_X(a2),d0
+	move.w		A_X_Right(a2),d1
+
+	move.w		A_X_CurrentSpeed(a2),d2
+	bpl.s		.positiveX
+
+	neg.w		d2
+	lsr.w		d2
+	add.w		d2,d0
+	add.w		d2,d1
+	bra.s		.setX
+.positiveX
+	lsr.w		d2
+	sub.w		d2,d0
+	sub.w		d2,d1
+.setX
+	move.w		d0,A_X(a2)
+	move.w		d1,A_X_Right(a2)
+
+	; Y values
+	move.w		A_Y(a2),d0
+	move.w		A_Y_Bottom(a2),d1
+
+	move.w		A_Y_CurrentSpeed(a2),d2
+	bpl.s		.positiveY
+
+	neg.w		d2
+	lsr.w		d2
+	add.w		d2,d0
+	add.w		d2,d1
+	bra.s		.setY
+.positiveY
+	lsr.w		d2
+
+	sub.w		d2,d0
+	sub.w		d2,d1
+.setY
+	move.w		d0,A_Y(a2)
+	move.w		d1,A_Y_Bottom(a2)
+
+	bra			.startChecks
+;===================
 
 .resolveHispeed
+;==============
 	; Multiple attempts was made - ball is probably coming in diagonally
 	bsr			CheckBrickHit
 
@@ -644,33 +690,15 @@ CheckBallToBrickCollision:
 	neg.l		A_X_CurrentSpeed(a2)	; Actual *corner* case let's bounce diagonally!
 	neg.l		A_Y_CurrentSpeed(a2)
 
-	; Also move X and Y 2 pixel towards middle of screen
-	move.w		#2,d0				; 2 pixels
-	cmp.w		#DISP_WIDTH/2,A_X(a2)
-	blo			.moveToPosX
-	sub.w		d0,A_X(a2)
-	sub.w		d0,A_X_Right(a2)
-	bra			.hispeedMoveToCenterY
-.moveToPosX
-	add.w		d0,A_X(a2)
-	add.w		d0,A_X_Right(a2)
-.hispeedMoveToCenterY
-	cmp.w		#DISP_HEIGHT/2,A_Y(a2)
-	blo			.moveToPosY
-	sub.w		d0,A_Y(a2)
-	sub.w		d0,A_Y_Bottom(a2)
-	bra			.exit				; Consider it resolved
-.moveToPosY
-	add.w		d0,A_Y(a2)
-	add.w		d0,A_Y_Bottom(a2)
-	bra			.exit				; Consider it resolved
 
 .hispeedCollisionExit
 	bra			.fastExit
+;==============
 
 .collision
-	tst.b		(a3)				; Front X, Middle Y collided?
-	beq.s		.yCollision
+	; Already tested way above
+	; tst.b		(a3)				; Front X, Middle Y collided?
+	; beq.s		.yCollision
 
 	bsr			CheckBrickHit		; X collision confirmed!
 
@@ -746,7 +774,7 @@ CheckBallToBrickCollision:
 .exit
 	moveq		#0,d0
 .fastExit
-	movem.l		(sp)+,d2-d4/a3-a4
+	movem.l		(sp)+,d2-d7/a3-a4
 	rts
 
 ; In:		 a2 = address to ball structure
