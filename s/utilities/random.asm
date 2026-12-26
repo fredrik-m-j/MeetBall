@@ -13,13 +13,13 @@ RndW:
 
 	move.w	CUSTOM+VHPOSR,d0
 	move.b	$bfd800,d5				; Event counter
-	and.b	Ball0+hSprBobTopLeftYPos,d5
+	and.b	Ball0+A_Y+1(a5),d5
 
 	move.b	d5,-(sp)				; Shift byte to the left
 	move.w	(sp)+,d5
-	move.b	$bfd900,d5				; Set event counter
+	move.b	$bfd800,d5				; Set event counter
 	
-	or.b	Ball0+hSprBobTopLeftXPos,d5
+	or.b	Ball0+A_X+1(a5),d5
 
 	eor.w	d5,d0
 
