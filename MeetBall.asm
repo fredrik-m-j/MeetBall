@@ -458,6 +458,14 @@ InitVariables:
 	move.w	#BALL_DIAMETER,Ball5+A_Height(a5)
 	move.w	#BALL_DIAMETER,Ball6+A_Height(a5)
 	move.w	#BALL_DIAMETER,Ball7+A_Height(a5)
+	move.w	#BALL_DIAMETER/2,Ball0+A_Radius(a5)
+	move.w	#BALL_DIAMETER/2,Ball1+A_Radius(a5)
+	move.w	#BALL_DIAMETER/2,Ball2+A_Radius(a5)
+	move.w	#BALL_DIAMETER/2,Ball3+A_Radius(a5)
+	move.w	#BALL_DIAMETER/2,Ball4+A_Radius(a5)
+	move.w	#BALL_DIAMETER/2,Ball5+A_Radius(a5)
+	move.w	#BALL_DIAMETER/2,Ball6+A_Radius(a5)
+	move.w	#BALL_DIAMETER/2,Ball7+A_Radius(a5)
 
 	; Powerup
 	move.w	#11,Powerup+A_Width(a5)

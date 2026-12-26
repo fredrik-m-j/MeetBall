@@ -43,18 +43,39 @@ InitShop:
 	addq.l	#4,d1
 	dbf		d7,.loop3
 
+	; Init shop
+	move.b	#ACTORTYPE_SHOP,Shop+A_Type(a5)
+	move.l	#ShopAnimMap,Shop+A_AnimMap(a5)
+	move.b	#24,Shop+A_LastIndex(a5)
+	move.w	#12,Shop+A_Width(a5)
+	move.w	#12,Shop+A_Height(a5)
+	move.w	#SHOP_DIAMETER/2,Shop+A_Radius(a5)
+	move.l	#$ffff0000,Shop+S_Bob+Bob_Blitmasks(a5)
+	move.w	#10,Shop+S_Bob+Bob_X_LeftOffset(a5)
+	move.w	#10,Shop+S_Bob+Bob_X_RightOffset(a5)
+	move.w	#5,Shop+S_Bob+Bob_Y_TopOffset(a5)
+	move.w	#5,Shop+S_Bob+Bob_Y_BottomOffset(a5)
+	move.w	#SHOP_MODULO,Shop+S_Bob+Bob_SrcModulo(a5)
+	move.w	#SHOP_MODULO,Shop+S_Bob+Bob_DestModulo(a5)
+	move.w	#SHOP_BLITSIZE,Shop+S_Bob+Bob_Blitsize(a5)
+	
+	; Init shopkeep
 	move.l	BobsBitmapbasePtr(a5),d0
 	addi.l	#(RL_SIZE*14*4)+20,d0
 
-	lea		MonBob,a0
-	lea		AnderBob,a1
-	move.l	d0,hSprBobMaskAddress(a0)	; Same full mask
-	move.l	d0,hSprBobMaskAddress(a1)
+	move.b	#ACTORTYPE_SHOPKEEP,Shopkeep+A_Type(a5)
+	move.w	#31,Shopkeep+A_Width(a5)
+	move.w	#25,Shopkeep+A_Height(a5)
+	move.l	d0,Shopkeep+SK_Bob+Bob_Mask(a5)	; Same mask for Mon and Ander
+	move.l	#$ffff0000,Shopkeep+SK_Bob+Bob_Blitmasks(a5)
+	move.w	#SHOPKEEP_MODULO,Shopkeep+SK_Bob+Bob_SrcModulo(a5)
+	move.w	#SHOPKEEP_MODULO,Shopkeep+SK_Bob+Bob_DestModulo(a5)
+	move.w	#SHOPKEEP_BLITSIZE,Shopkeep+SK_Bob+Bob_Blitsize(a5)
 
 	addi.l	#(RL_SIZE*25*4),d0
-	move.l	d0,hAddress(a0)
+	move.l	d0,Shopkeep_MonGfx(a5)
 	addq.l	#4,d0
-	move.l	d0,hAddress(a1)
+	move.l	d0,Shopkeep_AnderGfx(a5)
 
 	move.l	(sp)+,d7
 	rts
@@ -76,7 +97,7 @@ ShopUpdates:
 
 	movem.l	d7/a2,-(sp)
 
-	lea		ShopBob,a0
+	lea		Shop(a5),a0
 	move.w	SinShopCount,d0
 	add.w	d0,d0
 
@@ -85,14 +106,14 @@ ShopUpdates:
 	move.w	(a2,d0.w),d7
 	beq.s	.sin
 
-	add.w	d7,hSprBobTopLeftYPos(a0)
-	add.w	d7,hSprBobBottomRightYPos(a0)
+	add.w	d7,A_Y(a0)
+	add.w	d7,A_Y_Bottom(a0)
 .sin
 	move.w	(a1),d7
 	beq.s	.checkCounter
 
-	add.w	d7,hSprBobTopLeftXPos(a0)
-	add.w	d7,hSprBobBottomRightXPos(a0)
+	add.w	d7,A_X(a0)
+	add.w	d7,A_X_Right(a0)
 
 .checkCounter
 	tst.w	SinShopCount
@@ -156,7 +177,7 @@ GoShopping:
 	move.l	(sp)+,a0
 	bsr		EnterShop
 	
-	lea		ShopBob,a0				; Close the shop
+	lea		Shop(a5),a0				; Close the shop
 	move.b	#2,IsShopOpenForBusiness(a5)	; Closing now...
 
 	st		Paused(a5)
@@ -174,10 +195,10 @@ EnterShop:
 
 	btst.b	#0,FrameTick(a5)
 	beq		.mon
-	move.l	#AnderBob,Shopkeep(a5)
+	move.l	Shopkeep_AnderGfx(a5),Shopkeep+SK_Bob+Bob_Gfx(a5)
 	bra		.enter
 .mon
-	move.l	#MonBob,Shopkeep(a5)
+	move.l	Shopkeep_MonGfx(a5),Shopkeep+SK_Bob+Bob_Gfx(a5)
 
 .enter
 	move.l	A_OwnerPtr(a0),a1
@@ -283,7 +304,7 @@ EnterShop:
 
 ; Move the shop around a bit
 MoveShop:
-	lea		ShopBob,a0
+	lea		Shop(a5),a0
 .tryGetNexPos
 	move.l	ShopTopLeftPosPtr(a5),a1
 	move.l	(a1)+,d0
@@ -292,13 +313,13 @@ MoveShop:
 	move.l  #ShopTopLeftPos,ShopTopLeftPosPtr(a5)
 	bra.s	.tryGetNexPos
 .setNextPos
-	move.w  d0,hSprBobTopLeftYPos(a0)
-	add.w	hSprBobHeight(a0),d0
-	move.w  d0,hSprBobBottomRightYPos(a0)
+	move.w	d0,A_Y(a0)
+	add.w	A_Height(a0),d0
+	move.w	d0,A_Y_Bottom(a0)
 	swap	d0
-	move.w  d0,hSprBobTopLeftXPos(a0)
-	add.w	hSprBobWidth(a0),d0
-	move.w  d0,hSprBobBottomRightXPos(a0)
+	move.w	d0,A_X(a0)
+	add.w	A_Width(a0),d0
+	move.w	d0,A_X_Right(a0)
 
 	move.l	a1,ShopTopLeftPosPtr(a5)
 
@@ -315,19 +336,19 @@ EnterHorizontalShop:
 	cmpa.l	a0,a3
 	bne.s	.topOffset
 	move.l	#(RL_SIZE*(224-13)*4),ShopVerticalOffset(a5)
-	move.l	Shopkeep(a5),a0
-	move.w	#64,hSprBobTopLeftXPos(a0)
-	move.w	#64+32,hSprBobBottomRightXPos(a0)
-	move.w	#211-15,hSprBobTopLeftYPos(a0)
-	move.w	#211-15+25,hSprBobBottomRightYPos(a0)
+	lea		Shopkeep(a5),a0
+	move.w	#64,A_X(a0)
+	move.w	#64+32,A_X_Right(a0)
+	move.w	#211-15,A_Y(a0)
+	move.w	#211-15+25,A_Y_Bottom(a0)
 	bra.s	.draw
 .topOffset
 	move.l	#(RL_SIZE*15*4),ShopVerticalOffset(a5)
-	move.l	Shopkeep(a5),a0
-	move.w	#64,hSprBobTopLeftXPos(a0)
-	move.w	#64+32,hSprBobBottomRightXPos(a0)
-	clr.w	hSprBobTopLeftYPos(a0)
-	move.w	#0+25,hSprBobBottomRightYPos(a0)
+	lea		Shopkeep(a5),a0
+	move.w	#64,A_X(a0)
+	move.w	#64+32,A_X_Right(a0)
+	clr.w	A_Y(a0)
+	move.w	#0+25,A_Y_Bottom(a0)
 
 .draw
 	move.l	GAMESCREEN_Ptr(a5),a0
@@ -377,11 +398,11 @@ EnterHorizontalShop:
 	move.w	#(64*21*1)+12,d2
 	bsr		FillBoxBlit				; Items area fill
 
-	move.l	Shopkeep(a5),a0
+	lea		Shopkeep(a5),a0
 	exg		a0,a3
 	move.l	GAMESCREEN_Ptr(a5),a4
 	movea.l	a4,a2
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 	exg		a0,a3
 
 	bsr		ShopLoop
@@ -396,8 +417,8 @@ EnterHorizontalShop:
 	move.w	#(64*32*4)+12,d2
 	bsr		CopyRestoreGamearea
 
-	move.l	Shopkeep(a5),a0
-	bsr	CopyRestoreFromBobPosToScreen
+	lea		Shopkeep(a5),a0
+	bsr		CopyRestoreFromBobPosToScreen
 
 	movem.l	(sp)+,d2/a2-a5
 	rts
@@ -413,19 +434,19 @@ EnterVerticalShop:
 	cmpa.l	a0,a3
 	bne.s	.leftOffset
 	move.l	#34,ShopHorizontalOffset(a5)
-	move.l	Shopkeep(a5),a0
-	move.w	#272,hSprBobTopLeftXPos(a0)
-	move.w	#272+32,hSprBobBottomRightXPos(a0)
-	move.w	#41,hSprBobTopLeftYPos(a0)
-	move.w	#41+25,hSprBobBottomRightYPos(a0)
+	lea		Shopkeep(a5),a0
+	move.w	#272,A_X(a0)
+	move.w	#272+32,A_X_Right(a0)
+	move.w	#41,A_Y(a0)
+	move.w	#41+25,A_Y_Bottom(a0)
 	bra.s	.draw
 .leftOffset
 	move.l	#2,ShopHorizontalOffset(a5)
-	move.l	Shopkeep(a5),a0
-	move.w	#16,hSprBobTopLeftXPos(a0)
-	move.w	#16+32,hSprBobBottomRightXPos(a0)
-	move.w	#41,hSprBobTopLeftYPos(a0)
-	move.w	#41+25,hSprBobBottomRightYPos(a0)
+	lea		Shopkeep(a5),a0
+	move.w	#16,A_X(a0)
+	move.w	#16+32,A_X_Right(a0)
+	move.w	#41,A_Y(a0)
+	move.w	#41+25,A_Y_Bottom(a0)
 .draw
 	move.l	GAMESCREEN_Ptr(a5),a0
 	lea		RL_SIZE*60*4(a0),a0
@@ -474,11 +495,11 @@ EnterVerticalShop:
 	move.w	#(64*SHOPITEMS_VERTICALHEIGHT*1)+2,d2
 	bsr		FillBoxBlit				; Items area fill
 
-	move.l	Shopkeep(a5),a0
+	lea		Shopkeep(a5),a0
 	exg		a0,a3
 	move.l	GAMESCREEN_Ptr(a5),a4
 	movea.l	a4,a2
-	bsr		CookieBlitToScreen
+	bsr		CookieBlitToScreenNEW
 	exg		a0,a3
 
 	bsr		ShopLoop
@@ -493,7 +514,7 @@ EnterVerticalShop:
 	move.w	#(64*136*4)+2,d2
 	bsr		CopyRestoreGamearea
 
-	move.l	Shopkeep(a5),a0
+	lea		Shopkeep(a5),a0
 	bsr		CopyRestoreFromBobPosToScreen
 
 	movem.l	(sp)+,d2/a2-a4
@@ -1100,13 +1121,13 @@ InShopAnimation:
 	addq.b	#1,FrameTick(a5)
 
 
-	lea		ShopBob,a0
+	lea		Shop(a5),a0
 	bsr		CopyRestoreFromBobPosToScreen
 	
-	lea		ShopBob,a3
+	lea		Shop(a5),a3
 	move.l	GAMESCREEN_Ptr(a5),a4
 	movea.l	a4,a2
-	bsr		BobAnim
+	bsr		BobAnimNEW
 
 	tst.l	DirtyRowBits(a5)		; Keep processing dirty rows too
 	beq		.nextBrickAnim

@@ -16,7 +16,7 @@ ClearBobs:
 	tst.b	IsShopOpenForBusiness(a5)
 	bmi.s	.enemyClear
 
-	lea		ShopBob,a0
+	lea		Shop(a5),a0
 	bsr		CopyRestoreFromBobPosToScreen
 
 	cmp.b	#2,IsShopOpenForBusiness(a5)	; Try to utilize CPU+fastram during blit
@@ -162,8 +162,8 @@ DrawBobs:
 	tst.b	IsShopOpenForBusiness(a5)
 	bmi.s	.drawEnemies
 
-	lea		ShopBob,a3
-	bsr		BobAnim
+	lea		Shop(a5),a3
+	bsr		BobAnimNEW
 
 	; Try to utilize CPU+fastram during blit
 	lea		AllBalls,a3
@@ -222,7 +222,7 @@ DrawBobs:
 
 
 .checkSucker
-	bsr		CheckBallSuckerCollision
+	bsr		CheckPointToCircleCollision
 	tst.b	d1
 	bne		.doneBall
 	move.l	E_Bob+Bob_Gfx(a1),d1	; Turn on suctiondevice?

@@ -154,6 +154,7 @@ A_Y_CurrentSpeedFrac	so.w	1
 A_AnimMap				so.l	1
 A_Index					so.b	1	; Offset into animation map. -1 = ANIMATION OFF
 A_LastIndex				so.b	1
+A_Radius				so.w	1	; Radius in pixels - could be .b
 Actorstruct_sizeof		so.w	0
 
 	SETSO	0
@@ -177,6 +178,16 @@ E_Points				so.l	1	; Points awarded to player on kill
 E_MoveIndex				so.b	1
 E_MoveLastIndex			so.b	1
 Ememystruct_SizeOf		so.w	0
+
+	SETSO	0
+S_Actor					so.b	Actorstruct_sizeof
+S_Bob					so.b	Bobstruct_sizeof
+Shopstruct_SizeOf		so.w	0
+
+	SETSO	0
+SK_Actor				so.b	Actorstruct_sizeof
+SK_Bob					so.b	Bobstruct_sizeof
+Shopkeepstruct_SizeOf	so.w	0
 
 	SETSO	0
 ; Ball

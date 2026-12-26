@@ -167,91 +167,49 @@ CheckBallBoxCollision:
 	; movem.l (sp)+,d3/d5/d6
 	rts
 
-; TODO: consolidate point-to-circle collision code
-; Checks for ball - suck area collision.
-; In:	a1 = adress to sucker structure
-; In:	a2 = adress to ball structure
-; Out:	d1.b = Returns 0 if collision, -1 if not
-CheckBallSuckerCollision:
-	moveq		#-1,d1				; Assume collision
-
+; Checks actor point - actor circle collision.
+; In:	a1 = adress to circle actor with radius set
+; In:	a2 = adress to point actor with radius set
+; Out:	d1.b = Returns 0 if collision
+CheckPointToCircleCollision:
 	move.w		A_X(a2),d0
 	swap		d0
 	move.w		A_Y(a2),d0			; Ball TopLeft x,y coord-pairs
 
-	move.w		A_X(a1),d2
-	swap		d2
-	move.w		A_Y(a1),d2			; Sucker TopLeft x,y coord-pairs
+	move.w		A_X(a1),d1
+	swap		d1
+	move.w		A_Y(a1),d1			; Sucker TopLeft x,y coord-pairs
 
-	addq.w		#BALL_DIAMETER/2,d0	; add radius to get center
-	addq.w		#SUCK_DIAMETER/2,d2
+	add.w		A_Radius(a2),d0		; add radius to get center
+	add.w		A_Radius(a1),d1
 
-	sub.w		d0,d2
+	sub.w		d0,d1
 	bpl.s		.n1
-	neg.w		d2
+	neg.w		d1
 .n1
 	swap		d0
-	swap		d2
+	swap		d1
 
-	addq.w		#BALL_DIAMETER/2,d0
-	addq.w		#SUCK_DIAMETER/2,d2
+	add.w		A_Radius(a2),d0
+	add.w		A_Radius(a1),d1
 
-	sub.w		d0,d2
+	sub.w		d0,d1
 	bpl.s		.n2
-	neg.w		d2
+	neg.w		d1
 .n2
 	
-	move.w		d2,d0
-	swap		d2
-	add.w		d2,d0
+	move.w		d1,d0
+	swap		d1
+	add.w		d1,d0
 
-	cmp.w		#SUCK_DIAMETER/2+BALL_DIAMETER/2,d0
+	move.w		A_Radius(a1),d1
+	add.w		A_Radius(a2),d1
+	cmp.w		d1,d0
 	bhi.s		.done
 	moveq		#0,d1
 .done
 	rts
 
-; Checks for ball - sprite/bob collision.
-; d2 THRASHED
-; In:	a1 = adress to 2nd sprite/bob structure
-; In:	a2 = adress to ball sprite structure
-; Out:	d1.b = Returns 0 if collision, -1 if not
-BallShopCollision:
-	moveq		#-1,d1				; Assume collision
-
-	; move.l		hSprBobTopLeftXPos(a2),d0
-	move.w		A_X(a2),d0
-	swap		d0
-	move.w		A_Y(a2),d0
-	move.l		hSprBobTopLeftXPos(a1),d2	 ; Shop x,y coord-pairs
-
-	addq.w		#BALL_DIAMETER/2,d0	; add radius to get center
-	addq.w		#SHOP_DIAMETER/2,d2
-
-	sub.w		d0,d2
-	bpl.s		.n1
-	neg.w		d2
-.n1
-	swap		d0
-	swap		d2
-
-	addq.w		#BALL_DIAMETER/2,d0
-	addq.w		#SHOP_DIAMETER/2,d2
-
-	sub.w		d0,d2
-	bpl.s		.n2
-	neg.w		d2
-.n2
-	
-	move.w		d2,d0
-	swap		d2
-	add.w		d2,d0
-
-	cmp.w		#SHOP_DIAMETER/2+BALL_DIAMETER/2,d0
-	bhi.s		.done
-	moveq		#0,d1
-.done
-	rts
 
 
 ; Checks for actor - actor collision.
@@ -871,8 +829,8 @@ CheckBallToBrickCollision:
 
 ; In:		 a2 = address to ball structure
 CheckBallToShopCollision:
-	lea			ShopBob,a1
-	bsr			BallShopCollision
+	lea			Shop(a5),a1
+	bsr			CheckPointToCircleCollision
 
 	tst.b		d1
 	bne			.exit
