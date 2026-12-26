@@ -211,12 +211,11 @@ CheckPointToCircleCollision:
 	rts
 
 
-
-; Checks for actor - actor collision.
+; Checks for actor - actor box collision.
 ; In:	a0 = adress to 1st actor structure
 ; In:	a1 = adress to 2nd actor structure
 ; Out:	d1 = Returns 0 if collision
-CheckBoxCollisionDONE:
+CheckBoxCollision:
 	movem.l		d3/d5/d6,-(sp)
 
 	move.w		A_X(a0),d0			; TopLeft x,y
@@ -242,65 +241,6 @@ CheckBoxCollisionDONE:
 	movem.l		(sp)+,d3/d5/d6
 	rts
 
-; Checks for sprite/bob - bat collision.
-; In:	a0 = adress to 1st sprite/bob structure (NEW STRUCTURE)
-; In:	a1 = adress to 2nd sprite/bob structure
-; Out:	d1 = Returns 0 if collision
-CheckBoxCollisionTEMP:
-	movem.l		d3/d5/d6,-(sp)
-
-	move.w		A_X(a0),d0			; Sprite/bob TopLeft x,y (NEW STRUCTURE)
-	swap		d0
-	move.w		A_Y(a0),d0
-
-	move.l		hSprBobBottomRightXPos(a1),d3		; Sprite/bob BottomRight x,y coord-pairs
-	
-	moveq		#0,d5
-	add.w		A_Width(a0),d5		; (NEW STRUCTURE)
-	add.w		hSprBobWidth(a1),d5
-	neg.w		d5
-
-	moveq		#0,d6
-	add.w		A_Height(a0),d6		; (NEW STRUCTURE)
-	add.w		hSprBobHeight(a1),d6
-	neg.w		d6
-
-	bsr			CheckBoundingBoxes
-
-	movem.l		(sp)+,d3/d5/d6
-	rts
-
-; Checks for sprite/bob - bat collision.
-; In:	a0 = adress to 1st sprite/bob structure
-; In:	a1 = adress to 2nd sprite/bob structure
-; Out:	d1 = Returns 0 if collision
-CheckBoxCollision:
-	movem.l		d3/d5/d6,-(sp)
-
-	move.w		A_X(a0),d0			; Sprite/bob TopLeft x,y
-	swap		d0
-	move.w		A_Y(a0),d0
-
-	; move.l		hSprBobBottomRightXPos(a1),d3		; Sprite/bob BottomRight x,y coord-pairs
-	move.w		A_X(a1),d3			; Sprite/bob TopLeft x,y
-	swap		d3
-	move.w		A_Y(a1),d3
-	
-	moveq		#0,d5
-	add.w		A_Width(a0),d5
-	add.w		A_Width(a1),d5
-	neg.w		d5
-
-	moveq		#0,d6
-	add.w		A_Height(a0),d6
-	add.w		hSprBobHeight(a1),d6
-	neg.w		d6
-
-	bsr			CheckBoundingBoxes
-
-	movem.l		(sp)+,d3/d5/d6
-	rts
-
 ; Bat - Powerup checks
 CheckPowerupCollision:
 	lea			Powerup(a5),a0
@@ -309,7 +249,7 @@ CheckPowerupCollision:
 	bmi.s		.isPlayer1Enabled
 
 	lea			Player0(a5),a1
-	bsr			CheckBoxCollisionDONE
+	bsr			CheckBoxCollision
 	tst.w		d1
 	bne.s		.isPlayer1Enabled
 	clr.b		DirtyPlayer0Score(a5)
@@ -320,7 +260,7 @@ CheckPowerupCollision:
 	bmi.s		.isPlayer2Enabled
 
 	lea			Player1(a5),a1
-	bsr			CheckBoxCollisionDONE
+	bsr			CheckBoxCollision
 	tst.w		d1
 	bne.s		.isPlayer2Enabled
 	clr.b		DirtyPlayer1Score(a5)
@@ -331,7 +271,7 @@ CheckPowerupCollision:
 	bmi.s		.isPlayer3Enabled
 
 	lea			Player2(a5),a1
-	bsr			CheckBoxCollisionDONE
+	bsr			CheckBoxCollision
 	tst.w		d1
 	bne.s		.isPlayer3Enabled
 	clr.b		DirtyPlayer2Score(a5)
@@ -342,7 +282,7 @@ CheckPowerupCollision:
 	bmi.s		.exit
 
 	lea			Player3(a5),a1
-	bsr			CheckBoxCollisionDONE
+	bsr			CheckBoxCollision
 	tst.w		d1
 	bne.s		.exit
 	clr.b		DirtyPlayer3Score(a5)
@@ -372,7 +312,7 @@ CheckBulletCollision:
     cmpi.w      #ENEMYSTATE_SPAWNED,A_State(a1)
 	bne.w		.noEnemyCollision
 
-	bsr			CheckBoxCollisionDONE
+	bsr			CheckBoxCollision
 
 	tst.w		d1
 	bne.w		.noEnemyCollision
