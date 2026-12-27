@@ -696,66 +696,68 @@ ClearGamescreen:
 SpiceItUp:
 	move.l	a3,-(sp)
 
-	cmpi.w	#3,BricksLeft(a5)
-	bhi.s	.suck					; Don't add sucker when about to finish level.
+	; cmpi.w	#3,BricksLeft(a5)
+	; bhi.s	.suck					; Don't add sucker when about to finish level.
 	bsr		AddEnemy
 	bsr		SortEnemies
 	move.b	#15,ENEMY_SpawnCount(a5)
-	bra		.exit
+	; bra		.exit
 
-.suck
-	; Add suction device
-	lea		GAMEAREA,a3
+; .suck
+; 	; Add suction device
+; 	lea		GAMEAREA,a3
 	
-	moveq	#0,d0
-	bsr		RndB					; Find random row in GAMEAREA
-	and.b	#$0f,d0
-	addq.b	#7,d0					; Somewhere on row 8-23 (start from 7 as the possible top row)
-	move.b	d0,d2
-	mulu.w	#41,d0					; Candidate row found - byte offset from start of GAMEAREA
+; 	moveq	#0,d0
+; 	bsr		RndB					; Find random row in GAMEAREA
+; 	and.b	#$0f,d0
+; 	addq.b	#7,d0					; Somewhere on row 8-23 (start from 7 as the possible top row)
+; 	move.b	d0,d2
+; 	mulu.w	#41,d0					; Candidate row found - byte offset from start of GAMEAREA
 
-	lea		(a3,d0.w),a3
+; 	lea		(a3,d0.w),a3
 
-	moveq	#0,d0					; Find random column in GAMEAREA
-	bsr		RndB					; First brickbyte will be between col 9 - 33
-	move.b	d0,d1
-	and.b	#$f,d1					; $f+$7 = 15+7 = max 22
-	lsr.b	#4,d0
-	and.b	#$7,d0
-	add.b	d1,d0					; Candidate column found
-	addq.b	#8,d0					; Add left offset into GAMERAREA columns
+; 	moveq	#0,d0					; Find random column in GAMEAREA
+; 	bsr		RndB					; First brickbyte will be between col 9 - 33
+; 	move.b	d0,d1
+; 	and.b	#$f,d1					; $f+$7 = 15+7 = max 22
+; 	lsr.b	#4,d0
+; 	and.b	#$7,d0
+; 	add.b	d1,d0					; Candidate column found
+; 	addq.b	#8,d0					; Add left offset into GAMERAREA columns
 
-	lea		(a3,d0.w),a3
-	move.l	a3,a1
+; 	lea		(a3,d0.w),a3
+; 	move.l	a3,a1
 
-.nextRow							; Find room
-	lea		41(a3),a3
-	addq	#1,d2
+; .nextRow							; Find room
+; 	lea		41(a3),a3
+; 	addq	#1,d2
 
-	tst.b	(a3)
-	bne		.nextRow
-	tst.b	1(a3)
-	bne		.nextRow
-	tst.b	41(a3)
-	bne		.nextRow
-	tst.b	41+1(a3)
-	bne		.nextRow
+; 	tst.b	(a3)
+; 	bne		.nextRow
+; 	tst.b	1(a3)
+; 	bne		.nextRow
+; 	tst.b	41(a3)
+; 	bne		.nextRow
+; 	tst.b	41+1(a3)
+; 	bne		.nextRow
 
-	cmp.b	#22,d2
-	blo.s	.checkColumn
-	lea		2(a1),a3				; Restore row ... and +2 try with next column
-	addq.b	#2,d0
-	bra.s	.nextRow
-.checkColumn
-	cmp.b	#33,d0
-	blo.s	.add
-	bra.s	.exit					; No fun to be had
+; 	cmp.b	#22,d2
+; 	blo.s	.checkColumn
+; 	lea		2(a1),a3				; Restore row ... and +2 try with next column
+; 	addq.b	#2,d0
+; 	bra.s	.nextRow
+; .checkColumn
+; 	cmp.b	#33,d0
+; 	blo.s	.add
+; 	bra.s	.exit					; No fun to be had
 
-.add
-	bsr		GetCoordsFromGameareaPtr
-	bsr		AddSuckerEnemy
-.exit
-	move.b	#ANTIBOREDOM_SEC,BoreTick(a5)
+; .add
+; 	bsr		GetCoordsFromGameareaPtr
+; 	bsr		AddSuckerEnemy
+; .exit
+	move.w	PlayerCount(pc),d0
+	addq.b	#ANTIBOREDOM_SEC,d0
+	move.b	d0,BoreTick(a5)
 	move.l	(sp)+,a3
 
 	rts
