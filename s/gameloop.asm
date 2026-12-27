@@ -532,7 +532,7 @@ TransitionToNextLevel:
 	bsr		ResetBricksAndTiles
 
 	bsr		MoveShop				; Move to next spot
-	move.b	#1,IsShopOpenForBusiness(a5)
+	clr.w	Shop+A_State(a5)		; Set SHOP_OPEN
 
 	bsr		GenerateBricks
 	bsr		InitGameareaForNextLevel

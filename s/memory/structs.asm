@@ -182,6 +182,15 @@ Ememystruct_SizeOf		so.w	0
 	SETSO	0
 S_Actor					so.b	Actorstruct_sizeof
 S_Bob					so.b	Bobstruct_sizeof
+S_PosLUTPtr				so.l	1	; Adress into LUT
+S_HorizOffset			so.l	1
+S_VertOffset			so.l	1
+S_CustomerBall			so.l	1
+S_ItemAPtr				so.l	1	; Adress to item routine
+S_ItemBPtr				so.l	1	; --"--
+S_SelectedItemPtr		so.l	1	; --"--
+S_PrevDirectionalBits	so.b	1
+S_Dummy					so.b	1
 Shopstruct_SizeOf		so.w	0
 
 	SETSO	0

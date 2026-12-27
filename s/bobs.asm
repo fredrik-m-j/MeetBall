@@ -13,15 +13,15 @@ InitBobs:
 
 ; In:	a6 = address to CUSTOM $dff000
 ClearBobs:
-	tst.b	IsShopOpenForBusiness(a5)
+	tst.w	Shop+A_State(a5)		; SHOP_OPEN?
 	bmi.s	.enemyClear
 
 	lea		Shop(a5),a0
 	bsr		CopyRestoreFromBobPosToScreen
 
-	cmp.b	#2,IsShopOpenForBusiness(a5)	; Try to utilize CPU+fastram during blit
+	cmp.w	#SHOP_CLOSING,Shop+A_State(a5)
 	bne		.shopUpdates
-	st		IsShopOpenForBusiness(a5)	; Closed now
+	move.w	#SHOP_CLOSED,Shop+A_State(a5)	; Closed now
 
 	bra		.enemyClear
 
@@ -159,7 +159,7 @@ DrawBobs:
 
 
 .drawShop
-	tst.b	IsShopOpenForBusiness(a5)
+	tst.w	Shop+A_State(a5)
 	bmi.s	.drawEnemies
 
 	lea		Shop(a5),a3

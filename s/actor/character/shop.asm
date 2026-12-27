@@ -45,6 +45,7 @@ InitShop:
 
 	; Init shop
 	move.b	#ACTORTYPE_SHOP,Shop+A_Type(a5)
+	move.l  #ShopTopLeftPos,Shop+S_PosLUTPtr(a5)
 	move.l	#ShopAnimMap,Shop+A_AnimMap(a5)
 	move.b	#24,Shop+A_LastIndex(a5)
 	move.w	#12,Shop+A_Width(a5)
@@ -170,15 +171,14 @@ CreateShopPool:
 GoShopping:
 	clr.b	Paused(a5)
 
-	move.l	ShopCustomerBall(a5),a0
+	move.l	Shop+S_CustomerBall(a5),a0
 
 	move.l	a0,-(sp)
 	bsr		CreateShopPool
 	move.l	(sp)+,a0
 	bsr		EnterShop
 	
-	lea		Shop(a5),a0				; Close the shop
-	move.b	#2,IsShopOpenForBusiness(a5)	; Closing now...
+	move.w	#SHOP_CLOSING,Shop+A_State(a5)	; Closing now...
 
 	st		Paused(a5)
 	move.b	#STATE_RUNNING,GameState(a5)
@@ -288,9 +288,9 @@ EnterShop:
 
 	clr.b	DirtyPlayer3Score(a5)
 .checkout
-	tst.l	ShopSelectedItem(a5)
+	tst.l	Shop+S_SelectedItemPtr(a5)
 	beq.s	.exit
-	move.l	ShopSelectedItem(a5),a2
+	move.l	Shop+S_SelectedItemPtr(a5),a2
 	; Expected input:
 	move.l	a3,a0					; a0 address to bat
 	jsr		(a2)
@@ -302,15 +302,15 @@ EnterShop:
 .fastExit
 	rts
 
-; Move the shop around a bit
+; Move the shop to locations found in the LUT
 MoveShop:
 	lea		Shop(a5),a0
 .tryGetNexPos
-	move.l	ShopTopLeftPosPtr(a5),a1
+	move.l	S_PosLUTPtr(a0),a1
 	move.l	(a1)+,d0
 	bne.s	.setNextPos
 
-	move.l  #ShopTopLeftPos,ShopTopLeftPosPtr(a5)
+	move.l  #ShopTopLeftPos,S_PosLUTPtr(a0)	; Reset
 	bra.s	.tryGetNexPos
 .setNextPos
 	move.w	d0,A_Y(a0)
@@ -321,7 +321,7 @@ MoveShop:
 	add.w	A_Width(a0),d0
 	move.w	d0,A_X_Right(a0)
 
-	move.l	a1,ShopTopLeftPosPtr(a5)
+	move.l	a1,S_PosLUTPtr(a0)		; Update to next position
 
 	rts
 
@@ -335,7 +335,7 @@ EnterHorizontalShop:
 	lea		Player2(a5),a0
 	cmpa.l	a0,a3
 	bne.s	.topOffset
-	move.l	#(RL_SIZE*(224-13)*4),ShopVerticalOffset(a5)
+	move.l	#(RL_SIZE*(224-13)*4),Shop+S_VertOffset(a5)
 	lea		Shopkeep(a5),a0
 	move.w	#64,A_X(a0)
 	move.w	#64+32,A_X_Right(a0)
@@ -343,7 +343,7 @@ EnterHorizontalShop:
 	move.w	#211-15+25,A_Y_Bottom(a0)
 	bra.s	.draw
 .topOffset
-	move.l	#(RL_SIZE*15*4),ShopVerticalOffset(a5)
+	move.l	#(RL_SIZE*15*4),Shop+S_VertOffset(a5)
 	lea		Shopkeep(a5),a0
 	move.w	#64,A_X(a0)
 	move.w	#64+32,A_X_Right(a0)
@@ -353,47 +353,47 @@ EnterHorizontalShop:
 .draw
 	move.l	GAMESCREEN_Ptr(a5),a0
 	addq.l	#8,a0
-	add.l	ShopVerticalOffset(a5),a0
+	add.l	Shop+S_VertOffset(a5),a0
 	moveq	#RL_SIZE-24,d0
 	move.w	#(64*32*4)+12,d1
 	bsr		ClearBlitWords			; Clear GAMESCREEN for horiz bat
 
 	move.l	GAMESCREEN_Ptr(a5),a2	; Draw strings
 	lea		(RL_SIZE*1*4)+12(a2),a2
-	add.l	ShopVerticalOffset(a5),a2
+	add.l	Shop+S_VertOffset(a5),a2
 	bsr		PlotShopDealString
 
 	bsr		GetRandomShopItem
-	move.l	hItemFunction(a0),ShopItemA(a5)
+	move.l	hItemFunction(a0),Shop+S_ItemAPtr(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
 	lea		(RL_SIZE*10*4)+8(a2),a2
-	add.l	ShopVerticalOffset(a5),a2
+	add.l	Shop+S_VertOffset(a5),a2
 	bsr		PlotShopHorizontalItemText
 
 	move.l	GAMESCREEN_Ptr(a5),a2
 	lea	(RL_SIZE*(10+7)*4)+18(a2),a2
-	add.l	ShopVerticalOffset(a5),a2
+	add.l	Shop+S_VertOffset(a5),a2
 	bsr		PlotShopExitString
 
 	bsr		GetRandomShopItem
-	move.l	hItemFunction(a0),ShopItemB(a5)
+	move.l	hItemFunction(a0),Shop+S_ItemBPtr(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
 	lea		(RL_SIZE*10*4)+22(a2),a2
-	add.l	ShopVerticalOffset(a5),a2
+	add.l	Shop+S_VertOffset(a5),a2
 	bsr		PlotShopHorizontalItemText
 
 	move.l	GAMESCREEN_Ptr(a5),a2	; Fill background
 	lea		RL_SIZE+RL_SIZE+RL_SIZE+8(a2),a2
-	add.l	ShopVerticalOffset(a5),a2
+	add.l	Shop+S_VertOffset(a5),a2
 	move.w	#(4*RL_SIZE)-24,d1
 	move.w	#(64*10*1)+12,d2
 	bsr		FillBoxBlit				; DEAL?
 
 	move.l	GAMESCREEN_Ptr(a5),a2
 	lea		(RL_SIZE*11*4)+RL_SIZE+RL_SIZE+8(a2),a2
-	add.l	ShopVerticalOffset(a5),a2
+	add.l	Shop+S_VertOffset(a5),a2
 	move.w	#(4*RL_SIZE)-24,d1
 	move.w	#(64*21*1)+12,d2
 	bsr		FillBoxBlit				; Items area fill
@@ -409,10 +409,10 @@ EnterHorizontalShop:
 
 	move.l 	GAMESCREEN_BackPtr(a5),a0	; Restore gamescreen
 	addq.l	#8,a0
-	add.l	ShopVerticalOffset(a5),a0
+	add.l	Shop+S_VertOffset(a5),a0
 	move.l	GAMESCREEN_Ptr(a5),a1
 	addq.l	#8,a1
-	add.l	ShopVerticalOffset(a5),a1
+	add.l	Shop+S_VertOffset(a5),a1
 	moveq	#RL_SIZE-24,d1
 	move.w	#(64*32*4)+12,d2
 	bsr		CopyRestoreGamearea
@@ -433,7 +433,7 @@ EnterVerticalShop:
 	lea		Player0(a5),a0
 	cmpa.l	a0,a3
 	bne.s	.leftOffset
-	move.l	#34,ShopHorizontalOffset(a5)
+	move.l	#34,Shop+S_HorizOffset(a5)
 	lea		Shopkeep(a5),a0
 	move.w	#272,A_X(a0)
 	move.w	#272+32,A_X_Right(a0)
@@ -441,7 +441,7 @@ EnterVerticalShop:
 	move.w	#41+25,A_Y_Bottom(a0)
 	bra.s	.draw
 .leftOffset
-	move.l	#2,ShopHorizontalOffset(a5)
+	move.l	#2,Shop+S_HorizOffset(a5)
 	lea		Shopkeep(a5),a0
 	move.w	#16,A_X(a0)
 	move.w	#16+32,A_X_Right(a0)
@@ -450,47 +450,47 @@ EnterVerticalShop:
 .draw
 	move.l	GAMESCREEN_Ptr(a5),a0
 	lea		RL_SIZE*60*4(a0),a0
-	add.l	ShopHorizontalOffset(a5),a0
+	add.l	Shop+S_HorizOffset(a5),a0
 	moveq	#SHOPITEM_VERTICALMODULO,d0
 	move.w	#(64*136*4)+2,d1
 	bsr		ClearBlitWords			; Clear GAMESCREEN for vert bat
 
 	move.l	GAMESCREEN_Ptr(a5),a2	; Draw strings
 	lea		RL_SIZE*67*4(a2),a2
-	add.l	ShopHorizontalOffset(a5),a2
+	add.l	Shop+S_HorizOffset(a5),a2
 	bsr		PlotShopDealString
 
 	bsr		GetRandomShopItem
-	move.l	hItemFunction(a0),ShopItemA(a5)
+	move.l	hItemFunction(a0),Shop+S_ItemAPtr(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
 	lea		RL_SIZE*SHOP_ITEMA_VERTTOP_Y*4(a2),a2
-	add.l	ShopHorizontalOffset(a5),a2
+	add.l	Shop+S_HorizOffset(a5),a2
 	bsr		PlotShopVerticalItemText
 
 	move.l	GAMESCREEN_Ptr(a5),a2
 	lea		RL_SIZE*(124+8)*4(a2),a2
-	add.l	ShopHorizontalOffset(a5),a2
+	add.l	Shop+S_HorizOffset(a5),a2
 	bsr		PlotShopExitString
 
 	bsr		GetRandomShopItem
-	move.l	hItemFunction(a0),ShopItemB(a5)
+	move.l	hItemFunction(a0),Shop+S_ItemBPtr(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
 	lea		RL_SIZE*SHOP_ITEMB_VERTTOP_Y*4(a2),a2
-	add.l	ShopHorizontalOffset(a5),a2
+	add.l	Shop+S_HorizOffset(a5),a2
 	bsr		PlotShopVerticalItemText
 
 	move.l	GAMESCREEN_Ptr(a5),a2	; Fill background
 	lea		(RL_SIZE*60*4)+RL_SIZE+RL_SIZE+RL_SIZE(a2),a2
-	add.l	ShopHorizontalOffset(a5),a2
+	add.l	Shop+S_HorizOffset(a5),a2
 	move.w	#(4*RL_SIZE)-4,d1
 	move.w	#(64*16*1)+2,d2
 	bsr		FillBoxBlit				; DEAL?
 
 	move.l	GAMESCREEN_Ptr(a5),a2
 	lea		(RL_SIZE*77*4)+RL_SIZE+RL_SIZE(a2),a2
-	add.l	ShopHorizontalOffset(a5),a2
+	add.l	Shop+S_HorizOffset(a5),a2
 	move.w	#(4*RL_SIZE)-4,d1
 	move.w	#(64*SHOPITEMS_VERTICALHEIGHT*1)+2,d2
 	bsr		FillBoxBlit				; Items area fill
@@ -506,10 +506,10 @@ EnterVerticalShop:
 
 	move.l 	GAMESCREEN_BackPtr(a5),a0	; Restore gamescreen
 	lea		RL_SIZE*60*4(a0),a0
-	add.l	ShopHorizontalOffset(a5),a0
+	add.l	Shop+S_HorizOffset(a5),a0
 	move.l	GAMESCREEN_Ptr(a5),a1
 	lea		RL_SIZE*60*4(a1),a1
-	add.l	ShopHorizontalOffset(a5),a1
+	add.l	Shop+S_HorizOffset(a5),a1
 	moveq	#SHOPITEM_VERTICALMODULO,d1
 	move.w	#(64*136*4)+2,d2
 	bsr		CopyRestoreGamearea
@@ -619,14 +619,14 @@ ShopLoop:
 ; In:	d3.b = directionBits for UP or DOWN
 ; In:	a6 = address to CUSTOM $dff000
 UpdateVerticalShopChoice:
-	cmp.b	ShopPreviousDirectionalBits(a5),d3
+	cmp.b	Shop+S_PrevDirectionalBits(a5),d3
 	beq.w	.fastExit
 
 	movem.l	d2/a2,-(sp)
 
 	move.l	GAMESCREEN_Ptr(a5),a0	; Clear bitplane
 	lea		(RL_SIZE*77*4)+RL_SIZE+RL_SIZE+RL_SIZE(a0),a0
-	add.l	ShopHorizontalOffset(a5),a0
+	add.l	Shop+S_HorizOffset(a5),a0
 	move.w	#(4*RL_SIZE)-4,d0
 	move.w	#(64*SHOPITEMS_VERTICALHEIGHT*1)+2,d1
 	bsr		ClearBlitWords
@@ -634,11 +634,11 @@ UpdateVerticalShopChoice:
 	cmpi.b	#JOY_UP,d3				; Check direction
 	bne.s	.checkDown
 
-	move.l	ShopItemA(a5),ShopSelectedItem(a5)
+	move.l	Shop+S_ItemAPtr(a5),Shop+S_SelectedItemPtr(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
 	lea		(RL_SIZE*77*4)+RL_SIZE+RL_SIZE+RL_SIZE(a2),a2
-	add.l	ShopHorizontalOffset(a5),a2
+	add.l	Shop+S_HorizOffset(a5),a2
 	move.w	#(4*RL_SIZE)-4,d1
 	move.w	#(64*51*1)+2,d2
 	bsr		FillBoxBlit
@@ -648,28 +648,28 @@ UpdateVerticalShopChoice:
 	cmpi.b	#JOY_DOWN,d3
 	bne.s	.nothing
 
-	move.l	ShopItemB(a5),ShopSelectedItem(a5)
+	move.l	Shop+S_ItemBPtr(a5),Shop+S_SelectedItemPtr(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
 	lea		(RL_SIZE*(120+8+16)*4)+RL_SIZE+RL_SIZE+RL_SIZE(a2),a2
-	add.l	ShopHorizontalOffset(a5),a2
+	add.l	Shop+S_HorizOffset(a5),a2
 	move.w	#(4*RL_SIZE)-4,d1
 	move.w	#(64*52*1)+2,d2
 	bsr		FillBoxBlit
 
 	bra.s	.setPreviousDirectionalBits
 .nothing
-	clr.l	ShopSelectedItem(a5)
+	clr.l	Shop+S_SelectedItemPtr(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
 	lea		(RL_SIZE*(120+8)*4)+RL_SIZE+RL_SIZE+RL_SIZE(a2),a2
-	add.l	ShopHorizontalOffset(a5),a2
+	add.l	Shop+S_HorizOffset(a5),a2
 	move.w	#(4*RL_SIZE)-4,d1
 	move.w	#(64*16*1)+2,d2
 	bsr		FillBoxBlit
 
 .setPreviousDirectionalBits
-	move.b	d3,ShopPreviousDirectionalBits(a5)
+	move.b	d3,Shop+S_PrevDirectionalBits(a5)
 	lea		SFX_SELECT_STRUCT,a0
 	jsr		PlaySample
 
@@ -684,14 +684,14 @@ UpdateHorizontalShopChoice:
 
 	move.b	d3,d7					; Isolate the nibble
 	and.b	#$0f,d7
-	cmp.b	ShopPreviousDirectionalBits(a5),d7
+	cmp.b	Shop+S_PrevDirectionalBits(a5),d7
 	beq.w	.fastExit
 
 	movem.l	d2/a2,-(sp)
 
 	move.l	GAMESCREEN_Ptr(a5),a0	; Clear bitplane
 	lea		(RL_SIZE*11*4)+RL_SIZE+RL_SIZE+RL_SIZE+8(a0),a0
-	add.l	ShopVerticalOffset(a5),a0
+	add.l	Shop+S_VertOffset(a5),a0
 	move.w	#(4*RL_SIZE)-24,d0
 	move.w	#(64*21*1)+12,d1
 	bsr		ClearBlitWords
@@ -699,11 +699,11 @@ UpdateHorizontalShopChoice:
 	btst.l	#JOY_LEFT_BIT,d7		; Check direction
 	bne.s	.checkRight
 
-	move.l	ShopItemA(a5),ShopSelectedItem(a5)
+	move.l	Shop+S_ItemAPtr(a5),Shop+S_SelectedItemPtr(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
 	lea		(RL_SIZE*11*4)+RL_SIZE+RL_SIZE+RL_SIZE+8(a2),a2
-	add.l	ShopVerticalOffset(a5),a2
+	add.l	Shop+S_VertOffset(a5),a2
 	move.w	#(4*RL_SIZE)-10,d1
 	move.w	#(64*21*1)+5,d2
 	bsr		FillBoxBlit
@@ -713,28 +713,28 @@ UpdateHorizontalShopChoice:
 	btst.l	#JOY_RIGHT_BIT,d7
 	bne.s	.nothing
 
-	move.l	ShopItemB(a5),ShopSelectedItem(a5)
+	move.l	Shop+S_ItemBPtr(a5),Shop+S_SelectedItemPtr(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
 	lea		(RL_SIZE*11*4)+RL_SIZE+RL_SIZE+RL_SIZE+8+10+4(a2),a2
-	add.l	ShopVerticalOffset(a5),a2
+	add.l	Shop+S_VertOffset(a5),a2
 	move.w	#(4*RL_SIZE)-10,d1
 	move.w	#(64*21*1)+5,d2
 	bsr		FillBoxBlit
 
 	bra.s	.setPreviousDirectionalBits
 .nothing
-	clr.l	ShopSelectedItem(a5)
+	clr.l	Shop+S_SelectedItemPtr(a5)
 
 	move.l	GAMESCREEN_Ptr(a5),a2
 	lea		(RL_SIZE*11*4)+RL_SIZE+RL_SIZE+RL_SIZE+8+10(a2),a2
-	add.l	ShopVerticalOffset(a5),a2
+	add.l	Shop+S_VertOffset(a5),a2
 	move.w	#(4*RL_SIZE)-4,d1
 	move.w	#(64*21*1)+2,d2
 	bsr		FillBoxBlit
 
 .setPreviousDirectionalBits
-	move.b	d7,ShopPreviousDirectionalBits(a5)
+	move.b	d7,Shop+S_PrevDirectionalBits(a5)
 	lea		SFX_SELECT_STRUCT,a0
 	jsr		PlaySample
 

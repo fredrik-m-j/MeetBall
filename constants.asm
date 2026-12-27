@@ -145,6 +145,10 @@ BALL_HELD						=	-1	; Held by bat or something
 BULLET_MOVING					=	0
 BULLET_OFF						=	-1
 
+SHOP_OPEN						=	0
+SHOP_CLOSING					=	1
+SHOP_CLOSED						=	-1
+
 ; ------------------ Screen ------------------ 
 ; Fades
 FADE_MUSICSTEPS					=	127
