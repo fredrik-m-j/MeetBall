@@ -262,21 +262,6 @@ PowerupFrameCount				rs.b	1
 ; Bullets
 BulletCount	            		rs.b    1
 
-; ------------------ Shop ------------------ 
-IsShopOpenForBusiness			rs.b	1
-ShopPreviousDirectionalBits		rs.b	1
-ShopCustomerBall				rs.l	1	; The ball that hit the shop
-
-ShopHorizontalOffset			rs.l	1
-ShopVerticalOffset				rs.l	1
-
-; Contains item functions (adress to item routine)
-ShopItemA						rs.l	1
-ShopItemB						rs.l	1
-ShopSelectedItem				rs.l	1
-
-ShopTopLeftPosPtr				rs.l	1
-
 ; ------------------ Highscore ------------------ 
 SortedNewHiScoreEntriesPtr		rs.b	HiscoreEntryStruct_SizeOf*4
 
