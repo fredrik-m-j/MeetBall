@@ -1,4 +1,4 @@
-; ------------------ Game configuration ------------------ 
+; ---------------- Game configuration ---------------
 ENABLE_SOUND
 ENABLE_MUSIC
 ENABLE_SFX

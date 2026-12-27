@@ -933,11 +933,9 @@ VerticalBatCollision:
 	move.l		(a2),a2
 	jsr			(a2)				; Bouncefunction
 
-; Check ball pos
-	tst.l		d1					; Don't compensate bat-edge collisions (forgot how this works)
+; Check excess speed
+	tst.b		d0					; Should skip X excess speed?
 	bmi.s		.sfx
-	cmp.w		A_Height(a1),d1
-	bgt.s		.sfx
 
 	cmp.l		#Variables+Player0,a1
 	bne.s		.bat1
@@ -986,6 +984,7 @@ VerticalBatCollision:
 
 ; In:	a0 = adress to ball
 ; In:	a1 = adress to bat
+; Out:	d0 = -1 if excess speed in X axis should be ignored - 0 otherwise.
 VertBounceVeryExtraUp:
 	move.l		BallSpeedx1(a5),d1
 
@@ -997,6 +996,7 @@ VertBounceVeryExtraUp:
 	move.l		BallSpeedx3(a5),d1
 	neg.l		d1
 	move.l		d1,A_Y_CurrentSpeed(a0)
+	moveq		#-1,d0
 	rts
 VertBounceExtraUp:
 	move.l		BallSpeedx2(a5),d1
@@ -1008,6 +1008,7 @@ VertBounceExtraUp:
 	neg.l		d1
 .setX
 	move.l		d1,A_X_CurrentSpeed(a0)
+	moveq		#0,d0
 	rts
 VertBounceUp:
 	move.l		BallSpeedx3(a5),d1
@@ -1020,6 +1021,7 @@ VertBounceUp:
 	move.l		BallSpeedx1(a5),d1
 	neg.l		d1
 	move.l		d1,A_Y_CurrentSpeed(a0)
+	moveq		#0,d0
 	rts
 VertBounceDown:
 	move.l		BallSpeedx3(a5),d1
@@ -1031,6 +1033,7 @@ VertBounceDown:
 	move.l		d1,A_X_CurrentSpeed(a0)
 
 	move.l		BallSpeedx1(a5),A_Y_CurrentSpeed(a0)
+	moveq		#0,d0
 	rts
 VertBounceExtraDown:
 	move.l		BallSpeedx2(a5),d1
@@ -1041,6 +1044,7 @@ VertBounceExtraDown:
 	neg.l		d1
 .setX
 	move.l		d1,A_X_CurrentSpeed(a0)
+	moveq		#0,d0
 	rts
 VertBounceVeryExtraDown:
 	move.l		BallSpeedx1(a5),d1
@@ -1050,8 +1054,8 @@ VertBounceVeryExtraDown:
 	neg.l		d1
 .setX
 	move.l		d1,A_X_CurrentSpeed(a0)
-
 	move.l		BallSpeedx3(a5),A_Y_CurrentSpeed(a0)
+	moveq		#-1,d0
 	rts
 
 
@@ -1077,11 +1081,9 @@ HorizontalBatCollision:
 	move.l		(a2),a2
 	jsr			(a2)				; Bouncefunction
 
-; Check ball pos
-	tst.l		d1					; Don't compensate bat-edge collisions (forgot how this works)
+; Check excess speed
+	tst.b		d0					; Should skip Y excess speed?
 	bmi.s		.sfx
-	cmp.b		A_Width(a1),d1
-	bgt.s		.sfx
 
 	cmp.l		#Variables+Player2,a1
 	bne.s		.bat3
@@ -1131,6 +1133,7 @@ HorizontalBatCollision:
 
 ; In:	a0 = adress to ball
 ; In:	a1 = adress to bat
+; Out:	d0 = -1 if excess speed in X axis should be ignored - 0 otherwise.
 HorizBounceVeryExtraLeft:
 	move.l		BallSpeedx3(a5),d1
 
@@ -1144,6 +1147,7 @@ HorizBounceVeryExtraLeft:
 	neg.l		d1
 .setY
 	move.l		d1,A_Y_CurrentSpeed(a0)
+	moveq		#-1,d0
 	rts
 HorizBounceExtraLeft:
 	move.l		BallSpeedx2(a5),d1
@@ -1156,6 +1160,7 @@ HorizBounceExtraLeft:
 	neg.l		d1
 .setY
 	move.l		d1,A_Y_CurrentSpeed(a0)
+	moveq		#0,d0
 	rts
 HorizBounceLeft:
 	move.l		BallSpeedx1(a5),d1
@@ -1170,6 +1175,7 @@ HorizBounceLeft:
 	neg.l		d1
 .setY
 	move.l		d1,A_Y_CurrentSpeed(a0)
+	moveq		#0,d0
 	rts
 HorizBounceRight:
 	move.l		BallSpeedx1(a5),A_X_CurrentSpeed(a0)
@@ -1180,6 +1186,7 @@ HorizBounceRight:
 	neg.l		d1
 .setY
 	move.l		d1,A_Y_CurrentSpeed(a0)
+	moveq		#0,d0
 	rts
 HorizBounceExtraRight:
 	move.l		BallSpeedx2(a5),d1
@@ -1190,6 +1197,7 @@ HorizBounceExtraRight:
 	neg.l		d1
 .setY
 	move.l		d1,A_Y_CurrentSpeed(a0)
+	moveq		#0,d0
 	rts
 HorizBounceVeryExtraRight:
 	move.l		BallSpeedx3(a5),A_X_CurrentSpeed(a0)
@@ -1200,4 +1208,5 @@ HorizBounceVeryExtraRight:
 	neg.l		d1
 .setY
 	move.l		d1,A_Y_CurrentSpeed(a0)
+	moveq		#-1,d0
 	rts
