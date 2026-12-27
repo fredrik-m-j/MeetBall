@@ -6,6 +6,10 @@ InitPlayers:
 	clr.b	Player1+A_Type(a5)
 	clr.b	Player2+A_Type(a5)
 	clr.b	Player3+A_Type(a5)
+	move.b	#$a,Player0+A_Id(a5)
+	move.b	#$b,Player1+A_Id(a5)
+	move.b	#$c,Player2+A_Id(a5)
+	move.b	#$d,Player3+A_Id(a5)
 
 	; Default to joystick controls and player 0
 	clr.b	Player0Enabled(a5)
