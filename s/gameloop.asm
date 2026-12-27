@@ -64,20 +64,6 @@ InitGameScreen:
 .initNormalGame
 	bsr		RestoreBackingScreen
 
-	IFEQ	ENABLE_USERINTENT		; DEBUG
-	move.l	#-1,Player0Enabled(a5)	; Disable all
-	lea		Ball0(a5),a0
-
-	; move.l	#Bat0,A_OwnerPtr(a0)
-	; move.b	#CONTROL_JOYSTICK,Player0Enabled(a5)
-	; move.l	#Bat1,A_OwnerPtr(a0)
-	; move.b	#CONTROL_KEYBOARD,Player1Enabled(a5)
-	; move.l	#Bat2,A_OwnerPtr(a0)
-	; move.b	#CONTROL_KEYBOARD,Player2Enabled(a5)
-	; move.l	#Bat3,A_OwnerPtr(a0)
-	; move.b	#CONTROL_KEYBOARD,Player3Enabled(a5)
-	ENDIF
-
 	lea		Copper_GAME,a1
 	jsr		LoadCopper
 

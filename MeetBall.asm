@@ -225,7 +225,7 @@ START:
 	nop
 
 ; Read and unpack music files
-	IFGT	ENABLE_MUSIC
+	IFD		ENABLE_MUSIC
 	lea		MUSIC_FILENAME,a0
 	moveq	#0,d0
 	moveq	#MEMF_CHIP,d1
@@ -353,7 +353,7 @@ START:
 	move.l	BobsIffPtr(a5),a0
 	jsr		FreeMemoryForHandle
 	
-	IFGT	ENABLE_MUSIC
+	IFD		ENABLE_MUSIC
 	move.l	Mod1Ptr(a5),a0
 	jsr		FreeMemoryForHandle
 	move.l	Mod2Ptr(a5),a0

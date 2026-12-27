@@ -1,3 +1,8 @@
+; ------------------ Game configuration ------------------ 
+ENABLE_SOUND
+ENABLE_MUSIC
+ENABLE_SFX
+
 ; ------------------ Debug symbols ------------------
 ENABLE_SANITYCHECK
 ; ENABLE_RASTERMONITOR
@@ -68,12 +73,6 @@ _EXECBASE						=	$4
 ; http://amigadev.elowar.com/read/ADCD_2.1/Hardware_Manual_guide/node006F.html
 FIRST_X_POS						=	$3f
 FIRST_Y_POS						=	$2c
-
-; ------------------ Game configuration ------------------ 
-ENABLE_SOUND					=	1
-ENABLE_MUSIC					=	1
-ENABLE_SFX						=	1
-ENABLE_USERINTENT				=	1	; Disabled = start game with configured bat
 
 ; ------------------ Display setup & copper ------------------ 
 ; See http://amigadev.elowar.com/read/ADCD_2.1/Hardware_Manual_guide/node006F.html
