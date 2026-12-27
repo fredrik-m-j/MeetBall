@@ -227,6 +227,13 @@ UpdateFrame:
 	bsr		DebugCheckAddPowerup
 	ENDIF
 
+	; Process sprite-based actors first
+	bsr		BallUpdates
+	tst.l	Powerup+Pow_Spr+Spr_Handle(a5)
+	beq		.spinClear
+	bsr		PowerupUpdates
+
+.spinClear
 	; Spin-line clearing - before clearing bobs
 	lea		SpinBat0X(a5),a0
 	tst.w	(a0)
@@ -286,8 +293,6 @@ UpdateFrame:
 	moveq	#1,d0
 	bsr		DrawBobs
 
-	bsr		PowerupUpdates
-	bsr		BallUpdates
 
 	IFD		ENABLE_RASTERMONITOR
 	move.w	#$f00,$dff180
@@ -368,6 +373,23 @@ UpdateFrame:
 	btst	#0,FrameTick(a5)		; Even out the load
 	bne.s	.oddFrame
 
+; Update sprite animations for next frame
+	lea		AllBalls,a3
+	move.l	(a3)+,d7
+.ballAnims
+	move.l	(a3)+,a2
+	tst.b	A_Index(a2)				; Anything to animate?
+	bmi.s	.nextBall
+	bsr		DoSpriteAnim
+.nextBall
+	dbf		d7,.ballAnims	
+
+	lea		Powerup(a5),a2
+	tst.b	A_Index(a2)				; Anything to animate?
+	bmi.s	.queues
+	bsr		DoSpriteAnim
+
+.queues
 ; Skip dirty row
 	move.l	AddBrickQueuePtr(a5),a2
 	cmpa.l	#AddBrickQueue,a2		; Is queue empty?

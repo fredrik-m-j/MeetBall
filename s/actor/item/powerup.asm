@@ -11,9 +11,6 @@ InitPowerup:
 
 
 PowerupUpdates:
-	tst.l	Powerup+Pow_Spr+Spr_Handle(a5)
-	beq		.exit
-	
 	lea		Powerup(a5),a2
 
 ; movePowerupX
@@ -39,20 +36,13 @@ PowerupUpdates:
 
 	cmpi.w	#DISP_HEIGHT,d0
 	bgt		.powerupOutOfBounds
-	bra		.awaitSpriteMove
+	bra		.moveSprite
 	
 .powerupOutOfBounds
 	bsr		ClearPowerup
 	bra		.exit
 
-.awaitSpriteMove				; In the rare case we get here early
-	cmp.b	#FIRST_Y_POS-1,$dff006	; Check VHPOSR
-	blo		.awaitSpriteMove
-
-	btst	#0,FrameTick(a5)		; Even out the load
-	beq		.doMove
-	bsr		DoSpriteAnim
-.doMove
+.moveSprite
 	bsr		MoveSprite
 
 .exit
@@ -513,6 +503,9 @@ PwrStartInsanoballz:
 	; Reassign active ball to Ball0
 	lea		Ball0(a5),a0
 	REASGNBL	a1,a0
+
+	move.l	B_Spr+Spr_Handle(a1),a1	; Disarm source sprite
+	clr.l	(a1)
 
 	lea		AllBalls+hAllBallsBall0,a1
 	move.l	a0,(a1)

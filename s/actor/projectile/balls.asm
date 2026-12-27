@@ -177,6 +177,9 @@ BallUpdates:
 	bra		.exit
 
 .doneBall
+	exg		a0,a2
+	bsr		MoveSprite
+
 	dbf		d7,.ballLoop
 
 	tst.b	BallspeedTick(a5)		; Update speed?
@@ -227,59 +230,56 @@ BallUpdates:
 	rts
 
 
-; Whatever balls are left from InsaonoBallz goes into Ball0-2 stucts.
+; Whatever balls are left from InsaonoBallz are in hAllBallsBall0-2 stucts.
 ; This might include disarming some of ballsprites 3-7.
 ReassignAndEndInsanoBallz:
 	movem.l	a2/a3,-(sp)
 
 	lea		AllBalls+hAllBallsBall0,a3
-	moveq	#3-1,d1
-.l
 	move.l	(a3)+,d0				; Slot empty?
-	beq		.insanoOff
-
-	cmp.l	#Variables+Ball0,d0		; Does one of the first 3 slots already contain Ball0-2?
-	beq		.setColor
-	cmp.l	#Variables+Ball1,d0
-	beq		.setColor
-	cmp.l	#Variables+Ball2,d0
-	beq		.setColor
-
-	; Need to reassign sprite for ball in d0
-	lea		Ball0(a5),a0	
-	move.l	Ball0+B_Spr+Spr_Handle(a5),a2	; Find available ball - check sprite pointer
-	tst.l	(a2)
-	beq		.checkAvailableBall
-	lea		Ball1(a5),a0
-	move.l	B_Spr+Spr_Handle(a0),a2
-	tst.l	(a2)
-	beq		.checkAvailableBall
-	lea		Ball2(a5),a0
-	move.l	B_Spr+Spr_Handle(a0),a2
-	tst.l	(a2)
-	beq		.checkAvailableBall
-
-	sub.l	a0,a0					; None available
-
-.checkAvailableBall
-	cmpa.w	#0,a0					; None available? Word operand is sign-extended.
-	beq		.insanoOff				; Should not happen
-
-	move.l	a0,-4(a3)				; Set ballstruct address in AllBalls
-	
-	move.l	d0,a2					; Source
-	move.l	a0,d0					; Keep destination
-	REASGNBL	a2,a0
-	move.l	B_Spr+Spr_Handle(a0),a0	; Arm sprite -> this ball is non-available in next loop iterations
-	move.l	B_Spr+Spr_Handle(a2),a2
-	move.l	(a2),(a0)
-	clr.l	(a2)					; Disarm source sprite
-.setColor
+	beq.s	.b1
 	move.l	d0,a0
-	move.l	A_OwnerPtr(a0),a1
-	bsr		SetBallColor
+	move.l	B_Spr+Spr_Handle(a0),a2	; Disarm source sprite
+	clr.l	(a2)
 
-	dbf		d1,.l
+	lea		Ball0(a5),a2
+	move.l	a2,-4(a3)				; Set ballstruct address in AllBalls
+
+	REASGNBL	a0,a2
+
+	move.l	A_OwnerPtr(a2),a1
+	exg		a0,a2					; a0 is now reassigned to a2
+	bsr		SetBallColor
+.b1
+	move.l	(a3)+,d0				; Slot empty?
+	beq.s	.b2
+	move.l	d0,a0
+	move.l	B_Spr+Spr_Handle(a0),a2	; Disarm source sprite
+	clr.l	(a2)
+
+	lea		Ball1(a5),a2
+	move.l	a2,-4(a3)				; Set ballstruct address in AllBalls
+
+	REASGNBL	a0,a2
+
+	move.l	A_OwnerPtr(a2),a1
+	exg		a0,a2					; a0 is now reassigned to a2
+	bsr		SetBallColor
+.b2
+	move.l	(a3)+,d0				; Slot empty?
+	beq.s	.insanoOff
+	move.l	d0,a0
+	move.l	B_Spr+Spr_Handle(a0),a2	; Disarm source sprite
+	clr.l	(a2)
+
+	lea		Ball2(a5),a2
+	move.l	a2,-4(a3)				; Set ballstruct address in AllBalls
+
+	REASGNBL	a0,a2
+
+	move.l	A_OwnerPtr(a2),a1
+	exg		a0,a2					; a0 is now reassigned to a2
+	bsr		SetBallColor
 
 .insanoOff
 	st		InsanoState(a5)			; INSANOSTATE_INACTIVE

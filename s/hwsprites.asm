@@ -138,9 +138,6 @@ AppendDisarmedSprites:
 
 ; In:	a2 = sprite actor
 DoSpriteAnim:
-	tst.b	A_Index(a2)				; Anything to animate?
-	bmi.s	.exit
-
 	moveq	#0,d0
 	move.b	A_Index(a2),d0
 	add.b	d0,d0					; Look up sprite struct

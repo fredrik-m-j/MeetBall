@@ -13,21 +13,21 @@ CheckCollisions:
 	tst.b		B_LeavingBat(a0)
 	bmi.s		.bounds
 	subq.b		#1,B_LeavingBat(a0)
-	bra			.spriteMove			; Skip collision-checks when ball is leaving bat
+	bra			.nextBall			; Skip collision-checks when ball is leaving bat
 
 .bounds
 	; Ball about to leave the screen? Might skip collision checks...
 	move.w		A_X(a0),d0
 	cmp.w		#-BALL_DIAMETER/2,d0	; Ball leaving left side of screen?
-	blt			.spriteMove
+	blt			.nextBall
 	cmp.w		#DISP_WIDTH-BALL_DIAMETER/2,d0	; Ball leaving right side of screen?
-	bhs			.spriteMove
+	bhs			.nextBall
 
 	move.w		A_Y(a0),d0
 	cmp.w		#-BALL_DIAMETER/2,d0
-	blt			.spriteMove			; Ball too far off-screen
+	blt			.nextBall			; Ball too far off-screen
 	cmp.b		#DISP_HEIGHT-BALL_DIAMETER/2,d0	; Ball leaving bottom of screen?
-	bhs			.spriteMove
+	bhs			.nextBall
 
 	; Hitting a bat?
 	tst.b		Player0Enabled(a5)
@@ -86,20 +86,6 @@ CheckCollisions:
 	bsr			CheckBallToBrickCollision
 	exg			a0,a2
 
-.spriteMove
-	exg			a0,a2
-
-	tst.b		CUSTOM+VPOSR+1		; Passed vertical wrap?
-	bne			.doMove				; Skip animation
-.awaitSpriteMove					; In the rare case we get here early
-	cmp.b		#FIRST_Y_POS-1,$dff006	; Check VHPOSR
-	blo.b		.awaitSpriteMove
-; Move sprites
-	btst		#0,FrameTick(a5)	; Even out the load
-	beq			.doMove
-	bsr			DoSpriteAnim
-.doMove
-	bsr			MoveSprite
 .nextBall
 	dbf			d7,.ballLoop
 
