@@ -77,9 +77,9 @@ _main:
 	include	's/actor/projectile/balls.asm'
 	include	's/score.asm'
 	include	's/gamearea.asm'
-	include	's/gameloop.asm'
-
 	include	's/text.asm'
+
+	include	's/screen/game.asm'
 	include	's/screen/title.asm'
 	include	's/screen/backing.asm'
 	include	's/screen/hiscore.asm'
