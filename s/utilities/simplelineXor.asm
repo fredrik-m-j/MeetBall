@@ -75,7 +75,7 @@ lineagain:
 	ror.l	#4,d0					; move upper four bits into hi word
 	add.w	d0,d0					; multiply by 2
 	add.l	d1,a0					; ptr += (x1 >> 3)
-	add.w	d0,a0					; ptr += y1 * width
+	adda.w	d0,a0					; ptr += y1 * width
 	swap	d0						; get the four bits of x1
 	; or.w    #$BFA,d0	; or with USEA, USEC, USED, F=A+C
 	or.w	#$B5A,d0				; XOR
