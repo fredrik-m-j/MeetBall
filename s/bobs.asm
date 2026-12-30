@@ -213,13 +213,13 @@ DrawBobs:
 	cmp.b	#ACTORTYPE_ENEMY_SUCKER,A_Type(a1)
 	beq.s	.checkSucker
 
-	bsr		CheckBallBoxCollision
+	bsr		CheckBallBoxCollision	; Regular enemy
 	tst.b	d1
 	bne		.doneBall
 	move.l	a0,-(sp)
 	bsr		DoBallEnemyCollision
 	move.l	(sp)+,a0
-
+	bra.s	.doneBall
 
 .checkSucker
 	bsr		CheckPointToCircleCollision
