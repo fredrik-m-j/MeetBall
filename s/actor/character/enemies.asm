@@ -338,7 +338,7 @@ AddSuckerEnemy:
 	move.l	(a4),a3
 
 	move.b	#ACTORTYPE_ENEMY_SUCKER,A_Type(a3)
-	move.w	#SUCK_DIAMETER/2,A_Radius(a5)
+	move.w	#SUCK_DIAMETER/2,A_Radius(a3)
 
 	move.l	ENEMY_SuckOffGfx(a5),E_Bob+Bob_Gfx(a3)	; Pointer to Gfx in CHIP
 	move.l	#Variables+ENEMY_SuckSpawnAnimMap,A_AnimMap(a3)
